@@ -26,7 +26,7 @@ export default function FullscreenMap({ fullscreenFooter, square = false, ...pro
         {open ? <View style={square ? mapStyles.fullscreen : mapStyles.map} />
           : <PlaygroundMap key={inlineKey} {...props} fullscreen={square || props.fullscreen} />}
         <Pressable accessibilityRole="button" accessibilityLabel={t('map.fullscreen')} onPress={() => setOpen(true)}
-          style={[styles.toggle, dynamicStyles.fullscreenToggle({ top: 0, right: props.controlsInset?.right ?? 0 })]}>
+          style={[mapStyles.control, mapStyles.controlTopEnd, dynamicStyles.fullscreenToggle({ top: 0, right: props.controlsInset?.right ?? 0 })]}>
           <Ionicons name="expand" size={22} color={colors.accent} />
         </Pressable>
       </View>
@@ -53,7 +53,7 @@ function FullscreenContent({ onClose, fullscreenFooter, ...props }: FullscreenMa
         accessibilityRole="button"
         accessibilityLabel={t('map.close')}
         onPress={onClose}
-        style={[styles.toggle, dynamicStyles.fullscreenToggle(insets)]}
+        style={[mapStyles.control, mapStyles.controlTopEnd, dynamicStyles.fullscreenToggle(insets)]}
       >
         <Ionicons name="contract" size={22} color={colors.accent} />
       </Pressable>

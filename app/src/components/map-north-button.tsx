@@ -14,8 +14,8 @@ type Props = {
 export default function MapNorthButton({ heading, onPress }: Props) {
   const t = useT();
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={t('map.north')} onPress={onPress} style={styles.locateButton}>
-      <Ionicons name="arrow-up" size={22} color={colors.target} style={dynamicStyles.northArrow(heading)} />
+    <Pressable accessibilityRole="button" accessibilityLabel={t('map.north')} onPress={onPress} style={styles.control}>
+      <Ionicons name="arrow-up" size={22} color={colors.game.north} style={dynamicStyles.northArrow(heading)} />
     </Pressable>
   );
 }

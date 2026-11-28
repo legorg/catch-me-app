@@ -2,7 +2,7 @@ import { Text, View } from 'react-native';
 
 import type { RunnerStatus } from '@/api/types';
 import { useT } from '@/i18n';
-import { formatDuration, SPECTATOR_COLORS } from '@/lobby';
+import { formatDuration } from '@/lobby';
 import { overlay, styles } from '@/styles';
 
 type GameHudProps = {
@@ -32,8 +32,8 @@ export default function GameHud({ nextReveal, outside, drawing, runnerStatus, sp
         <Text accessibilityLiveRegion="polite" style={styles.heading}>{t('spectator.title')}</Text>
         {(runnerStatus === 'caught' || runnerStatus === 'finished') && <Text style={styles.text}>{t(runnerStatus === 'caught' ? 'catch.status' : 'finish.status')}</Text>}
         <View style={styles.row}>
-          <Text style={[styles.text, { color: SPECTATOR_COLORS.runner }]}>{t('spectator.runnerLegend')}</Text>
-          <Text style={[styles.text, { color: SPECTATOR_COLORS.hunter }]}>{t('spectator.hunterLegend')}</Text>
+          <Text style={[styles.text, styles.runnerText]}>{t('spectator.runnerLegend')}</Text>
+          <Text style={[styles.text, styles.hunterText]}>{t('spectator.hunterLegend')}</Text>
         </View>
         <Text style={styles.hint}>{t('spectator.outcomeLegend')}</Text>
       </>}

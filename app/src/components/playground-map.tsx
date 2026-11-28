@@ -127,7 +127,7 @@ export default function PlaygroundMap({ playground, editable, onSelect, highligh
       </MapView>
       {(editable || onPick) && <MapCrosshair anchor={anchor} />}
       {drawing && <MapDrawingOverlay {...responder} />}
-      <View style={[styles.locate, dynamicStyles.locate(controlsInset)]}>
+      <View style={[styles.controls, dynamicStyles.locate(controlsInset)]}>
         <MapTypeSheet mapType={mapType} onChange={setMapType} />
         {showAlign && <MapAlignButton onPress={() => heading.turnTo(gridRotation)} />}
         {showNorth && <MapNorthButton heading={heading.heading} onPress={() => heading.turnTo(0)} />}

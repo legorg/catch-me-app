@@ -2,6 +2,7 @@ import { isGameStateHunterResponse, isGameStateRunnerResponse, isGameStateSpecta
 import { getLanguage, translate } from './i18n';
 import { canShareGameLocation, isActivePlayer, isSpectator } from './game-state';
 import { cellAt, cellCenter, offsetPoint, START_RADIUS_METERS } from './playground';
+import { game } from './palette.json';
 
 /**
  * Whole seconds until a server timestamp, or null without one.
@@ -59,9 +60,9 @@ export function hunterTeams(players: PlayerResponse[]): string[] {
   return [...new Set(players.flatMap((p) => (p.hunterTeam ? [p.hunterTeam] : [])))];
 }
 
-export const MARKER_COLORS = { me: '#27ae60', teammate: '#2f80ed', revealed: '#eb5757', joker: '#f2994a', shownHunter: '#6d4c41', caught: '#000000' } as const;
+export const MARKER_COLORS = { me: game.me, teammate: game.teammate, revealed: game.revealed, joker: game.joker, shownHunter: game.shownHunter, caught: game.caught };
 
-export const SPECTATOR_COLORS = { runner: '#2f80ed', hunter: '#eb5757' } as const;
+export const SPECTATOR_COLORS = { runner: game.runner, hunter: game.hunter };
 
 export type PlayerMarker = {
   id: string;
@@ -233,9 +234,9 @@ export function pendingRevealJokerAt(state: GameStateResponse): string | null {
   return pending ? state.nextRevealAt : null;
 }
 
-export const ZONE_COLORS ={ found: '#27ae60', empty: '#eb5757', revealed: '#f2c94c' } as const;
+export const ZONE_COLORS = { found: game.zoneFound, empty: game.zoneEmpty, revealed: game.zoneRevealed };
 
-export const SKETCH_COLOR = '#9b51e0';
+export const SKETCH_COLOR = game.sketch;
 
 /** At most `max` points (at least 2), evenly spread over the line and always keeping its first and last point. */
 export function thinPoints<T>(points: T[], max: number): T[] {
@@ -279,7 +280,7 @@ export function compassMarkers(state: GameStateHunterResponse): PlayerMarker[] {
 /** How close a runner must come to trigger a trap; the server uses the same radius. */
 export const TRAP_RADIUS_METERS = 100;
 
-export const TRAP_COLORS = { waiting: '#828282', active: '#f2994a', triggered: '#eb5757' } as const;
+export const TRAP_COLORS = { waiting: game.trapWaiting, active: game.trapActive, triggered: game.trapTriggered };
 
 export type TrapStatus = keyof typeof TRAP_COLORS;
 
@@ -308,11 +309,11 @@ export function serverNow(state: GameStateResponse, receivedAt: number, now: num
   return Date.parse(state.serverTime) + (now - receivedAt);
 }
 
-/** Colors of the start (southern) and destination (northern) edge rows while choosing a route; the same values as colors.start / colors.target (styles.ts cannot be loaded by the node tests). */
-export const ROUTE_COLORS = { start: '#2f80ed', target: '#eb5757' } as const;
+/** Colors of the start (southern) and destination (northern) edge rows while choosing a route. */
+export const ROUTE_COLORS = { start: game.routeStart, target: game.routeTarget };
 
-/** One color for the start and destination pins, used by no other marker; the same value as colors.route. */
-export const ROUTE_PIN_COLOR = '#00bcd4';
+/** One color for the start and destination pins, used by no other marker. */
+export const ROUTE_PIN_COLOR = game.routePin;
 
 /** The route's start and stop names, falling back to the generic labels. */
 export function routeTitles(route: GameRoute): { start: string; stop: string } {

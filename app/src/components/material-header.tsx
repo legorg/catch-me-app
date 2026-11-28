@@ -4,7 +4,7 @@ import { isValidElement } from 'react';
 
 import NativeHost from './native-host';
 import { useT } from '../i18n';
-import { colors } from '../styles';
+import { colors, nativeStyles } from '../styles';
 
 const BACK_ICON = require('../../assets/icons/arrow_back.xml');
 
@@ -18,7 +18,7 @@ export default function MaterialHeader({ back, options, route, navigation }: Nat
     <NativeHost>
       <TopAppBar>
         <TopAppBar.Title>
-          <Text maxLines={1} overflow="ellipsis" style={{ typography: 'titleLarge' }}>{title}</Text>
+          <Text maxLines={1} overflow="ellipsis" style={nativeStyles.headerTitle}>{title}</Text>
         </TopAppBar.Title>
         {/* Also on the first screen of a nested stack: going back then leaves that stack. */}
         {back && <TopAppBar.NavigationIcon>

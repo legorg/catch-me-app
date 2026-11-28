@@ -2,7 +2,7 @@ import { Button as NativeButton } from '@expo/ui';
 
 import NativeHost from './native-host';
 import { inform } from '../confirm';
-import { styles } from '../styles';
+import { nativeStyles, styles } from '../styles';
 
 type ButtonProps = {
   label: string;
@@ -29,7 +29,7 @@ export default function Button({ label, onPress, disabled = false, disabledReaso
         variant={variant === 'primary' ? 'filled' : 'outlined'}
         // Stays pressable to explain itself, but looks disabled.
         disabled={disabled && !explains}
-        style={{ width: '100%', opacity: explains ? 0.65 : 1 }}
+        style={explains ? nativeStyles.explainingButton : nativeStyles.button}
         onPress={pressHandler(label, onPress, explanation)}
         testID={testID}
       />

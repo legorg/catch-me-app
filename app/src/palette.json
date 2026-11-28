@@ -7,5 +7,27 @@
   "hint": "#a9a68e",
   "placeholder": "#77765f",
   "error": "#ff9e8a",
-  "camouflage": true
+  "camouflage": true,
+  "game": {
+    "me": "#27ae60",
+    "teammate": "#2f80ed",
+    "runner": "#2f80ed",
+    "hunter": "#eb5757",
+    "hunterTeams": ["#eb5757", "#f2994a", "#9b51e0", "#00897b", "#6d4c41", "#e84393"],
+    "caught": "#000000",
+    "revealed": "#eb5757",
+    "joker": "#f2994a",
+    "shownHunter": "#6d4c41",
+    "sketch": "#9b51e0",
+    "zoneFound": "#27ae60",
+    "zoneEmpty": "#eb5757",
+    "zoneRevealed": "#f2c94c",
+    "trapWaiting": "#828282",
+    "trapActive": "#f2994a",
+    "trapTriggered": "#eb5757",
+    "routeStart": "#2f80ed",
+    "routeTarget": "#eb5757",
+    "routePin": "#00bcd4",
+    "north": "#eb5757"
+  }
 }

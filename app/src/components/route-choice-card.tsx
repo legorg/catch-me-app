@@ -1,24 +1,57 @@
 import { Text, View } from 'react-native';
 
 import type { Coordinates, Playground } from '@/api/types';
-import FullscreenMap from '@/components/fullscreen-map';
+import type { FullscreenMapProps } from '@/components/fullscreen-map';
 import Segmented from '@/components/segmented';
 import { useT } from '@/i18n';
 import { ROUTE_COLORS, ROUTE_PIN_COLOR } from '@/lobby';
+import { noop } from '@/press';
 import { cellAt, routePointAt, rowCells } from '@/playground';
 import { styles } from '@/styles';
 import type { RouteMode, RoutePoints } from '@/use-create-game';
 
 const MODES: RouteMode[] = ['generated', 'chosen'];
 
-/** Card for choosing whether the server generates the route or the creator taps start and stop on the map. */
-export default function RouteChoiceCard({ mode, onModeChange, playground, points, tapMissed, onTap, disabled }: {
+/**
+ * The route screen's map: the playground, and while choosing the route its edge rows and the chosen points,
+ * with taps setting them.
+ */
+export function routeChoiceMap({ mode, playground, points, onTap, disabled, titles }: {
+  mode: RouteMode;
+  playground: Playground | null;
+  points: RoutePoints;
+  onTap: (point: Coordinates) => void;
+  disabled: boolean;
+  titles: { start: string; stop: string };
+}): FullscreenMapProps {
+  const base = { playground, editable: false, onSelect: noop, alignToGrid: true };
+  if (mode !== 'chosen' || !playground) return base;
+  const highlights = [
+    ...rowCells(playground, playground.rows).map((cell) => ({ cell, title: titles.start, color: ROUTE_COLORS.start })),
+    ...rowCells(playground, 1).map((cell) => ({ cell, title: titles.stop, color: ROUTE_COLORS.target })),
+  ];
+  const markers = (['start', 'stop'] as const).flatMap((which) => {
+    const point = points[which];
+    if (!point) return [];
+    return [{ id: `chosen-${which}-${point.latitude}-${point.longitude}`, coordinate: point, title: titles[which], description: titles[which], color: ROUTE_PIN_COLOR }];
+  });
+  return { ...base, onTap: disabled ? noop : onTap, highlights, markers };
+}
+
+/** The map refits (and turns to the grid) only when it is resized, so it remounts when the grid moves or turns. */
+export function routeChoiceMapKey(playground: Playground | null): string {
+  return playground
+    ? `${playground.center.latitude},${playground.center.longitude},${playground.rows},${playground.cellSizeMeters},${playground.rotationDegrees}`
+    : 'none';
+}
+
+/** Choosing whether the server generates the route or the creator taps start and stop on the screen's map. */
+export default function RouteChoiceCard({ mode, onModeChange, playground, points, tapMissed, disabled }: {
   mode: RouteMode;
   onModeChange: (mode: RouteMode) => void;
   playground: Playground | null;
   points: RoutePoints;
   tapMissed: boolean;
-  onTap: (point: Coordinates) => void;
   disabled: boolean;
 }) {
   const t = useT();
@@ -29,57 +62,11 @@ export default function RouteChoiceCard({ mode, onModeChange, playground, points
       <Segmented
         options={MODES.map((value) => ({ value, label: t(value === 'generated' ? 'create.routeGenerated' : 'create.routeChosen') }))}
         selected={mode} onChange={onModeChange} accessibilityLabel={t('create.route')} disabled={disabled} />
-      {mode === 'chosen' && playground && <RoutePicker playground={playground} points={points} tapMissed={tapMissed} onTap={onTap} disabled={disabled} />}
+      {mode === 'chosen' && playground && <View style={styles.gapTiny}>
+        <Text style={styles.hint}>{t('create.routeTap')}</Text>
+        {tapMissed && <Text style={[styles.text, styles.error]}>{t('create.routeTapEdge')}</Text>}
+      </View>}
     </View>
   );
 }
 
-function RoutePicker({ playground, points, tapMissed, onTap, disabled }: {
-  playground: Playground;
-  points: RoutePoints;
-  tapMissed: boolean;
-  onTap: (point: Coordinates) => void;
-  disabled: boolean;
-}) {
-  const t = useT();
-  const startTitle = t('lobby.start');
-  const stopTitle = t('lobby.target');
-  const highlights = [
-    ...rowCells(playground, playground.rows).map((cell) => ({ cell, title: startTitle, color: ROUTE_COLORS.start })),
-    ...rowCells(playground, 1).map((cell) => ({ cell, title: stopTitle, color: ROUTE_COLORS.target })),
-  ];
-  const markers = (['start', 'stop'] as const).flatMap((which) => {
-    const point = points[which];
-    if (!point) return [];
-    const title = which === 'start' ? startTitle : stopTitle;
-    return [{ id: `chosen-${which}-${point.latitude}-${point.longitude}`, coordinate: point, title, description: title, color: ROUTE_PIN_COLOR }];
-  });
-  // The map refits (and turns to the grid) only when it is resized, so it remounts when the grid moves or turns.
-  const key = `${playground.center.latitude},${playground.center.longitude},${playground.rows},${playground.cellSizeMeters},${playground.rotationDegrees}`;
-  return (
-    <View style={styles.gapTiny}>
-      <Text style={styles.hint}>{t('create.routeTap')}</Text>
-      <View style={styles.mapContainer}>
-        <FullscreenMap key={key} playground={playground} editable={false} onSelect={noop} onTap={disabled ? noop : onTap} highlights={highlights} markers={markers} alignToGrid />
-      </View>
-      {tapMissed && <Text style={[styles.text, styles.error]}>{t('create.routeTapEdge')}</Text>}
-      <PointStatus playground={playground} point={points.start} which="start" />
-      <PointStatus playground={playground} point={points.stop} which="stop" />
-    </View>
-  );
-}
-
-function PointStatus({ playground, point, which }: { playground: Playground; point: Coordinates | null; which: 'start' | 'stop' }) {
-  const t = useT();
-  const name = t(which === 'start' ? 'lobby.start' : 'lobby.target');
-  const cell = point && routePointAt(playground, point) === which ? cellAt(playground, point) : null;
-  if (!point) return <Text style={styles.hint}>{t('create.routePointMissing', { point: name })}</Text>;
-  if (!cell) return <Text style={[styles.text, styles.error]}>{t('create.routePointMoved', { point: name })}</Text>;
-  return (
-    <Text style={[styles.text, which === 'start' ? styles.startText : styles.targetText]}>
-      {t('create.routePoint', { point: name, cell })}
-    </Text>
-  );
-}
-
-const noop = () => {};

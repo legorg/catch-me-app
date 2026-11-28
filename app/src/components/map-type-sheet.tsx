@@ -29,8 +29,8 @@ export default function MapTypeSheet({ mapType, onChange }: Props) {
   const { sheet, show, choose } = useMapTypeSheet(onChange);
   return (
     <>
-      <Pressable accessibilityRole="button" accessibilityLabel={t('map.type')} onPress={show} style={mapStyles.locateButton}>
-        <Ionicons name="layers" size={20} color={colors.background} />
+      <Pressable accessibilityRole="button" accessibilityLabel={t('map.type')} onPress={show} style={mapStyles.control}>
+        <Ionicons name="layers" size={20} color={colors.accent} />
       </Pressable>
       <BottomSheetModal ref={sheet} enablePanDownToClose>
         <BottomSheetView style={styles.content}>

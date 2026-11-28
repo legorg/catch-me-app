@@ -18,7 +18,10 @@ module.exports = defineConfig([
     // Project-local rules (see eslint-rules/). Components only: tests and generated code are excluded.
     files: ['src/**/*.tsx'],
     plugins: { catchme },
-    rules: { 'catchme/no-functions-in-components': 'warn' },
+    rules: {
+      'catchme/no-functions-in-components': 'warn',
+      'catchme/no-inline-styles': 'error',
+    },
   },
   {
     files: ['**/*.mts'],

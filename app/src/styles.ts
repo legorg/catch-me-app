@@ -3,7 +3,7 @@ import { Platform, PlatformColor, StyleSheet, type TextStyle, type ViewStyle } f
 
 import palette from './palette.json';
 
-const { camouflage, seedColor: paletteSeed, ...fallback } = palette;
+const { camouflage, seedColor: paletteSeed, game, ...fallback } = palette;
 
 /** Whether screens show the camouflage pattern; set in palette.json. */
 export const showCamouflage = camouflage;
@@ -33,34 +33,57 @@ const withAlpha = (color: string, alpha: string) => `${color.slice(0, 7)}${alpha
 
 export const colors = {
   ...themed,
-  start: '#2f80ed',
-  target: '#eb5757',
-  /** Start and destination pins; the same value as ROUTE_PIN_COLOR. */
-  route: '#00bcd4',
+  /** The game's own colours (palette.json's `game`): the same on both platforms, as they carry meaning on the map. */
+  game,
   white: '#ffffff',
   scrim: 'rgba(0,0,0,0.6)',
   /** The playground's fill on the map: the accent at 15% opacity. */
   playgroundFill: withAlpha(themed.accent, '26'),
 };
 
+/** Spacing on a 4 pt grid; 2 only for hairline gaps. */
+const space = { xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, xxxl: 32 } as const;
+
+/** Corner radii; `round` makes a circle of any square. */
+const radius = { xs: 4, sm: 8, md: 12, lg: 16, round: 999 } as const;
+
+const opacity = { /** Controls floating over the map. */ overlay: 0.95, /** Disabled or busy. */ dimmed: 0.65 } as const;
+
 /**
  * The platform's type scale for the app's running text: iOS text styles, Android's Material 3 type scale.
- * Display text of the game itself (join codes, the countdown, map pins) keeps its own look.
+ * Without a weight where a role's weight comes from the style it is combined with.
  */
 const type = Platform.select({
   ios: {
     title: { fontSize: 20, lineHeight: 25 }, // Title 3
     body: { fontSize: 17, lineHeight: 22 }, // Body
+    subhead: { fontSize: 15, lineHeight: 20 }, // Subheadline
     footnote: { fontSize: 13, lineHeight: 18 }, // Footnote
+    caption: { fontSize: 12, lineHeight: 16 }, // Caption 1
+    micro: { fontSize: 11, lineHeight: 13 }, // Caption 2
     label: { fontSize: 17, lineHeight: 22, fontWeight: '600' }, // Headline
+    sectionTitle: { fontSize: 13, lineHeight: 18, letterSpacing: 0.3 }, // Footnote, as in grouped lists
   },
   default: {
     title: { fontSize: 22, lineHeight: 28 }, // Title Large
     body: { fontSize: 16, lineHeight: 24 }, // Body Large
+    subhead: { fontSize: 14, lineHeight: 20 }, // Title Small
     footnote: { fontSize: 12, lineHeight: 16 }, // Body Small
+    caption: { fontSize: 12, lineHeight: 16 }, // Label Medium
+    micro: { fontSize: 11, lineHeight: 16 }, // Label Small
     label: { fontSize: 14, lineHeight: 20, fontWeight: '500' }, // Label Large
+    sectionTitle: { fontSize: 16, lineHeight: 24, fontWeight: '500' }, // Title Medium, as in FieldSection
   },
 }) satisfies Record<string, TextStyle>;
+
+/** Display text of the game itself (join codes, the countdown, map pins): its own look on both platforms. */
+const display = {
+  countdown: { fontSize: 160, fontWeight: '700' },
+  code: { fontSize: 28, fontWeight: '700', letterSpacing: 4 },
+  pinNumber: { fontSize: 14, fontWeight: '700' },
+  pinLabel: { fontSize: 11, fontWeight: '700' },
+  dotLabel: { fontSize: 9, fontWeight: '700' },
+} satisfies Record<string, TextStyle>;
 
 /** Colours of running text: iOS's label colours (the app is always dark, see app.json), Android's Material roles. */
 const textColors = Platform.OS === 'ios'
@@ -70,40 +93,51 @@ const textColors = Platform.OS === 'ios'
 /** Theme of every native control's Host (see NativeHost): dark, and seeded like the colours above when a seed is set. */
 export const composeTheme = { colorScheme: 'dark', seedColor } as const;
 
+/** Styles of @expo/ui's components, which take plain objects instead of StyleSheet entries. */
+export const nativeStyles = {
+  button: { width: '100%' },
+  /** A disabled button that stays pressable to explain itself. */
+  explainingButton: { width: '100%', opacity: opacity.dimmed },
+  /** Compose Text in the Material top app bar. */
+  headerTitle: { typography: 'titleLarge' },
+} as const;
+
 export const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  content: { padding: 20, gap: 16, maxWidth: 680, width: '100%', alignSelf: 'center' },
+  content: { padding: space.xl, gap: space.lg, maxWidth: 680, width: '100%', alignSelf: 'center' },
   heading: { color: textColors.primary, ...type.title },
   text: { color: textColors.primary, ...type.body },
   error: { color: colors.error },
-  mapContainer: { borderRadius: 16, overflow: 'hidden' },
-  card: { backgroundColor: colors.card, borderRadius: 16, padding: 20, gap: 12 },
-  row: { flexDirection: 'row', gap: 12, flexWrap: "wrap" },
+  mapContainer: { borderRadius: radius.lg, overflow: 'hidden' },
+  card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: space.xl, gap: space.md },
+  row: { flexDirection: 'row', gap: space.md, flexWrap: 'wrap' },
   /** A native button's host: shares a row with its neighbours, like the buttons in LobbyActions. */
   nativeButton: { flexGrow: 1 },
-  dimmed: { opacity: 0.65 },
+  dimmed: { opacity: opacity.dimmed },
   secondaryButtonText: { color: colors.accent, ...type.label, textAlign: 'center' },
-  code: { color: colors.accent, fontSize: 28, fontWeight: '800', letterSpacing: 4 },
+  code: { color: colors.accent, ...display.code },
   hint: { color: textColors.secondary, ...type.footnote },
   flex: { flex: 1 },
-  gapSmall: { gap: 8 },
-  gapTiny: { gap: 4 },
-  gapMedium: { gap: 12 },
+  gapSmall: { gap: space.sm },
+  gapTiny: { gap: space.xs },
+  gapMedium: { gap: space.md },
   alignEnd: { alignSelf: 'flex-end' },
   centerText: { textAlign: 'center' },
   boldText: { fontWeight: '700' },
   accentText: { color: colors.accent },
-  startText: { color: colors.start },
-  targetText: { color: colors.target },
-  routeText: { color: colors.route },
+  routeStartText: { color: colors.game.routeStart },
+  routeTargetText: { color: colors.game.routeTarget },
+  routePinText: { color: colors.game.routePin },
+  runnerText: { color: colors.game.runner },
+  hunterText: { color: colors.game.hunter },
   /** iOS: reaches past the scroll content, so the pattern also fills short screens, overscroll and wide iPads. */
   camouflage: { position: 'absolute', top: -1000, bottom: -1000, left: -400, right: -400 },
-  centeredScreen: { justifyContent: 'center', padding: 20 },
-  countdownScreen: { alignItems: 'center', justifyContent: 'center', padding: 32, gap: 16 },
-  countdown: { color: colors.accent, fontSize: 160, fontWeight: '800' },
-  modalBackdrop: { flex: 1, backgroundColor: colors.scrim, justifyContent: 'center', padding: 20 },
-  hudZone: { flex: 1, justifyContent: 'flex-end', alignItems: 'flex-start', gap: 8 },
-  jokersFooterBase: { paddingHorizontal: 20, paddingTop: 8 },
+  centeredScreen: { justifyContent: 'center', padding: space.xl },
+  countdownScreen: { alignItems: 'center', justifyContent: 'center', padding: space.xxxl, gap: space.lg },
+  countdown: { color: colors.accent, ...display.countdown },
+  modalBackdrop: { flex: 1, backgroundColor: colors.scrim, justifyContent: 'center', padding: space.xl },
+  hudZone: { flex: 1, justifyContent: 'flex-end', alignItems: 'flex-start', gap: space.sm },
+  jokersFooterBase: { paddingHorizontal: space.xl, paddingTop: space.sm },
 });
 
 /** Dynamic styles: functions of props/state/insets. */
@@ -111,17 +145,18 @@ type Insets = { top: number; bottom: number; left: number; right: number };
 
 export const dynamicStyles = {
   hudFill: (insets: Insets): ViewStyle => ({
-    paddingTop: insets.top + 8,
-    paddingBottom: insets.bottom + 12,
-    paddingLeft: insets.left + 12,
-    paddingRight: insets.right + 12,
+    paddingTop: insets.top + space.sm,
+    paddingBottom: insets.bottom + space.md,
+    paddingLeft: insets.left + space.md,
+    paddingRight: insets.right + space.md,
   }),
-  jokersFooter: (bottomInset: number): ViewStyle => ({ paddingBottom: Math.max(bottomInset, 16) }),
+  jokersFooter: (bottomInset: number): ViewStyle => ({ paddingBottom: Math.max(bottomInset, space.lg) }),
   /** Material places a FAB 16 dp from the screen's bottom and end edges, here clear of the system bars. */
-  fab: (insets: Insets): ViewStyle => ({ right: insets.right + 16, bottom: insets.bottom + 16 }),
+  fab: (insets: Insets): ViewStyle => ({ right: insets.right + space.lg, bottom: insets.bottom + space.lg }),
+  /** The fullscreen toggle, as far from the map's edges as the map's other controls. */
   fullscreenToggle: (insets?: Pick<Insets, 'top' | 'right'>): ViewStyle => ({
-    top: (insets?.top ?? 0) + 12,
-    right: (insets?.right ?? 0) + 12,
+    top: (insets?.top ?? 0) + space.lg,
+    right: (insets?.right ?? 0) + space.lg,
   }),
   pinHead: (color: string): ViewStyle => ({ backgroundColor: color }),
   pinTail: (color: string): ViewStyle => ({ borderTopColor: color }),
@@ -129,8 +164,8 @@ export const dynamicStyles = {
     left: anchor.x - 12, top: anchor.y - 12, right: undefined, bottom: undefined, width: 24, height: 24,
   }),
   locate: (inset?: { right?: number; bottom?: number }): ViewStyle => ({
-    right: 12 + (inset?.right ?? 0),
-    bottom: 12 + (inset?.bottom ?? 0),
+    right: space.lg + (inset?.right ?? 0),
+    bottom: space.lg + (inset?.bottom ?? 0),
   }),
   /** Turns the north arrow against the map, so it keeps pointing north. */
   northArrow: (heading: number) => ({ transform: [{ rotate: `${-heading}deg` }] }),
@@ -148,20 +183,23 @@ export const camouflageStyles = StyleSheet.create({
   tile: { width: 320, height: 320 },
 });
 
+/** A control floating over the map or the game screen: the HUD's icon buttons and every map control. */
+const floatingSurface: ViewStyle = { backgroundColor: colors.card, borderRadius: radius.md, opacity: opacity.overlay };
+
 /** Game screen overlay (HUD, info panel, pills, icon buttons). */
 export const overlay = StyleSheet.create({
-  fill: { ...StyleSheet.absoluteFill, gap: 8 },
-  hud: { backgroundColor: colors.card, borderRadius: 12, padding: 12, gap: 2, opacity: 0.95 },
-  info: { backgroundColor: colors.card, borderRadius: 12, padding: 16, maxHeight: '50%', alignSelf: 'stretch', flexGrow: 0 },
-  pill: { backgroundColor: colors.card, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 8, minHeight: 40, justifyContent: 'center', opacity: 0.95 },
-  bar: { flexDirection: 'row', gap: 8 },
-  icon: { backgroundColor: colors.card, borderRadius: 12, width: 44, height: 44, alignItems: 'center', justifyContent: 'center', opacity: 0.95 },
+  fill: { ...StyleSheet.absoluteFill, gap: space.sm },
+  hud: { ...floatingSurface, padding: space.md, gap: space.xxs },
+  info: { backgroundColor: colors.card, borderRadius: radius.md, padding: space.lg, maxHeight: '50%', alignSelf: 'stretch', flexGrow: 0 },
+  pill: { ...floatingSurface, paddingHorizontal: space.lg, paddingVertical: space.sm, minHeight: 40, justifyContent: 'center' },
+  bar: { flexDirection: 'row', gap: space.sm },
+  icon: { ...floatingSurface, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
 });
 
 /** The home screen's header actions: iOS's "+" and the overflow menu's button. */
 export const homeHeader = StyleSheet.create({
-  actions: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  more: { padding: 4 },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  more: { padding: space.xs },
 });
 
 /** Home screen: Android's floating "New game" button, and room for it below the content. */
@@ -172,92 +210,91 @@ export const homeStyles = StyleSheet.create({
 
 /** Joker cell picker. */
 export const picker = StyleSheet.create({
-  row: { flexDirection: 'row', gap: 6 },
-  rowTight: { gap: 3 },
-  cell: { flex: 1, aspectRatio: 1, maxWidth: 56, minHeight: 40, borderRadius: 8, borderWidth: 1, borderColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
-  cellTight: { minHeight: 32, borderRadius: 6 },
+  row: { flexDirection: 'row', gap: space.sm },
+  rowTight: { gap: space.xs },
+  cell: { flex: 1, aspectRatio: 1, maxWidth: 56, minHeight: 40, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
+  cellTight: { minHeight: 32 },
   /** A cell with a word instead of a number: shares the row's whole width instead of being square. */
-  cellWide: { aspectRatio: undefined, maxWidth: undefined, minHeight: 44, paddingHorizontal: 8 },
+  cellWide: { aspectRatio: undefined, maxWidth: undefined, minHeight: 44, paddingHorizontal: space.sm },
   selected: { backgroundColor: colors.accent },
-  label: { color: colors.accent, fontSize: 14, fontWeight: '700' },
-  labelSmall: { fontSize: 10 },
+  label: { color: colors.accent, ...type.subhead, fontWeight: '700' },
+  labelSmall: { ...type.micro },
   selectedLabel: { color: colors.background },
-  list: { gap: 6 },
+  list: { gap: space.sm },
 });
 
-/** Playground map, markers, crosshair, locate button. */
+/** Playground map, markers, crosshair, map controls. */
 export const mapStyles = StyleSheet.create({
   map: { height: 360, width: '100%' },
   fullscreen: { flex: 1, width: '100%' },
   square: { width: '100%', aspectRatio: 1 },
   // Marks where the grid lands when the map comes to rest.
   crosshair: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
-  crossH: { position: 'absolute', width: 24, height: 2, backgroundColor: colors.start },
-  crossV: { position: 'absolute', width: 2, height: 24, backgroundColor: colors.start },
-  locate: { position: 'absolute', right: 12, bottom: 12, alignItems: 'flex-end', gap: 6 },
-  locateButton: { backgroundColor: colors.white, borderRadius: 8, width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  locating: { opacity: 0.6 },
-  locateError: { color: colors.white, backgroundColor: colors.target, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 4, fontSize: 12 },
+  crossH: { position: 'absolute', width: 24, height: 2, backgroundColor: colors.accent },
+  crossV: { position: 'absolute', width: 2, height: 24, backgroundColor: colors.accent },
+  controls: { position: 'absolute', right: space.lg, bottom: space.lg, alignItems: 'flex-end', gap: space.sm },
+  /** Every map control: type, align, north, locate and the fullscreen toggle. */
+  control: { ...overlay.icon },
+  /** The fullscreen toggle's place: the top end of the map. */
+  controlTopEnd: { position: 'absolute' },
+  busy: { opacity: opacity.dimmed },
+  locateError: { color: colors.card, backgroundColor: colors.error, borderRadius: radius.sm, paddingHorizontal: space.sm, paddingVertical: space.xs, ...type.caption },
   numberedPin: { width: 32, height: 40 },
-  pinHead: { position: 'absolute', top: 0, left: 0, width: 32, height: 32, borderRadius: 16, borderWidth: 2, borderColor: colors.white, alignItems: 'center', justifyContent: 'center' },
+  pinHead: { position: 'absolute', top: 0, left: 0, width: 32, height: 32, borderRadius: radius.round, borderWidth: 2, borderColor: colors.white, alignItems: 'center', justifyContent: 'center' },
   pinTailBorder: { position: 'absolute', top: 26, left: 8, width: 0, height: 0, borderLeftWidth: 8, borderRightWidth: 8, borderTopWidth: 14, borderLeftColor: 'transparent', borderRightColor: 'transparent', borderTopColor: colors.white },
   pinTail: { position: 'absolute', top: 28, left: 11, width: 0, height: 0, borderLeftWidth: 5, borderRightWidth: 5, borderTopWidth: 10, borderLeftColor: 'transparent', borderRightColor: 'transparent' },
-  pinNumber: { fontSize: 14, fontWeight: '800', color: colors.white },
-  dot: { width: 18, height: 18, borderRadius: 9, borderWidth: 2, borderColor: colors.white, alignItems: 'center', justifyContent: 'center' },
-  dotLabel: { fontSize: 9, fontWeight: '800', color: colors.white },
-  label: { fontSize: 11, color: colors.background, backgroundColor: colors.white, padding: 2, borderRadius: 3, fontWeight: '700' },
+  pinNumber: { color: colors.white, ...display.pinNumber },
+  dot: { width: 18, height: 18, borderRadius: radius.round, borderWidth: 2, borderColor: colors.white, alignItems: 'center', justifyContent: 'center' },
+  dotLabel: { color: colors.white, ...display.dotLabel },
+  label: { color: colors.background, backgroundColor: colors.white, padding: space.xxs, borderRadius: radius.xs, ...display.pinLabel },
 });
 
 /**
  * FormSection, copying @expo/ui's FieldSection: on Android tiles 2 dp apart with 20 dp corners at the group's ends
  * and 4 dp between, on iOS one block with a 10 pt radius and hairline separators inset by 16 pt.
+ * These copy the platforms' own values, so they stay off the radius scale.
  */
 export const formStyles = StyleSheet.create({
-  section: { gap: 8 },
-  title: Platform.select<TextStyle>({
-    // Material's Title Medium, as in FieldSection; iOS's uppercase Footnote.
-    android: { color: textColors.secondary, fontSize: 16, lineHeight: 24, fontWeight: '500', paddingHorizontal: 16 },
-    default: { color: textColors.secondary, ...type.footnote, letterSpacing: 0.3, paddingHorizontal: 16 },
-  }),
+  section: { gap: space.sm },
+  title: { color: textColors.secondary, ...type.sectionTitle, paddingHorizontal: space.lg },
   group: Platform.select({
-    android: { gap: 2 },
+    android: { gap: space.xxs },
     default: { backgroundColor: colors.card, borderRadius: 10, overflow: 'hidden' },
   }),
   row: Platform.select({
-    android: { backgroundColor: colors.card, borderRadius: 4, paddingHorizontal: 16, paddingVertical: 12, gap: 8 },
-    default: { paddingHorizontal: 16, paddingVertical: 11, gap: 8 },
+    android: { backgroundColor: colors.card, borderRadius: radius.xs, paddingHorizontal: space.lg, paddingVertical: space.md, gap: space.sm },
+    default: { paddingHorizontal: space.lg, paddingVertical: 11, gap: space.sm },
   }),
   first: { borderTopLeftRadius: 20, borderTopRightRadius: 20 },
   last: { borderBottomLeftRadius: 20, borderBottomRightRadius: 20 },
-  separator: { height: StyleSheet.hairlineWidth, marginLeft: 16, backgroundColor: colors.placeholder },
-  footer: { color: textColors.secondary, ...type.footnote, paddingHorizontal: 16 },
+  separator: { height: StyleSheet.hairlineWidth, marginLeft: space.lg, backgroundColor: colors.placeholder },
+  footer: { color: textColors.secondary, ...type.footnote, paddingHorizontal: space.lg },
 });
 
 /** Titled slider: the title and the value on one line above the native slider. */
 export const sliderStyles = StyleSheet.create({
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: space.sm },
 });
 
 /** The map type bottom sheet's content: the native sheet brings its own background and drag handle. */
 export const mapTypeSheet = StyleSheet.create({
-  content: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 24, gap: 16 },
+  content: { paddingHorizontal: space.xl, paddingTop: space.sm, paddingBottom: space.xxl, gap: space.lg },
 });
 
 /** Fullscreen map wrapper. */
 export const fullscreenStyles = StyleSheet.create({
   full: { flex: 1, backgroundColor: colors.background },
-  toggle: { position: 'absolute', backgroundColor: colors.background, borderRadius: 8, width: 40, height: 40, alignItems: 'center', justifyContent: 'center', opacity: 0.92 },
   footer: { maxHeight: '50%', backgroundColor: colors.card },
   footerScroll: { flexGrow: 0 },
-  footerContent: { padding: 12 },
+  footerContent: { padding: space.md },
 });
 
 /** Result replay: a tall touch area around a thin rail. */
 export const replayStyles = StyleSheet.create({
   scrubber: { height: 32, justifyContent: 'center' },
-  rail: { height: 6, borderRadius: 3, backgroundColor: colors.background, overflow: 'hidden' },
+  rail: { height: 6, borderRadius: radius.round, backgroundColor: colors.background, overflow: 'hidden' },
   progress: { height: '100%', backgroundColor: colors.accent },
-  legend: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 16, rowGap: 6 },
-  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  legendDot: { width: 12, height: 12, borderRadius: 6 },
+  legend: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.lg, rowGap: space.sm },
+  legendItem: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  legendDot: { width: 12, height: 12, borderRadius: radius.round },
 });
