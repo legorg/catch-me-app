@@ -16,7 +16,7 @@ jobs:
   android:
     name: Android E2E (Maestro)
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     defaults:
       run:
         shell: bash
@@ -64,7 +64,7 @@ jobs:
             backend/go.sum
 
       - name: Install app dependencies
-        run: npm ci
+        run: npm ci --no-audit --no-fund
 
       # The Android Maps key comes from the EAS production environment, like in release builds.
       # Only prebuild needs it (app.config.js writes it into the manifest); EXPO_TOKEN is
@@ -86,7 +86,7 @@ jobs:
 
       - name: Build release APK
         working-directory: app/android
-        run: ./gradlew assembleRelease -PreactNativeArchitectures=x86_64
+        run: ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --build-cache
 
       - name: Install Maestro
         working-directory: ${{ runner.temp }}
@@ -120,6 +120,63 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
+      # Install before looking up the cache so SDK updates get a new snapshot.
+      - name: Prepare emulator SDK and cache key
+        id: emulator-sdk
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install emulator 'system-images;android-35;google_apis;x86_64' --channel=0
+          revision="$(sha256sum "$ANDROID_HOME/emulator/source.properties" "$ANDROID_HOME/system-images/android-35/google_apis/x86_64/source.properties" | sha256sum | cut -d ' ' -f1)"
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+
+      # Bump v1 when changing AVD settings. Do not fall back to incompatible snapshots.
+      - name: Restore clean emulator snapshot
+        id: avd-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.android/avd/test.avd/
+            ~/.android/avd/test.ini
+            ~/.android/adb*
+          key: avd-v1-${{ runner.os }}-${{ runner.arch }}-api35-google_apis-x86_64-pixel_6-${{ steps.emulator-sdk.outputs.revision }}
+
+      - name: Generate clean emulator snapshot
+        if: steps.avd-cache.outputs.cache-hit != 'true'
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          avd-name: test
+          force-avd-creation: false
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot-load -no-snapshot-save
+          script: adb -s emulator-5554 emu avd snapshot save default_boot
+
+      - name: Wait for snapshot emulator to stop
+        if: steps.avd-cache.outputs.cache-hit != 'true'
+        run: |
+          for _ in $(seq 30); do
+            if ! pgrep -f "^$ANDROID_HOME/emulator/qemu/" > /dev/null; then
+              test -s "$HOME/.android/avd/test.avd/snapshots/default_boot/snapshot.pb"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "Snapshot emulator did not stop."
+          exit 1
+
+      # Save now, before installing the app: never cache app data or game sessions.
+      - name: Save clean emulator snapshot
+        if: steps.avd-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.android/avd/test.avd/
+            ~/.android/avd/test.ini
+            ~/.android/adb*
+          key: ${{ steps.avd-cache.outputs.cache-primary-key }}
+
       - name: Run Maestro flows
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
@@ -129,10 +186,36 @@ jobs:
           # Without a profile the emulator gets a tiny default screen, on which the lobby's map
           # and pinned footer hide the player list. 1080x2400 like the local Medium Phone AVD.
           profile: pixel_6
+          avd-name: test
+          force-avd-creation: false
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot-save
           working-directory: app
+          # The action runs each line on its own, so every command fits on one line.
           script: |
             adb install android/app/build/outputs/apk/release/app-release.apk
             maestro test .maestro/ --format junit --output maestro-results/report.xml --debug-output maestro-results/debug --flatten-debug-output
+            maestro test .maestro/store/ --test-output-dir store-screenshots
+
+      # Flattens Maestro's <timestamp>/<flow>/takeScreenshot/<language>/<name>.png into <language>/<name>.png.
+      - name: Collect store screenshots
+        working-directory: app
+        run: |
+          mkdir -p store-screenshots-out
+          find store-screenshots -path '*/takeScreenshot/*' -name '*.png' | while read -r file; do
+            language="$(basename "$(dirname "$file")")"
+            mkdir -p "store-screenshots-out/$language"
+            cp "$file" "store-screenshots-out/$language/"
+          done
+          ls -R store-screenshots-out
+
+      - name: Upload store screenshots
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: store-screenshots
+          path: app/store-screenshots-out/
+          if-no-files-found: error
+          retention-days: 30
 
       - name: Upload Maestro results
         if: failure()
@@ -141,5 +224,6 @@ jobs:
           name: maestro-results
           path: |
             app/maestro-results/
+            app/store-screenshots/
             ${{ runner.temp }}/backend.log
           retention-days: 7
