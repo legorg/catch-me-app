@@ -11,7 +11,7 @@ export function PlayerRow({ player, playerId }: { player: PlayerResponse; player
   const t = useT();
   return (
     <View style={formStyles.inlineRow}>
-      <Text style={[styles.text, styles.flex]}>{player.playerId === playerId ? t('common.you', { name: player.name }) : player.name}</Text>
+      <Text style={[styles.text, styles.flex]} testID={player.playerId === playerId ? 'lobby-me' : undefined}>{player.playerId === playerId ? t('common.you', { name: player.name }) : player.name}</Text>
       {player.team !== 'spectator' && <Text style={player.ready ? [styles.text, styles.accentText] : styles.hint}>
         {t(player.ready ? 'lobby.ready' : 'lobby.notReady')}
       </Text>}

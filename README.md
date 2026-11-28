@@ -433,9 +433,19 @@ Add `--format junit --output maestro-results/report.xml --debug-output maestro-r
 
 Flows select elements by `testID` (Maestro `id:`), never by translated text; player names are test data and may be matched. `launchApp` clears the app state and grants permissions, so no system dialogs need tapping.
 
-Other players are driven through the API by the scripts in `app/.maestro/scripts/` (Maestro `runScript`, results in `output`): `create-game.js` creates a game with a route chosen on the map and stores the join codes in `output.game`; `join-player.js` joins `NAME` with `CODE` and stores the token in `output.players[NAME]`; `set-hunter-team.js` (`NAME`, `TEAM`) and `set-ready.js` (`NAME`) act for such a player. Reusable steps live in `app/.maestro/subflows/` (not run on their own). The scripts run on the computer running Maestro, so they reach the backend at `http://127.0.0.1:8080` (override with `-e API_URL=...`), while the app uses `10.0.2.2`. Screens with a map need the Android Maps key in the APK.
+Other players are driven through the API by the scripts in `app/.maestro/scripts/` (Maestro `runScript`, results in `output`): `create-game.js` creates a game with a route chosen on the map and stores the join codes in `output.game`; `join-player.js` joins `NAME` with `CODE` and stores the token in `output.players[NAME]`; `set-hunter-team.js` (`NAME`, `TEAM`), `set-ready.js` (`NAME`) and `report-position.js` (`NAME`, `LATITUDE`, `LONGITUDE`) act for such a player. Reusable steps live in `app/.maestro/subflows/` (not run on their own). The scripts run on the computer running Maestro, so they reach the backend at `http://127.0.0.1:8080` (override with `-e API_URL=...`), while the app uses `10.0.2.2`. Screens with a map need the Android Maps key in the APK.
 
 The CI APK is signed with the Expo template's debug keystore, so the Maps key's Android restriction must also allow package `de.loewenburg.catchme` with SHA-1 `5E:8F:16:06:2E:A3:CD:2C:4A:0D:54:78:76:BA:A6:F3:8C:AB:F6:25`; otherwise maps stay blank in E2E runs. That keystore is public (shared by Expo projects), which weakens the restriction slightly; a separate test key is the stricter alternative.
+
+### Store screenshots
+
+`app/.maestro/store/` holds the flows for Google Play screenshots (`de.yml`, `en.yml`, tag `store`); `maestro test .maestro/` does not run them, since Maestro does not include subdirectories. With the backend and the E2E APK as above, run from `app/`:
+
+```sh
+maestro test .maestro/store/ --test-output-dir store-screenshots
+```
+
+Each language's PNGs land in `store-screenshots/<timestamp>/<flow>/takeScreenshot/<language>/` (home, create game, lobby so far). The app's language is picked through the home screen's menu, whose native entries have no IDs, so these flows match the "Language"/"Sprache" entry and the language's name by text.
 
 ## GitHub Actions
 
@@ -447,7 +457,7 @@ The workflow uses Node 24 and Go 1.26, caches npm downloads and Go modules/build
 
 This is validation only: it does not deploy containers, publish images, produce signed native app binaries, or submit to app stores. GitHub-hosted execution starts after the workflow is committed and pushed to GitHub. To block merges on failures, configure a branch protection/ruleset requiring **Project checks** after its first run.
 
-`.github/workflows/e2e.yml` runs the separate **Android E2E (Maestro)** job on pushes to `main` and manual runs (not on pull requests, because it takes roughly 30-40 minutes). It generates the Android project with the Maps key `GOOGLE_MAPS_KEY` pulled from the EAS `production` environment (with the `EXPO_TOKEN` secret, like the release workflow; only the prebuild step sees the key, and `EXPO_TOKEN` is removed before project code runs), builds an x86_64 release APK (`EXPO_PUBLIC_API_URL=http://10.0.2.2:8080`, `E2E_BUILD=true` to allow that plain-HTTP address), installs a pinned, checksum-verified Maestro, boots an API 35 emulator with KVM and runs `app/.maestro/`. Before the emulator starts, it builds the Go server and runs it in the background with a fresh SQLite file in the runner's temp directory and without a Places key (the flows choose routes on the map). On failure it uploads the JUnit report, screenshots, logs and `backend.log` as the `maestro-results` artifact (kept 7 days).
+`.github/workflows/e2e.yml` runs the separate **Android E2E (Maestro)** job on pushes to `main` and manual runs (not on pull requests, because it takes roughly 30-40 minutes). It generates the Android project with the Maps key `GOOGLE_MAPS_KEY` pulled from the EAS `production` environment (with the `EXPO_TOKEN` secret, like the release workflow; only the prebuild step sees the key, and `EXPO_TOKEN` is removed before project code runs), builds an x86_64 release APK (`EXPO_PUBLIC_API_URL=http://10.0.2.2:8080`, `E2E_BUILD=true` to allow that plain-HTTP address), installs a pinned, checksum-verified Maestro, boots an API 35 emulator (Pixel 6 profile, 1080×2400; the default screen is too small for the lobby) with KVM and runs `app/.maestro/`. Before the emulator starts, it builds the Go server and runs it in the background with a fresh SQLite file in the runner's temp directory and without a Places key (the flows choose routes on the map). On failure it uploads the JUnit report, screenshots, logs and `backend.log` as the `maestro-results` artifact (kept 7 days).
 
 ## Checks
 

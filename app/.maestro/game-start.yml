@@ -27,7 +27,8 @@ appId: de.loewenburg.catchme
     env:
       CODE: ${output.game.runnerCode}
       NAME: E2E Runner
-# Swipe below the map: a swipe on the map pans the map instead of scrolling the page.
+# Swipe between the map and the pinned footer: a swipe on the map pans the map, one on the
+# footer does not scroll.
 - repeat:
     while:
       notVisible:
@@ -35,8 +36,8 @@ appId: de.loewenburg.catchme
     times: 6
     commands:
       - swipe:
-          start: 50%, 85%
-          end: 50%, 35%
+          start: 50%, 75%
+          end: 50%, 58%
 # Ready stays blocked (shown as disabled) until the app has reported its position at the
 # start; tap it once it is enabled, since tapping again would make the runner not ready.
 - extendedWaitUntil:

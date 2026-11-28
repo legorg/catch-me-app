@@ -1,0 +1,125 @@
+# Store screenshots part (a) in one language: home, create game, lobby. Saved as
+# ${LANGUAGE}/<number>-<screen>.png in the test output directory (--test-output-dir).
+# The app keeps the picked language only while it runs, so the app is launched once
+# and the language picked before every screen.
+appId: de.loewenburg.catchme
+---
+# The route's start from create-game.js; the map and the lobby open there.
+- setLocation:
+    latitude: 52.4751
+    longitude: 13.4049
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- tapOn:
+    id: home-more
+# The native menu's entries have no IDs: "Language" in either language, then the language's own name.
+- tapOn: Language|Sprache
+- tapOn: ${LANGUAGE_NAME}
+- extendedWaitUntil:
+    visible:
+      id: home-join
+    timeout: 10000
+- takeScreenshot: ${LANGUAGE}/01-home
+
+- tapOn:
+    id: home-create
+- runFlow:
+    file: ../../subflows/wait-accepting-location-accuracy.yml
+    env:
+      TARGET_ID: create-next
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: ${LANGUAGE}/02-create
+- back
+
+# A lobby with two ready runners at the start and two hunter teams.
+- runScript: ../../scripts/create-game.js
+- runScript:
+    file: ../../scripts/join-player.js
+    env:
+      CODE: ${output.game.runnerCode}
+      NAME: Jonas
+- runScript:
+    file: ../../scripts/join-player.js
+    env:
+      CODE: ${output.game.runnerCode}
+      NAME: Lea
+- runScript:
+    file: ../../scripts/report-position.js
+    env:
+      NAME: Jonas
+      LATITUDE: 52.4753
+      LONGITUDE: 13.4054
+- runScript:
+    file: ../../scripts/report-position.js
+    env:
+      NAME: Lea
+      LATITUDE: 52.4747
+      LONGITUDE: 13.4045
+- runScript:
+    file: ../../scripts/set-ready.js
+    env:
+      NAME: Jonas
+- runScript:
+    file: ../../scripts/set-ready.js
+    env:
+      NAME: Lea
+- runScript:
+    file: ../../scripts/join-player.js
+    env:
+      CODE: ${output.game.hunterCode}
+      NAME: Paul
+- runScript:
+    file: ../../scripts/set-hunter-team.js
+    env:
+      NAME: Paul
+      TEAM: Alpha
+- runScript:
+    file: ../../scripts/join-player.js
+    env:
+      CODE: ${output.game.hunterCode}
+      NAME: Sophie
+- runScript:
+    file: ../../scripts/set-hunter-team.js
+    env:
+      NAME: Sophie
+      TEAM: Alpha
+- runScript:
+    file: ../../scripts/join-player.js
+    env:
+      CODE: ${output.game.hunterCode}
+      NAME: Emil
+- runScript:
+    file: ../../scripts/set-hunter-team.js
+    env:
+      NAME: Emil
+      TEAM: Bravo
+- runScript:
+    file: ../../scripts/set-ready.js
+    env:
+      NAME: Emil
+
+- tapOn:
+    id: home-join-code
+- inputText: ${output.game.runnerCode}
+- tapOn:
+    id: home-name
+- inputText: Mia
+- hideKeyboard
+- tapOn:
+    id: home-join
+- runFlow:
+    file: ../../subflows/wait-accepting-location-accuracy.yml
+    env:
+      TARGET_ID: lobby-me
+# Ready is enabled once the app reported its position at the start.
+- extendedWaitUntil:
+    visible:
+      id: lobby-ready
+      enabled: true
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: ${LANGUAGE}/03-lobby

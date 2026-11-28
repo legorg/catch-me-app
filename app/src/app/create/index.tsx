@@ -22,7 +22,7 @@ export default function CreateAreaScreen() {
       <Slider title={t('create.cellSize')} label={t('create.cellSizeLabel')} valueText={formatNumber(cellSize / 1000, { min: 1, max: 1 })}
         value={cellSize} min={MIN_CELL_SIZE_METERS} max={MAX_CELL_SIZE_METERS} step={CELL_SIZE_STEP_METERS} onChange={game.setCellSize} disabled={busy} />
       <CreateMessage />
-      <Button label={t('create.next')} onPress={() => router.push('/create/rules')} disabled={game.areaBlocker !== null} disabledReason={game.areaBlocker} />
+      <Button label={t('create.next')} onPress={() => router.push('/create/rules')} disabled={game.areaBlocker !== null} disabledReason={game.areaBlocker} testID="create-next" />
     </MapScrollView>
   );
 }
