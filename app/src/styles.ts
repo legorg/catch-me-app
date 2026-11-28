@@ -43,7 +43,7 @@ export const colors = {
 };
 
 /** Spacing on a 4 pt grid; 2 only for hairline gaps. */
-const space = { xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, xxxl: 32 } as const;
+export const space = { xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, xxxl: 32 } as const;
 
 /** Corner radii; `round` makes a circle of any square. */
 const radius = { xs: 4, sm: 8, md: 12, lg: 16, round: 999 } as const;
@@ -78,15 +78,21 @@ const type = Platform.select({
 }) satisfies Record<string, TextStyle>;
 
 /** Display text of the game itself (join codes, the countdown, map pins): its own look on both platforms. */
+/** iOS: SF Rounded, the system font's rounded design, for the game's own text; Android keeps Roboto. */
+const rounded: TextStyle = Platform.OS === 'ios' ? { fontFamily: 'ui-rounded' } : {};
+
 const display = {
-  countdown: { fontSize: 160, fontWeight: '700' },
-  code: { fontSize: 28, fontWeight: '700', letterSpacing: 4 },
-  pinNumber: { fontSize: 14, fontWeight: '700' },
-  pinLabel: { fontSize: 11, fontWeight: '700' },
-  dotLabel: { fontSize: 9, fontWeight: '700' },
+  countdown: { ...rounded, fontSize: 160, fontWeight: '700' },
+  code: { ...rounded, fontSize: 28, fontWeight: '700', letterSpacing: 4 },
+  pinNumber: { ...rounded, fontSize: 14, fontWeight: '700' },
+  pinLabel: { ...rounded, fontSize: 11, fontWeight: '700' },
+  dotLabel: { ...rounded, fontSize: 9, fontWeight: '700' },
   /** Digits of equal width, so a running time does not jitter. */
-  timer: { fontSize: 28, lineHeight: 32, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  timer: { ...rounded, fontSize: 28, lineHeight: 32, fontWeight: '700', fontVariant: ['tabular-nums'] },
 } satisfies Record<string, TextStyle>;
+
+/** The display sizes, for SwiftUI text (see RollingNumber), which takes them as plain numbers. */
+export const displaySize = { countdown: display.countdown.fontSize, timer: display.timer.fontSize } as const;
 
 /** Colours of running text: iOS's label colours (the app is always dark, see app.json), Android's Material roles. */
 const textColors = Platform.OS === 'ios'
@@ -95,6 +101,12 @@ const textColors = Platform.OS === 'ios'
 
 /** Theme of every native control's Host (see NativeHost): dark, and seeded like the colours above when a seed is set. */
 export const composeTheme = { colorScheme: 'dark', seedColor } as const;
+
+/**
+ * iOS: the scheme of the glass controls over a map (see IconButton, the game's HUD). The map is always light, so is
+ * their glass: dark symbols and text on it, as in Apple Maps, instead of the app's dark scheme with too little contrast.
+ */
+export const overMapScheme = 'light';
 
 /** Styles of @expo/ui's components, which take plain objects instead of StyleSheet entries. */
 export const nativeStyles = {
@@ -143,6 +155,8 @@ export const styles = StyleSheet.create({
   hudZone: { flex: 1, justifyContent: 'flex-end', alignItems: 'flex-start', gap: space.sm },
   /** A bar pinned below a screen's scrolling content, e.g. the lobby's status and buttons. */
   bottomBar: { backgroundColor: colors.card, paddingHorizontal: space.xl, paddingTop: space.md, gap: space.md },
+  /** iOS: the bar floats over the content's end, which scrolls under its blur, as iOS's toolbars. */
+  floatingBottomBar: { position: 'absolute', left: 0, right: 0, bottom: 0 },
 });
 
 /** Dynamic styles: functions of props/state/insets. */
@@ -173,20 +187,34 @@ export const dynamicStyles = {
     right: space.lg + (inset?.right ?? 0),
     bottom: space.lg + (inset?.bottom ?? 0),
   }),
-  /** Turns the north arrow against the map, so it keeps pointing north. */
-  northArrow: (heading: number) => ({ transform: [{ rotate: `${-heading}deg` }] }),
+  /** Turns an icon, in degrees clockwise, e.g. the north arrow against the map. */
+  rotated: (degrees: number) => ({ transform: [{ rotate: `${degrees}deg` }] }),
   replayProgress: (share: number): ViewStyle => ({ width: `${share * 100}%` }),
+  /** iOS: the content's padding plus a bar floating over its end. */
+  extraBottom: (inset: number): ViewStyle => ({ paddingBottom: (styles.content.padding as number) + inset }),
   /** Android: the content's padding plus the navigation bar, so the last element clears it. */
   scrollBottom: (bottomInset: number): ViewStyle => ({ paddingBottom: (styles.content.padding as number) + bottomInset }),
   camouflageTiles: (width: number): ViewStyle => ({ width }),
   navigationBar: (height: number): ViewStyle => ({ position: 'absolute', left: 0, right: 0, bottom: 0, height, backgroundColor: colors.background }),
 };
 
+/**
+ * iOS: a card's material, as iOS raises content over a background: a light frosted blur, lighter than the screen, the
+ * camouflage showing through. Partly applied: iOS's materials at full strength blur the coarse pattern into one flat
+ * grey. Android keeps the solid Material surface.
+ */
+export const cardMaterial = { tint: 'dark', intensity: 80 } as const;
+
+/** A card drawn as a blur: its own colour left out, as the material brings it, and its content clipped to its corners. */
+export const cardStyles = StyleSheet.create({
+  blurred: { backgroundColor: 'transparent', overflow: 'hidden' },
+});
+
 /** Camouflage tiles, laid out by hand. */
 export const camouflageStyles = StyleSheet.create({
   clip: { overflow: 'hidden' },
   tiles: { flexDirection: 'row', flexWrap: 'wrap' },
-  tile: { width: 320, height: 320 },
+  tile: { width: 320, height: 320, opacity: 1 },
 });
 
 /** A control floating over the map or the game screen: the HUD's icon buttons and every map control. */
@@ -211,11 +239,16 @@ export const overlay = StyleSheet.create({
   icon: { ...floatingSurface, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
 });
 
-/** The home screen's header actions: iOS's "+" and the overflow menu's button. */
+/** Android: the overflow menu's button in the Material header. */
 export const homeHeader = StyleSheet.create({
-  actions: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   more: { padding: space.xs },
 });
+
+/**
+ * iOS: the look of every native header item (Stack.Toolbar): the system's plain glass with white content, like the
+ * back button, which iOS draws itself and does not let tint.
+ */
+export const headerItem = { variant: 'plain', tintColor: colors.white } as const;
 
 /** Home screen: Android's floating "New game" button, and room for it below the content. */
 export const homeStyles = StyleSheet.create({
@@ -308,6 +341,11 @@ export const sliderStyles = StyleSheet.create({
 /** A bottom sheet's content (map type, join codes): the native sheet brings its own background and drag handle. */
 export const sheetStyles = StyleSheet.create({
   content: { paddingHorizontal: space.xl, paddingTop: space.sm, paddingBottom: space.xxl, gap: space.lg },
+  /**
+   * iOS: the app's olive instead of the system's glass, which a sheet cannot tint, only replace; a little
+   * translucent, so it stays a layer above the screen. Android keeps Material's sheet colour.
+   */
+  background: Platform.select({ ios: { backgroundColor: withAlpha(colors.background, 'CC') }, default: {} }),
 });
 
 /** Fullscreen map wrapper. */

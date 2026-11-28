@@ -6,7 +6,7 @@ import type { TimelineEvent } from '@/api/types';
 import FormSection from '@/components/form-section';
 import { TimelineEntry } from '@/components/timeline-entries';
 import { useT } from '@/i18n';
-import { styles } from '@/styles';
+import { sheetStyles, styles } from '@/styles';
 import { timelineKey } from '@/timeline';
 
 /** Like the other game sheets: half the screen keeps the map in view, dragged up it gets almost all of it. */
@@ -22,7 +22,7 @@ export default function TimelineSheet({ sheet, events, loaded, onDismiss }: {
 }) {
   const t = useT();
   return (
-    <BottomSheetModal ref={sheet} snapPoints={SNAP_POINTS} enablePanDownToClose onDismiss={onDismiss}>
+    <BottomSheetModal ref={sheet} backgroundStyle={sheetStyles.background} snapPoints={SNAP_POINTS} enablePanDownToClose onDismiss={onDismiss}>
       <ScrollView contentContainerStyle={styles.content}>
         <FormSection title={t('timeline.title')}>
           {!loaded && <Text style={styles.hint}>{t('timeline.loading')}</Text>}

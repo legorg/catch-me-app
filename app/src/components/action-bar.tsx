@@ -1,8 +1,11 @@
-import { Pressable, Text, View } from 'react-native';
+import { Button as SwiftUIButton, GlassEffectContainer, HStack, Text as SwiftUIText } from '@expo/ui/swift-ui';
+import { animation, Animation, buttonStyle, controlSize, foregroundStyle } from '@expo/ui/swift-ui/modifiers';
+import { Platform, Pressable, Text, View } from 'react-native';
 
-import HudIconButton from '@/components/hud-icon-button';
+import IconButton, { glassIconButton, type IconButtonProps } from '@/components/icon-button';
+import NativeHost from '@/components/native-host';
 import { useT } from '@/i18n';
-import { overlay, styles } from '@/styles';
+import { colors, overMapScheme, overlay, space, styles } from '@/styles';
 
 type DrawingBarProps = { hasSketches: boolean; onDone: () => void; onClear: () => void };
 
@@ -22,46 +25,71 @@ function DrawingBar({ hasSketches, onDone, onClear }: DrawingBarProps) {
 }
 
 type RunnerAction = { busy: boolean; disabled: boolean; onPress: () => void };
-type HudActionsProps = { canSketch: boolean; onJokers?: () => void; onInfo: () => void; onDraw: () => void; catchAction?: RunnerAction; finishAction?: RunnerAction; onTimeline?: () => void };
+type HudActionsProps = {
+  canSketch: boolean; onJokers?: () => void; onInfo: () => void; onDraw: () => void;
+  catchAction?: RunnerAction; finishAction?: RunnerAction; onTimeline?: () => void;
+  /** The runner has a fresh alert (a hunter close, located, a trap): on iOS the catch button breathes. */
+  alerted: boolean;
+};
 
-function HudActions({ canSketch, onJokers, onInfo, onDraw, catchAction, finishAction, onTimeline }: HudActionsProps) {
+/** The normal buttons, in order, as each platform's icon button takes them. */
+function useHudButtons({ canSketch, onJokers, onInfo, onDraw, catchAction, finishAction, onTimeline, alerted }: HudActionsProps): IconButtonProps[] {
+  const t = useT();
+  const buttons: (IconButtonProps | false | undefined)[] = [
+    { icon: 'information-circle-outline', symbol: 'info', size: 24, label: t('game.info'), onPress: onInfo },
+    onTimeline && { icon: 'list-outline', symbol: 'list.bullet', label: t('timeline.open'), onPress: onTimeline },
+    onJokers && { icon: 'flash-outline', symbol: 'bolt', label: t('joker.button'), onPress: onJokers },
+    catchAction && {
+      icon: 'hand-left-outline', symbol: 'hand.raised', label: t(catchAction.busy ? 'catch.sending' : 'catch.button'), testID: 'game-catch',
+      disabled: catchAction.disabled, busy: catchAction.busy, attention: alerted, onPress: catchAction.onPress,
+    },
+    finishAction && {
+      icon: 'flag-outline', symbol: 'flag.checkered', label: t(finishAction.busy ? 'finish.sending' : 'finish.button'),
+      disabled: finishAction.disabled, busy: finishAction.busy, attention: true, onPress: finishAction.onPress,
+    },
+    canSketch && { icon: 'brush-outline', symbol: 'pencil.tip', label: t('sketch.draw'), onPress: onDraw },
+  ];
+  return buttons.filter((button): button is IconButtonProps => !!button);
+}
+
+type ActionBarProps = Omit<HudActionsProps, 'alerted'> & {
+  drawing: boolean;
+  hasSketches: boolean;
+  onDoneDrawing: () => void;
+  onClearSketches: () => void;
+  alerted?: boolean;
+};
+
+/**
+ * iOS: one Liquid Glass group, whose neighbouring buttons merge, and which morphs between the normal buttons and the
+ * drawing toolbar.
+ */
+function GlassActionBar({ drawing, hasSketches, onDoneDrawing, onClearSketches, buttons }: Pick<ActionBarProps, 'drawing' | 'hasSketches' | 'onDoneDrawing' | 'onClearSketches'> & { buttons: IconButtonProps[] }) {
   const t = useT();
   return (
-    <View style={overlay.bar}>
-      <HudIconButton
-        icon="information-circle-outline"
-        size={24}
-        label={t('game.info')}
-        onPress={onInfo}
-      />
-      {onTimeline && <HudIconButton icon="list-outline" size={22} label={t('timeline.open')} onPress={onTimeline} />}
-      {onJokers && <HudIconButton icon="flash-outline" size={22} label={t('joker.button')} onPress={onJokers} />}
-      {catchAction && <HudIconButton icon="hand-left-outline" size={22} label={t(catchAction.busy ? 'catch.sending' : 'catch.button')} disabled={catchAction.disabled} accessibilityState={{ busy: catchAction.busy }} onPress={catchAction.onPress} testID="game-catch" />}
-      {finishAction && <HudIconButton icon="flag-outline" size={22} label={t(finishAction.busy ? 'finish.sending' : 'finish.button')} disabled={finishAction.disabled} accessibilityState={{ busy: finishAction.busy }} onPress={finishAction.onPress} />}
-      {canSketch && <HudIconButton icon="brush-outline" size={22} label={t('sketch.draw')} onPress={onDraw} />}
-    </View>
+    <NativeHost fitWidth colorScheme={overMapScheme}>
+      <GlassEffectContainer spacing={space.lg}>
+        <HStack spacing={space.sm} modifiers={[animation(Animation.smooth(), drawing)]}>
+          {drawing ? [
+            <SwiftUIButton key="done" onPress={onDoneDrawing} modifiers={[buttonStyle('glassProminent'), controlSize('large')]}>
+              {/* Dark on the light accent: SwiftUI draws a prominent button's label white on any tint. */}
+              <SwiftUIText modifiers={[foregroundStyle(colors.card)]}>{t('sketch.done')}</SwiftUIText>
+            </SwiftUIButton>,
+            ...(hasSketches ? [<SwiftUIButton key="clear" role="destructive" label={t('sketch.clear')} onPress={onClearSketches}
+              modifiers={[buttonStyle('glass'), controlSize('large')]} />] : []),
+          ] : buttons.map(glassIconButton)}
+        </HStack>
+      </GlassEffectContainer>
+    </NativeHost>
   );
 }
 
-type ActionBarProps = {
-  drawing: boolean;
-  canSketch: boolean;
-  /** Opens the jokers sheet; absent when the player cannot use jokers. */
-  onJokers?: () => void;
-  hasSketches: boolean;
-  /** Opens the info sheet. */
-  onInfo: () => void;
-  onDraw: () => void;
-  onDoneDrawing: () => void;
-  onClearSketches: () => void;
-  catchAction?: RunnerAction;
-  finishAction?: RunnerAction;
-  /** Opens the timeline sheet; spectators only. */
-  onTimeline?: () => void;
-};
-
 /** Bottom bar: the drawing toolbar while drawing, the normal buttons otherwise. */
-export default function ActionBar({ drawing, canSketch, onJokers, hasSketches, onInfo, onDraw, onDoneDrawing, onClearSketches, catchAction, finishAction, onTimeline }: ActionBarProps) {
+export default function ActionBar({ drawing, hasSketches, onDoneDrawing, onClearSketches, alerted = false, ...actions }: ActionBarProps) {
+  const buttons = useHudButtons({ ...actions, alerted });
+  if (Platform.OS === 'ios') {
+    return <GlassActionBar drawing={drawing} hasSketches={hasSketches} onDoneDrawing={onDoneDrawing} onClearSketches={onClearSketches} buttons={buttons} />;
+  }
   if (drawing) return <DrawingBar hasSketches={hasSketches} onDone={onDoneDrawing} onClear={onClearSketches} />;
-  return <HudActions canSketch={canSketch} onJokers={onJokers} onInfo={onInfo} onDraw={onDraw} catchAction={catchAction} finishAction={finishAction} onTimeline={onTimeline} />;
+  return <View style={overlay.bar}>{buttons.map((button) => <IconButton key={button.label} {...button} />)}</View>;
 }

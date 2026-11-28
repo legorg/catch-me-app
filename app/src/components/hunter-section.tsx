@@ -91,7 +91,7 @@ export default function HunterSection({ players, playerId, me, busy, newTeam, on
           <Text style={[styles.text, styles.accentText, styles.flex]}>{t('lobby.newTeam')}</Text>
         </Pressable>}
       </FormSection>
-      {me && <BottomSheetModal ref={sheet} enablePanDownToClose>
+      {me && <BottomSheetModal ref={sheet} backgroundStyle={sheetStyles.background} enablePanDownToClose>
         <BottomSheetView style={sheetStyles.content}>
           <Text accessibilityRole="header" style={styles.heading}>{t('lobby.newTeamTitle')}</Text>
           <TextField label={t('lobby.newTeamName')} value={newTeam} onChangeText={onNewTeamChange} editable={!locked} maxLength={MAX_NAME_LENGTH} />

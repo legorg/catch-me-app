@@ -26,7 +26,10 @@ type Props = {
 const ANDROID_KEYBOARD = { text: 'text', number: 'number', decimal: 'decimal' } as const;
 const IOS_KEYBOARD = { text: 'default', number: 'numeric', decimal: 'decimal-pad' } as const;
 
-/** A native single-line text field: Material 3 outlined on Android, a rounded SwiftUI field on iOS. */
+/**
+ * A native single-line text field: Material 3 outlined on Android; on iOS a plain SwiftUI field, as in a native form,
+ * where the row it sits in is the field.
+ */
 export default function TextField({ value, onChangeText, label, editable = true, keyboard = 'text', capitalize = true, maxLength, testID }: Props) {
   const text = useNativeText(value);
   return (
@@ -40,7 +43,7 @@ export default function TextField({ value, onChangeText, label, editable = true,
       ) : (
         <SwiftUITextField text={text} onTextChange={onChangeText} placeholder={label} maxLength={maxLength}
           modifiers={[
-            textFieldStyle('roundedBorder'), keyboardTypeModifier(IOS_KEYBOARD[keyboard]), autocorrectionDisabled(),
+            textFieldStyle('plain'), keyboardTypeModifier(IOS_KEYBOARD[keyboard]), autocorrectionDisabled(),
             textInputAutocapitalization(capitalize ? 'sentences' : 'never'), disabled(!editable), accessibilityLabel(label),
             ...(testID ? [accessibilityIdentifier(testID)] : []),
           ]} />

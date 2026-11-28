@@ -1,9 +1,12 @@
-import { Text, View } from 'react-native';
+import { VStack } from '@expo/ui/swift-ui';
+import { Platform, Text, View } from 'react-native';
 
 import type { RunnerStatus } from '@/api/types';
+import { glassBanner, glassHint, GlassHudPanel, glassText } from '@/components/glass-hud';
+import NativeHost from '@/components/native-host';
 import { useT } from '@/i18n';
 import { formatDuration } from '@/lobby';
-import { overlay, styles } from '@/styles';
+import { colors, overMapScheme, overlay, space, styles } from '@/styles';
 
 type GameHudProps = {
   /** Seconds until the next reveal, if one is scheduled. */
@@ -25,6 +28,33 @@ type GameHudProps = {
 export default function GameHud({ nextReveal, outside, drawing, runnerStatus, spectator, alerts, notificationsOff }: GameHudProps) {
   const t = useT();
   const ended = !spectator && (runnerStatus === 'caught' || runnerStatus === 'finished');
+  if (Platform.OS === 'ios') {
+    const over = runnerStatus === 'caught' || runnerStatus === 'finished';
+    const lines = [
+      ended && glassHint(t(runnerStatus === 'caught' ? 'catch.spectating' : 'finish.spectating')),
+      spectator && over && glassText(t(runnerStatus === 'caught' ? 'catch.status' : 'finish.status')),
+      spectator && glassHint(t('spectator.runnerLegend'), colors.game.runner),
+      spectator && glassHint(t('spectator.hunterLegend'), colors.game.hunter),
+      spectator && glassHint(t('spectator.outcomeLegend')),
+      notificationsOff && glassHint(t('notification.denied')),
+      drawing && glassHint(t('sketch.hint')),
+    ].filter((line) => !!line);
+    const reveal = nextReveal === null ? null
+      : { title: t('game.nextReveal'), time: formatDuration(nextReveal), seconds: nextReveal, label: t('lobby.nextReveal', { time: formatDuration(nextReveal) }) };
+    return (
+      <View pointerEvents="none">
+        <NativeHost colorScheme={overMapScheme}>
+          <VStack spacing={space.sm}>
+            {[
+              <GlassHudPanel key="hud" reveal={reveal}>{lines}</GlassHudPanel>,
+              ...alerts.map(glassBanner),
+              ...(outside ? [glassBanner(t('lobby.outside'))] : []),
+            ]}
+          </VStack>
+        </NativeHost>
+      </View>
+    );
+  }
   return (
     <View pointerEvents="none" style={styles.gapSmall}>
       <View style={overlay.hud}>

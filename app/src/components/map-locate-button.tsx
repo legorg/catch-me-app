@@ -1,8 +1,8 @@
-import { Ionicons } from '@expo/vector-icons';
-import { Pressable, Text } from 'react-native';
+import { Text } from 'react-native';
 
+import IconButton from './icon-button';
 import { useT } from '../i18n';
-import { colors, mapStyles as styles } from '../styles';
+import { mapStyles as styles } from '../styles';
 
 type Props = {
   locating: boolean;
@@ -16,9 +16,7 @@ export default function MapLocateButton({ locating, error, onLocate }: Props) {
   return (
     <>
       {!!error && <Text style={styles.locateError}>{error}</Text>}
-      <Pressable accessibilityRole="button" accessibilityLabel={t('map.myLocation')} disabled={locating} onPress={onLocate} style={[styles.control, locating && styles.busy]}>
-        <Ionicons name="locate" size={22} color={colors.accent} />
-      </Pressable>
+      <IconButton icon="locate" symbol="location" label={t('map.myLocation')} disabled={locating} busy={locating} onPress={onLocate} />
     </>
   );
 }

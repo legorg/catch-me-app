@@ -4,6 +4,7 @@
   "common.backendUnreachable": "Could not reach the backend.",
   "common.cancel": "Cancel",
   "common.back": "Back",
+  "common.close": "Close",
   "common.ok": "OK",
   "team.runners": "Runners",
   "team.hunters": "Hunters",

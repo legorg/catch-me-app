@@ -1,8 +1,6 @@
-import { Ionicons } from '@expo/vector-icons';
-import { Pressable } from 'react-native';
-
+import IconButton from './icon-button';
 import { useT } from '../i18n';
-import { colors, dynamicStyles, mapStyles as styles } from '../styles';
+import { colors } from '../styles';
 
 type Props = {
   /** Where the top of the map points, in degrees clockwise from north. */
@@ -13,9 +11,5 @@ type Props = {
 /** Shown on a turned map: the arrow points north, a tap turns the map back to north-up. */
 export default function MapNorthButton({ heading, onPress }: Props) {
   const t = useT();
-  return (
-    <Pressable accessibilityRole="button" accessibilityLabel={t('map.north')} onPress={onPress} style={styles.control}>
-      <Ionicons name="arrow-up" size={22} color={colors.game.north} style={dynamicStyles.northArrow(heading)} />
-    </Pressable>
-  );
+  return <IconButton icon="arrow-up" symbol="location.north.fill" label={t('map.north')} color={colors.game.north} rotation={-heading} onPress={onPress} />;
 }

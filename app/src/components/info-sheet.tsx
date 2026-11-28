@@ -8,7 +8,7 @@ import FormSection from '@/components/form-section';
 import { translateParts, useT } from '@/i18n';
 import { TEAM_LABELS } from '@/lobby';
 import { isActivePlayer, isSpectator } from '@/game-state';
-import { styles } from '@/styles';
+import { sheetStyles, styles } from '@/styles';
 import { useConfirmExit } from '@/use-confirm-exit';
 import type { LocationSharing } from '@/use-location-sharing';
 
@@ -43,7 +43,7 @@ export default function InfoSheet({ sheet, state, me, revealScheduled, location 
   const caught = state.players.filter((player) => player.runner?.status === 'caught').map((player) => player.name).join(', ');
   const finished = state.players.filter((player) => player.runner?.status === 'finished').map((player) => player.name).join(', ');
   return (
-    <BottomSheetModal ref={sheet} snapPoints={SNAP_POINTS} enablePanDownToClose>
+    <BottomSheetModal ref={sheet} backgroundStyle={sheetStyles.background} snapPoints={SNAP_POINTS} enablePanDownToClose>
       <ScrollView contentContainerStyle={styles.content}>
         <FormSection title={t('lobby.youHeading')}>
           <Text style={styles.text}>

@@ -84,6 +84,7 @@ export default function GameScreen() {
             catchAction={state.team === 'runner' && state.status === 'running' && active ? { busy: runnerActions.busy === 'catch', disabled: !!runnerActions.busy, onPress: runnerActions.confirmCatch } : undefined}
             finishAction={active && (canFinish(state, snapshot.receivedAt, now) || runnerActions.busy === 'finish') ? { busy: runnerActions.busy === 'finish', disabled: !!runnerActions.busy, onPress: runnerActions.confirmFinish } : undefined}
             onTimeline={spectator ? timelineSheet.show : undefined}
+            alerted={alerts.length > 0}
           />
         </View>
       </View>

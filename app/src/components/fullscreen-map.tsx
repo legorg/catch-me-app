@@ -1,12 +1,12 @@
-import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import type { ReactNode } from 'react';
-import { Modal, Pressable, ScrollView, View } from 'react-native';
+import { Modal, ScrollView, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import IconButton from './icon-button';
 import PlaygroundMap, { type PlaygroundMapProps } from './playground-map';
 import { useT } from '../i18n';
-import { colors, dynamicStyles, fullscreenStyles as styles, mapStyles } from '../styles';
+import { dynamicStyles, fullscreenStyles as styles, mapStyles } from '../styles';
 import { useMapFullscreen } from '../use-map-fullscreen';
 
 export type FullscreenMapProps = PlaygroundMapProps & {
@@ -25,10 +25,8 @@ export default function FullscreenMap({ fullscreenFooter, square = false, ...pro
         {/* Keep the space, but do not animate a second native map behind the modal. */}
         {open ? <View style={square ? mapStyles.fullscreen : mapStyles.map} />
           : <PlaygroundMap key={inlineKey} {...props} fullscreen={square || props.fullscreen} />}
-        <Pressable accessibilityRole="button" accessibilityLabel={t('map.fullscreen')} onPress={() => setOpen(true)}
-          style={[mapStyles.control, mapStyles.controlTopEnd, dynamicStyles.fullscreenToggle({ top: 0, right: props.controlsInset?.right ?? 0 })]}>
-          <Ionicons name="expand" size={22} color={colors.accent} />
-        </Pressable>
+        <IconButton icon="expand" symbol="arrow.up.left.and.arrow.down.right" label={t('map.fullscreen')} onPress={() => setOpen(true)}
+          style={[mapStyles.controlTopEnd, dynamicStyles.fullscreenToggle({ top: 0, right: props.controlsInset?.right ?? 0 })]} />
       </View>
       <Modal visible={open} animationType="slide" onRequestClose={close}>
         {/* A modal is its own native window, so it needs its own provider for the insets. */}
@@ -49,14 +47,8 @@ function FullscreenContent({ onClose, fullscreenFooter, ...props }: FullscreenMa
       <StatusBar style="dark" />
       {/* The map reaches the screen edges; below a footer, the footer already keeps clear of the bottom inset. */}
       <PlaygroundMap {...props} fullscreen controlsInset={{ bottom: fullscreenFooter ? 0 : insets.bottom, right: insets.right }} />
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t('map.close')}
-        onPress={onClose}
-        style={[mapStyles.control, mapStyles.controlTopEnd, dynamicStyles.fullscreenToggle(insets)]}
-      >
-        <Ionicons name="contract" size={22} color={colors.accent} />
-      </Pressable>
+      <IconButton icon="contract" symbol="arrow.down.right.and.arrow.up.left" label={t('map.close')} onPress={onClose}
+        style={[mapStyles.controlTopEnd, dynamicStyles.fullscreenToggle(insets)]} />
       {fullscreenFooter && (
         <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.footer}>
           <ScrollView style={styles.footerScroll} contentContainerStyle={styles.footerContent}>

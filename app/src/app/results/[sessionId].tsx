@@ -1,8 +1,9 @@
 import { useLocalSearchParams } from 'expo-router';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { ActivityIndicator, Text } from 'react-native';
 
 import { ApiError } from '@/api/client';
 import Button from '@/components/button';
+import Card from '@/components/card';
 import GameResultSummary from '@/components/game-result-summary';
 import KeyboardScrollView from '@/components/keyboard-scroll-view';
 import { isValidGameId, normalizeGameId } from '@/game-result';
@@ -19,19 +20,19 @@ function ResultContent({ sessionId }: { sessionId: string }) {
       : error instanceof Error ? error.message : t('common.backendUnreachable');
   return (
     <KeyboardScrollView>
-      <View style={styles.card}>
+      <Card>
         <Text style={styles.heading}>{t('result.gameId')}</Text>
         <Text selectable style={styles.text}>{sessionId}</Text>
         <Text style={styles.hint}>{t('result.keepIdPrivate')}</Text>
-      </View>
-      {busy && <View style={styles.card}>
+      </Card>
+      {busy && <Card>
         <ActivityIndicator size="large" color={colors.accent} />
         <Text accessibilityLiveRegion="polite" style={[styles.text, styles.centerText]}>{t('result.loading')}</Text>
-      </View>}
-      {!!error && <View style={styles.card}>
+      </Card>}
+      {!!error && <Card>
         <Text accessibilityLiveRegion="polite" style={[styles.text, styles.error]}>{message}</Text>
         {valid && <Button label={t('result.retry')} onPress={retry} />}
-      </View>}
+      </Card>}
       {result && <GameResultSummary result={result} />}
       <Button label={t('result.home')} variant="secondary" onPress={returnFromResult} />
     </KeyboardScrollView>
