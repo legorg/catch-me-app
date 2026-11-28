@@ -238,6 +238,11 @@ export const sliderStyles = StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 },
 });
 
+/** The map type bottom sheet's content: the native sheet brings its own background and drag handle. */
+export const mapTypeSheet = StyleSheet.create({
+  content: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 24, gap: 16 },
+});
+
 /** Fullscreen map wrapper. */
 export const fullscreenStyles = StyleSheet.create({
   full: { flex: 1, backgroundColor: colors.background },

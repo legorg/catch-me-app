@@ -11,6 +11,8 @@ export const MAX_GRID_SIZE = 12;
 export const DEFAULT_REVEAL_INTERVAL_MINUTES = 30;
 export const MIN_REVEAL_INTERVAL_MINUTES = 1;
 export const MAX_REVEAL_INTERVAL_MINUTES = 60;
+/** The create screen offers whole 5 minutes only, so its slider runs from 5 (not the backend's 1) to the maximum. */
+export const REVEAL_INTERVAL_STEP_MINUTES = 5;
 /** Where the draft playground starts before the user drags it (Cologne). */
 export const DEFAULT_CENTER: Coordinates = { latitude: 50.9375, longitude: 6.9603 };
 /** Shared start/finish landmark radius; the backend enforces the same distance. */
