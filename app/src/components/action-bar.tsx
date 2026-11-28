@@ -46,7 +46,7 @@ function HudActions({ canSketch, canUseJokers, infoOpen, onToggleInfo, onDraw, c
         onPress={timeline.onToggle}
       />}
       {canUseJokers && <HudIconButton icon="flash-outline" size={22} label={t('joker.button')} onPress={() => router.push('/jokers')} />}
-      {catchAction && <HudIconButton icon="hand-left-outline" size={22} label={t(catchAction.busy ? 'catch.sending' : 'catch.button')} disabled={catchAction.disabled} accessibilityState={{ busy: catchAction.busy }} onPress={catchAction.onPress} />}
+      {catchAction && <HudIconButton icon="hand-left-outline" size={22} label={t(catchAction.busy ? 'catch.sending' : 'catch.button')} disabled={catchAction.disabled} accessibilityState={{ busy: catchAction.busy }} onPress={catchAction.onPress} testID="game-catch" />}
       {finishAction && <HudIconButton icon="flag-outline" size={22} label={t(finishAction.busy ? 'finish.sending' : 'finish.button')} disabled={finishAction.disabled} accessibilityState={{ busy: finishAction.busy }} onPress={finishAction.onPress} />}
       {canSketch && <HudIconButton icon="brush-outline" size={22} label={t('sketch.draw')} onPress={onDraw} />}
     </View>

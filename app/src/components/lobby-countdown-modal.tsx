@@ -11,7 +11,7 @@ export default function LobbyCountdownModal({ countdown }: { countdown: number |
     <Modal visible={countdown !== null && countdown > 0} animationType="fade" statusBarTranslucent onRequestClose={noop}>
       <View style={[styles.screen, styles.countdownScreen]}>
         <Text style={styles.heading}>{t('lobby.countdownTitle')}</Text>
-        <Text accessibilityLiveRegion="polite" style={styles.countdown}>{countdown}</Text>
+        <Text accessibilityLiveRegion="polite" style={styles.countdown} testID="lobby-countdown">{countdown}</Text>
         <Text style={[styles.hint, styles.centerText]}>{t('lobby.countdownHint')}</Text>
       </View>
     </Modal>

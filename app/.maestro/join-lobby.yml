@@ -7,23 +7,11 @@ appId: de.loewenburg.catchme
     env:
       CODE: ${output.game.hunterCode}
       NAME: API Hunter
-- launchApp:
-    clearState: true
-    permissions:
-      all: allow
-- tapOn:
-    id: home-join-code
-- inputText: ${output.game.runnerCode}
-- tapOn:
-    id: home-name
-- inputText: E2E Runner
-- hideKeyboard
-- tapOn:
-    id: home-join
 - runFlow:
-    file: subflows/wait-accepting-location-accuracy.yml
+    file: subflows/join-game.yml
     env:
-      TARGET_ID: lobby-me
+      CODE: ${output.game.runnerCode}
+      NAME: E2E Runner
 - assertVisible:
     id: lobby-me
     text: .*E2E Runner.*

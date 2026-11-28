@@ -23,6 +23,7 @@ export default function LobbyActions({ ready, busy, readyBlocker, spectator, onT
         disabled={busy || readyBlocker !== null}
         disabledReason={readyBlocker}
         onPress={onToggleReady}
+        testID="lobby-ready"
       />}
       <Button label={t('lobby.leave')} variant="secondary" disabled={busy} onPress={onLeave} />
     </View>

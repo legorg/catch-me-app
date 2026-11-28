@@ -1,0 +1,20 @@
+# Starts the app with a clean state and joins the game with CODE as NAME, up to the lobby.
+appId: de.loewenburg.catchme
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- tapOn:
+    id: home-join-code
+- inputText: ${CODE}
+- tapOn:
+    id: home-name
+- inputText: ${NAME}
+- hideKeyboard
+- tapOn:
+    id: home-join
+- runFlow:
+    file: wait-accepting-location-accuracy.yml
+    env:
+      TARGET_ID: lobby-me
