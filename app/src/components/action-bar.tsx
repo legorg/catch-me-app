@@ -36,7 +36,7 @@ function HudActions({ canSketch, onJokers, onInfo, onDraw, catchAction, finishAc
       />
       {onTimeline && <HudIconButton icon="list-outline" size={22} label={t('timeline.open')} onPress={onTimeline} />}
       {onJokers && <HudIconButton icon="flash-outline" size={22} label={t('joker.button')} onPress={onJokers} />}
-      {catchAction && <HudIconButton icon="hand-left-outline" size={22} label={t(catchAction.busy ? 'catch.sending' : 'catch.button')} disabled={catchAction.disabled} accessibilityState={{ busy: catchAction.busy }} onPress={catchAction.onPress} />}
+      {catchAction && <HudIconButton icon="hand-left-outline" size={22} label={t(catchAction.busy ? 'catch.sending' : 'catch.button')} disabled={catchAction.disabled} accessibilityState={{ busy: catchAction.busy }} onPress={catchAction.onPress} testID="game-catch" />}
       {finishAction && <HudIconButton icon="flag-outline" size={22} label={t(finishAction.busy ? 'finish.sending' : 'finish.button')} disabled={finishAction.disabled} accessibilityState={{ busy: finishAction.busy }} onPress={finishAction.onPress} />}
       {canSketch && <HudIconButton icon="brush-outline" size={22} label={t('sketch.draw')} onPress={onDraw} />}
     </View>

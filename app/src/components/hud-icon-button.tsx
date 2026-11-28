@@ -10,12 +10,13 @@ type HudIconButtonProps = {
   onPress: () => void;
   accessibilityState?: AccessibilityState;
   disabled?: boolean;
+  testID?: string;
 };
 
 /** Square icon button floating over the map. */
-export default function HudIconButton({ icon, size, label, onPress, accessibilityState, disabled = false }: HudIconButtonProps) {
+export default function HudIconButton({ icon, size, label, onPress, accessibilityState, disabled = false, testID }: HudIconButtonProps) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ ...accessibilityState, disabled }} disabled={disabled} onPress={onPress} style={[overlay.icon, disabled && styles.dimmed]}>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ ...accessibilityState, disabled }} disabled={disabled} onPress={onPress} style={[overlay.icon, disabled && styles.dimmed]} testID={testID}>
       <Ionicons name={icon} size={size} color={colors.accent} />
     </Pressable>
   );

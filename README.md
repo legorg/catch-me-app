@@ -402,7 +402,7 @@ See the [SDK 58 maps setup documentation](https://docs.expo.dev/versions/v58.0.0
 Maestro flows live in `app/.maestro/` and drive an installed Android release build through real screens (see `docs/e2e-test-spec.md`). The **E2E** GitHub Actions workflow runs them as well (see below).
 
 1. Install Java 17+ and the [Maestro CLI](https://docs.maestro.dev/getting-started/installing-maestro). On Windows, download `maestro.zip` from the [Maestro releases](https://github.com/mobile-dev-inc/Maestro/releases), compare its SHA-256 with `checksums_sha256.txt`, extract it to `%USERPROFILE%\.maestro` and add `%USERPROFILE%\.maestro\bin` to the user `PATH`. Set `MAESTRO_CLI_NO_ANALYTICS=1` to turn off Maestro's anonymous analytics.
-2. Start an Android emulator (or connect a device) and check it with `adb devices`.
+2. Start an Android emulator (or connect a device) and check it with `adb devices`. If the emulator window crashes with GPU errors, start it headless with software rendering as in CI: `emulator -avd <name> -no-window -gpu swiftshader_indirect -no-snapshot-save -noaudio` (slower, but stable).
 3. Build and install a release build, which embeds the JavaScript bundle and needs no Metro server. `E2E_BUILD=true` lets this release build use the plain-HTTP backend address (`app/app.config.js` then sets `usesCleartextTraffic`); never set it for builds you distribute. From `app/` (the first Gradle build takes about 20 minutes):
 
 ```sh
@@ -433,7 +433,7 @@ Add `--format junit --output maestro-results/report.xml --debug-output maestro-r
 
 Flows select elements by `testID` (Maestro `id:`), never by translated text; player names are test data and may be matched. `launchApp` clears the app state and grants permissions, so no system dialogs need tapping.
 
-Other players are driven through the API by the scripts in `app/.maestro/scripts/` (Maestro `runScript`, results in `output`): `create-game.js` creates a game with a route chosen on the map and stores the join codes in `output.game`; `join-player.js` joins `NAME` with `CODE` and stores the token in `output.players[NAME]`. The scripts run on the computer running Maestro, so they reach the backend at `http://127.0.0.1:8080` (override with `-e API_URL=...`), while the app uses `10.0.2.2`. Screens with a map need the Android Maps key in the APK.
+Other players are driven through the API by the scripts in `app/.maestro/scripts/` (Maestro `runScript`, results in `output`): `create-game.js` creates a game with a route chosen on the map and stores the join codes in `output.game`; `join-player.js` joins `NAME` with `CODE` and stores the token in `output.players[NAME]`; `set-hunter-team.js` (`NAME`, `TEAM`) and `set-ready.js` (`NAME`) act for such a player. Reusable steps live in `app/.maestro/subflows/` (not run on their own). The scripts run on the computer running Maestro, so they reach the backend at `http://127.0.0.1:8080` (override with `-e API_URL=...`), while the app uses `10.0.2.2`. Screens with a map need the Android Maps key in the APK.
 
 The CI APK is signed with the Expo template's debug keystore, so the Maps key's Android restriction must also allow package `de.loewenburg.catchme` with SHA-1 `5E:8F:16:06:2E:A3:CD:2C:4A:0D:54:78:76:BA:A6:F3:8C:AB:F6:25`; otherwise maps stay blank in E2E runs. That keystore is public (shared by Expo projects), which weakens the restriction slightly; a separate test key is the stricter alternative.
 
