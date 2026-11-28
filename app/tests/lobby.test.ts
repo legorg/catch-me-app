@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import type { GameStateHunterResponse, GameStateRunnerResponse, GameStateSpectatorResponse } from '../src/api/types';
-import { MARKER_COLORS, ROUTE_COLORS, ROUTE_PIN_COLOR, SKETCH_COLOR, SPECTATOR_COLORS, ZONE_COLORS, caughtMarkers, compassLines, compassMarkers, fakePositionMarkers, formatDuration, hunterTeams, joinInvitationMessage, jokerMarkers, jokerZones, playerMarkers, gameHighlights, gameMarkers, pendingRevealJokerAt, remainingUses, routeChangeBlocker, routeMarkers, playersByTeam, revealMarkers, secondsUntil, secondsUntilStart, serverNow, shownHunterMarkers, sketchLines, spectatorMarkers, thinPoints, TRAP_COLORS, TRAP_RADIUS_METERS, trapCircles, visibleRoute, ALERT_SECONDS, locatedEntries, recentAlerts, alertNotifications, zoneAlertEntries, trapEntries, revealWarning, REVEAL_WARNING_SECONDS } from '../src/lobby';
+import { MARKER_COLORS, ROUTE_COLORS, ROUTE_PIN_COLOR, SKETCH_COLOR, SPECTATOR_COLORS, ZONE_COLORS, caughtMarkers, compassLines, compassMarkers, fakePositionMarkers, formatDuration, hunterGroups, hunterTeams, joinInvitationMessage, jokerMarkers, lobbyStatus, jokerZones, playerMarkers, gameHighlights, gameMarkers, pendingRevealJokerAt, remainingUses, routeChangeBlocker, routeMarkers, playersByTeam, revealMarkers, secondsUntil, secondsUntilStart, serverNow, shownHunterMarkers, sketchLines, spectatorMarkers, thinPoints, TRAP_COLORS, TRAP_RADIUS_METERS, trapCircles, trapMarkers, visibleRoute, ALERT_SECONDS, locatedEntries, recentAlerts, alertNotifications, zoneAlertEntries, trapEntries, revealWarning, REVEAL_WARNING_SECONDS } from '../src/lobby';
 import { canFinish, canShareGameLocation, canShareLobbyLocation, gameDestination, isActivePlayer, isSpectator, shouldAcceptGameState } from '../src/game-state';
 import { getLanguage, setLanguage } from '../src/i18n';
 import { gameResultRoute } from '../src/game-result';
@@ -468,6 +468,7 @@ test('a used joker becomes one marker per runner it showed, for every use', () =
     ['Ada', 52.55, MARKER_COLORS.joker],
   ]);
   assert.equal(new Set(markers.map((m) => m.id)).size, 3); // Later snapshots keep earlier ones.
+  assert.ok(markers.every((m) => m.icon === 'eye'));
   assert.match(markers[0].description, /Joker/);
   assert.deepEqual(jokerMarkers({ ...hunterState, jokers: [{ kind: 'showRunners', available: true, uses: [] }] }), []);
 });
@@ -486,6 +487,7 @@ test('every queried zone is highlighted and marked in its center, colored by its
   const b = cellBounds(state.playground, 'A1');
   assert.deepEqual(markers[0].coordinate, { latitude: (b.north + b.south) / 2, longitude: (b.east + b.west) / 2 });
   assert.equal(markers[0].color, ZONE_COLORS.found);
+  assert.deepEqual(markers.map((m) => m.icon), ['checkmark', 'close', 'close']);
   assert.equal(new Set(markers.map((m) => m.id)).size, 3); // The same cell queried twice keeps both answers.
   assert.deepEqual(jokerZones({ ...hunterState, jokers: [{ kind: 'queryZone', available: true, uses: [] }] }), []);
 });
@@ -499,6 +501,7 @@ test('each personal fake position is a marker for its runner', () => {
   assert.deepEqual(markers.map((m) => m.coordinate), points);
   assert.equal(new Set(markers.map((m) => m.id)).size, 2);
   assert.equal(markers[0].color, MARKER_COLORS.joker);
+  assert.equal(markers[0].icon, 'eye-off');
   assert.match(markers[0].title, /Ada/);
   assert.deepEqual(fakePositionMarkers({ ...state, jokers: [{ kind: 'fakePosition', available: true, uses: [] }] }), []);
 });
@@ -514,6 +517,7 @@ test('the shown hunters are markers in their own color for every runner and use'
   };
   assert.deepEqual(shownHunterMarkers(running).map((m) => [m.title, m.coordinate.latitude, m.color]), [['Bob', 52.51, MARKER_COLORS.shownHunter], ['Bob', 52.55, MARKER_COLORS.shownHunter]]);
   assert.notEqual(MARKER_COLORS.shownHunter, MARKER_COLORS.joker);
+  assert.ok(shownHunterMarkers(running).every((m) => m.icon === 'eye'));
   assert.ok(gameMarkers(running).some((m) => m.id === `joker-showHunters-1-${position.playerId}`));
   assert.deepEqual(shownHunterMarkers({ ...state, jokers: [{ kind: 'showHunters', available: true, uses: [] }] }), []);
 });
@@ -636,6 +640,8 @@ test('the compass becomes one cell-long arrow per direction from the origin, wit
   assert.deepEqual(north.coordinates[3], tipNorth);
   assert.equal(new Set([north, east, south].map((line) => line.id)).size, 3);
   const markers = compassMarkers(running);
+  // Where the hunter stood is a dot, never a pin that could pass for a runner seen there.
+  assert.ok(markers.every((m) => m.dot === true && m.icon === undefined));
   assert.deepEqual(markers.map((m) => m.coordinate), [origin, { latitude: 52.5, longitude: 13.4 }]);
   assert.ok(gameMarkers(running).some((m) => m.id === 'joker-compass-1'));
   assert.deepEqual(compassLines({ ...hunterState, jokers: [{ kind: 'compass', available: true, uses: [] }] }), []);
@@ -657,6 +663,14 @@ test('every trap is a circle of the trigger radius, colored waiting, active, the
   const watching: GameStateSpectatorResponse = { ...spectatorState, traps: [{ ...trap, hunterTeam: 'Pack' }, { ...other, hunterTeam: 'Wolves' }] };
   assert.deepEqual(trapCircles(watching, at('2026-11-08T12:25:00Z')).map((c) => [c.center, c.color]), [[point, TRAP_COLORS.active], [other.point, TRAP_COLORS.waiting]]);
   assert.deepEqual(trapCircles(state, at('2026-11-08T12:25:00Z')), []);
+  // The map cannot tap a circle: each gets a marker at its middle, in the same color, with its status.
+  for (const [viewer, time] of [[both, at('2026-11-08T12:31:00Z')], [watching, at('2026-11-08T12:25:00Z')]] as const) {
+    const markers = trapMarkers(viewer, time);
+    assert.equal(markers.length, 2);
+    assert.deepEqual(markers.map((m) => [m.coordinate, m.color]), trapCircles(viewer, time).map((c) => [c.center, c.color]));
+    assert.ok(markers.every((m) => m.dot && m.label === '!' && m.description.length > 0));
+  }
+  assert.deepEqual(trapMarkers(state, at('2026-11-08T12:25:00Z')), []);
 });
 
 test('a reveal joker is pending until the next reveal only when the player used it since the last one', () => {
@@ -720,3 +734,54 @@ test('runners see the route, hunters the queried zones, and nobody sees their ow
   assert.deepEqual(gameMarkers(state).map((m) => m.id).slice(0, 2), ['route-start', 'route-stop']);
   assert.ok(!gameMarkers(hunterState).some((m) => m.id === hunterState.playerId));
 });
+
+test('the lobby status names the first reason the game has not started', () => {
+  const original = getLanguage();
+  const ada = state.players[0];
+  const bob = state.players[1];
+  const cy = state.players[2];
+  const viewer = { playerId: 'd'.repeat(32), name: 'Viewer', team: 'spectator' as const, ready: false };
+  const status = (players: typeof state.players, options: { playerId?: string; countdown?: number | null; readyBlocker?: string | null } = {}) =>
+    lobbyStatus({ players, playerId: options.playerId ?? ada.playerId, countdown: options.countdown ?? null, readyBlocker: options.readyBlocker ?? null });
+  try {
+    setLanguage('en');
+    assert.deepEqual(status(state.players, { countdown: 7 }), { text: 'Game starts in 7 s', kind: 'starting' });
+    // Spectators never fill a team.
+    assert.equal(status([bob, viewer]).text, 'Waiting for at least one runner.');
+    assert.equal(status([ada, viewer]).text, 'Waiting for at least one hunter.');
+    // The player's own readiness comes before the others', with what blocks it.
+    const notReady = { ...ada, ready: false };
+    assert.deepEqual(status([notReady, bob]), { text: "Tap “Ready” when you're set.", kind: 'you' });
+    assert.deepEqual(status([notReady, bob], { readyBlocker: 'Go to the start.' }), { text: 'Go to the start.', kind: 'you' });
+    assert.deepEqual(status(state.players), { text: 'Waiting for Cy to get ready.', kind: 'waiting' });
+    assert.equal(status([...state.players, { ...bob, playerId: 'e'.repeat(32), name: 'Eve', ready: false }]).text, 'Waiting for Cy and Eve to get ready.');
+    assert.equal(status([ada, { ...bob, ready: false }, cy, { ...cy, playerId: 'f'.repeat(32), name: 'Fay' }]).text, 'Waiting for 3 players to get ready.');
+    assert.deepEqual(status([ada, bob, viewer]), { text: 'Everyone is ready – the game starts any moment.', kind: 'starting' });
+    // A spectator is never asked to get ready.
+    assert.equal(status(state.players, { playerId: viewer.playerId }).text, 'Waiting for Cy to get ready.');
+  } finally {
+    setLanguage(original);
+  }
+});
+
+test('hunters are grouped by hunter team in join order, hunters without a team last', () => {
+  const hunter = (id: string, name: string, hunterTeam?: string) => ({ playerId: id.repeat(32), name, team: 'hunter' as const, ready: false, ...(hunterTeam ? { hunterTeam } : {}) });
+  const players = [state.players[0], hunter('b', 'Bob', 'Wolves'), hunter('e', 'Eve'), hunter('f', 'Fay', 'Foxes'), hunter('g', 'Gil', 'Wolves')];
+  assert.deepEqual(hunterGroups(players).map(({ team, members }) => [team, members.map((p) => p.name)]), [
+    ['Wolves', ['Bob', 'Gil']],
+    ['Foxes', ['Fay']],
+    [null, ['Eve']],
+  ]);
+  assert.deepEqual(hunterGroups([state.players[0]]), []);
+});
+
+test('live positions are dots, frozen ones and outcomes stay pins', () => {
+  assert.ok(playerMarkers(state).every((marker) => marker.dot === true));
+  const runner = { playerId: 'r'.repeat(32), name: 'Run', team: 'runner' as const, ready: true, position: { latitude: 52.5, longitude: 13.4, accuracyMeters: 5, recordedAt: '2026-11-08T12:00:00Z' } };
+  const running = { ...spectatorState, status: 'running' as const, players: [
+    { ...runner, runner: { status: 'active' as const } },
+    { ...runner, playerId: 'f'.repeat(32), name: 'Fin', runner: { status: 'finished' as const, endedAt: '2026-11-08T12:30:00Z' } },
+  ] };
+  assert.deepEqual(spectatorMarkers(running).map((marker) => [marker.title.includes('Fin'), marker.dot ?? false, marker.label]), [[false, true, undefined], [true, false, '✓']]);
+});
+

@@ -1,39 +1,42 @@
+import { Ionicons } from '@expo/vector-icons';
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import type { JokerRequest, JokerResponse } from '@/api/client';
 import type { Coordinates, GameStateResponse, Playground } from '@/api/types';
 import Button from '@/components/button';
+import FormSection from '@/components/form-section';
 import { inform } from '@/confirm';
 import PlaygroundMap from '@/components/playground-map';
-import { getLanguage, useT } from '@/i18n';
+import { getLanguage, translate, useT } from '@/i18n';
 import { isSpectator, ownPlayer } from '@/game-state';
 import { JOKER_TITLE_KEYS as TITLE_KEYS } from '@/joker-settings';
-import { REVEAL_JOKER_KINDS, locatedEntries, pendingRevealJokerAt, remainingUses, trapStatus, zoneAlertEntries, type JokerUse } from '@/lobby';
+import { REVEAL_JOKER_KINDS, TRAP_STATUS_KEYS, locatedEntries, pendingRevealJokerAt, remainingUses, trapStatus, zoneAlertEntries, type JokerUse } from '@/lobby';
 import { cellAt } from '@/playground';
-import { picker, styles } from '@/styles';
+import { colors, formStyles, picker, styles } from '@/styles';
 import { useJokerUse } from '@/use-joker-use';
 
 const TEXT_KEYS = {
   showRunners: 'joker.showRunners.text', queryZone: 'joker.queryZone.text', zoneOnly: 'joker.zoneOnly.text', fakePosition: 'joker.fakePosition.text',
   showHunters: 'joker.showHunters.text', compass: 'joker.compass.text', trap: 'joker.trap.text',
 } as const;
-const TRAP_STATUS_KEYS = { waiting: 'joker.trap.waiting', active: 'joker.trap.active', triggered: 'joker.trap.triggered' } as const;
 
-/** Personal and team jokers, each with a two-step button to use it. */
-export default function JokerList({ state, error, onUse }: {
+/** What the jokers sheet shows: the list, or one joker (or the runner's zone alerts / located entries) in detail. */
+export type JokerView = JokerResponse['kind'] | 'zoneAlert' | 'located' | null;
+
+/**
+ * The jokers, drilled down inside one sheet like a settings list: first a row per joker with what is left, then
+ * the picked one in detail with what it does, a two-step button to use it, and every use so far.
+ */
+export default function JokerList({ state, error, onUse, view, onView }: {
   state: GameStateResponse;
   error: string;
   onUse: (joker: JokerRequest) => Promise<void>;
+  view: JokerView;
+  onView: (view: JokerView) => void;
 }) {
   const t = useT();
-  const { confirming, cell, setCell, point, setPoint, busy, ready, missing, use, cancel, start } = useJokerUse(state.playground, onUse);
-  const confirmKey = confirming === 'fakePosition' || confirming === 'zoneOnly' ? 'joker.confirmPersonal' : state.team === 'runner' ? 'joker.confirmRunner' : 'joker.confirm';
-  const pointCell = point && cellAt(state.playground, point);
-  // The compass starts at the hunter's own position; the server refuses it without one.
-  const hasPosition = !!state.players.find((p) => p.playerId === state.playerId)?.position;
   const runnerStatus = ownPlayer(state)?.runner?.status;
-  const pendingRevealAt = pendingRevealJokerAt(state);
 
   if (isSpectator(state) || runnerStatus === 'caught' || runnerStatus === 'finished') {
     return (
@@ -44,80 +47,152 @@ export default function JokerList({ state, error, onUse }: {
     );
   }
 
+  const joker = state.jokers.find((j) => j.kind === view);
   return (
-    <ScrollView contentContainerStyle={[styles.content, styles.gapMedium]}>
-      <Text style={styles.heading}>{t('joker.title')}</Text>
-      {state.jokers.length === 0 && <Text style={styles.hint}>{t('joker.none')}</Text>}
-      {state.jokers.map((joker) => {
-        const allowance = state.jokerSettings[joker.kind].allowance;
-        const remaining = remainingUses(state, joker);
-        return (
-          <View key={joker.kind} style={styles.card}>
-            <Text style={styles.heading}>{t(TITLE_KEYS[joker.kind])}</Text>
-            <Text style={styles.text}>{t(TEXT_KEYS[joker.kind])}</Text>
-            <Text style={styles.hint}>{allowance === 0 ? t('joker.disabled') : t('joker.remaining', { remaining, allowance })}</Text>
-            <Uses joker={joker} state={state} />
-            {joker.available
-              ? confirming === joker.kind
-                ? <>
-                  {joker.kind === 'queryZone' && <CellPicker playground={state.playground} selected={cell} onSelect={setCell} disabled={busy} />}
-                  {(joker.kind === 'fakePosition' || joker.kind === 'trap') && <PointPicker playground={state.playground} point={point} onPick={setPoint} />}
-                  <Text style={[styles.text, styles.error]}>
-                    {joker.kind === 'queryZone' && cell
-                      ? t('joker.confirmCell', { cell })
-                      : joker.kind === 'fakePosition' && pointCell
-                        ? t('joker.confirmPoint', { cell: pointCell })
-                        : joker.kind === 'trap' && pointCell ? t('joker.trap.confirmPoint', { cell: pointCell }) : t(confirmKey)}
-                  </Text>
-                  <View style={styles.row}>
-                    <Button label={t('joker.confirmYes')} disabled={busy || !ready(joker.kind)} disabledReason={missing(joker.kind)} onPress={() => use(joker.kind)} />
-                    <Button label={t('joker.cancel')} variant="secondary" disabled={busy} onPress={cancel} />
-                  </View>
-                </>
-                : joker.kind === 'compass' && !hasPosition
-                  ? <Text style={styles.hint}>{t('joker.compass.needsPosition')}</Text>
-                  : <Button label={t('joker.use')} onPress={() => pendingRevealAt && REVEAL_JOKER_KINDS.includes(joker.kind)
-                    ? inform(t('joker.pending.title'), t('joker.pending.text', { time: time(pendingRevealAt) }))
-                    : start(joker.kind)} />
-              : remaining > 0 && <Text style={styles.hint}>{t('joker.waitForStart')}</Text>}
-          </View>
-        );
-      })}
-      {state.team === 'runner' && <><ZoneAlertCard state={state} /><LocatedCard state={state} /></>}
+    <ScrollView contentContainerStyle={styles.content}>
+      {view === null && <JokerOverview state={state} onView={onView} />}
+      {/* Keyed, so a half-confirmed use never carries over to another joker. */}
+      {joker && <JokerDetail key={joker.kind} joker={joker} state={state} onUse={onUse} onBack={() => onView(null)} />}
+      {view === 'zoneAlert' && <ZoneAlertDetail state={state} onBack={() => onView(null)} />}
+      {view === 'located' && <LocatedDetail state={state} onBack={() => onView(null)} />}
       {!!error && <Text accessibilityLiveRegion="polite" style={[styles.text, styles.error]}>{error}</Text>}
     </ScrollView>
   );
 }
 
-/** The passive zone alert: whether it is on in this game, and the runner's own alerts. */
-function ZoneAlertCard({ state }: { state: GameStateResponse }) {
-  const t = useT();
-  const alerts = zoneAlertEntries(state);
+/** A list row that opens a detail: the name, a short value at the end, and a chevron. */
+function OverviewRow({ title, value, onPress }: { title: string; value: string; onPress: () => void }) {
   return (
-    <View style={styles.card}>
-      <Text style={styles.heading}>{t('joker.zoneAlert.title')}</Text>
-      <Text style={styles.text}>{t('joker.zoneAlert.text')}</Text>
-      {!state.jokerSettings.zoneAlert.enabled
-        ? <Text style={styles.hint}>{t('joker.disabled')}</Text>
-        : alerts.length === 0
-          ? <Text style={styles.hint}>{t('joker.zoneAlert.none')}</Text>
-          : alerts.map((alert) => <Text key={alert.id} style={styles.text}>{alert.text}</Text>)}
-    </View>
+    <Pressable accessibilityRole="button" accessibilityLabel={`${title}, ${value}`} onPress={onPress} style={formStyles.inlineRow}>
+      <Text style={[styles.text, styles.flex]}>{title}</Text>
+      <Text style={styles.hint}>{value}</Text>
+      <Ionicons name="chevron-forward" size={18} color={colors.placeholder} />
+    </Pressable>
   );
 }
 
-/** Every hunter team's showRunners use that included the runner: which team, and when. */
-function LocatedCard({ state }: { state: GameStateResponse }) {
+/** The list: a row per joker with its uses left, and for runners their zone alerts and who located them. */
+function JokerOverview({ state, onView }: { state: GameStateResponse; onView: (view: JokerView) => void }) {
+  const t = useT();
+  return (
+    <>
+      <Text style={styles.heading}>{t('joker.title')}</Text>
+      {state.jokers.length === 0 && <Text style={styles.hint}>{t('joker.none')}</Text>}
+      {state.jokers.length > 0 && <FormSection title={t('joker.jokersHeading')}>
+        {state.jokers.map((joker) => {
+          const allowance = state.jokerSettings[joker.kind].allowance;
+          const remaining = remainingUses(state, joker);
+          return <OverviewRow key={joker.kind} title={t(TITLE_KEYS[joker.kind])} onPress={() => onView(joker.kind)}
+            value={allowance === 0 ? t('joker.disabled') : `${remaining}/${allowance}`} />;
+        })}
+      </FormSection>}
+      {state.team === 'runner' && <FormSection title={t('joker.aboutYouHeading')}>
+        <OverviewRow title={t('joker.zoneAlert.title')} onPress={() => onView('zoneAlert')}
+          value={state.jokerSettings.zoneAlert.enabled ? String(zoneAlertEntries(state).length) : t('joker.disabled')} />
+        <OverviewRow title={t('joker.located.title')} onPress={() => onView('located')} value={String(locatedEntries(state).length)} />
+      </FormSection>}
+    </>
+  );
+}
+
+/** A detail's top: back to the list, the title, and what it is about. */
+function DetailHeader({ title, text, onBack }: { title: string; text: string; onBack: () => void }) {
+  const t = useT();
+  return (
+    <>
+      <Pressable accessibilityRole="button" accessibilityLabel={t('joker.backToList')} hitSlop={8} onPress={onBack} style={formStyles.backRow}>
+        <Ionicons name="chevron-back" size={20} color={colors.accent} />
+        <Text style={[styles.text, styles.accentText]}>{t('joker.title')}</Text>
+      </Pressable>
+      <Text accessibilityRole="header" style={styles.heading}>{title}</Text>
+      <Text style={styles.hint}>{text}</Text>
+    </>
+  );
+}
+
+/** Starts using a joker; a reveal joker while another one's reveal is pending explains that it has to wait. */
+function jokerPressHandler(kind: JokerResponse['kind'], pendingRevealAt: string | null, start: (kind: JokerResponse['kind']) => void) {
+  if (!pendingRevealAt || !REVEAL_JOKER_KINDS.includes(kind)) return () => start(kind);
+  return () => inform(translate('joker.pending.title'), translate('joker.pending.text', { time: time(pendingRevealAt) }));
+}
+
+/** One joker: what it does, what is left, the two-step button to use it, and every use so far. */
+function JokerDetail({ joker, state, onUse, onBack }: {
+  joker: JokerResponse;
+  state: GameStateResponse;
+  onUse: (joker: JokerRequest) => Promise<void>;
+  onBack: () => void;
+}) {
+  const t = useT();
+  const { confirming, cell, setCell, point, setPoint, busy, ready, missing, use, cancel, start } = useJokerUse(state.playground, onUse);
+  const confirmKey = confirming === 'fakePosition' || confirming === 'zoneOnly' ? 'joker.confirmPersonal' : state.team === 'runner' ? 'joker.confirmRunner' : 'joker.confirm';
+  const pointCell = point && cellAt(state.playground, point);
+  // The compass starts at the hunter's own position; the server refuses it without one.
+  const hasPosition = !!state.players.find((p) => p.playerId === state.playerId)?.position;
+  const pendingRevealAt = pendingRevealJokerAt(state);
+  const allowance = state.jokerSettings[joker.kind].allowance;
+  const remaining = remainingUses(state, joker);
+  // Each condition below is one row of the section (a fragment would make several rows one).
+  const confirmingThis = joker.available && confirming === joker.kind;
+  const idle = joker.available && confirming !== joker.kind;
+  const needsPosition = joker.kind === 'compass' && !hasPosition;
+  const used = usageRows(joker, state, t);
+  return (
+    <>
+      <DetailHeader title={t(TITLE_KEYS[joker.kind])} text={t(TEXT_KEYS[joker.kind])} onBack={onBack} />
+      <FormSection title={t('joker.useHeading')}>
+        <Text style={styles.hint}>{allowance === 0 ? t('joker.disabled') : t('joker.remaining', { remaining, allowance })}</Text>
+        {confirmingThis && joker.kind === 'queryZone' && <CellPicker playground={state.playground} selected={cell} onSelect={setCell} disabled={busy} />}
+        {confirmingThis && (joker.kind === 'fakePosition' || joker.kind === 'trap') && <PointPicker playground={state.playground} point={point} onPick={setPoint} />}
+        {confirmingThis && <Text style={[styles.text, styles.error]}>
+          {joker.kind === 'queryZone' && cell
+            ? t('joker.confirmCell', { cell })
+            : joker.kind === 'fakePosition' && pointCell
+              ? t('joker.confirmPoint', { cell: pointCell })
+              : joker.kind === 'trap' && pointCell ? t('joker.trap.confirmPoint', { cell: pointCell }) : t(confirmKey)}
+        </Text>}
+        {confirmingThis && <Button label={t('joker.confirmYes')} disabled={busy || !ready(joker.kind)} disabledReason={missing(joker.kind)} onPress={() => use(joker.kind)} />}
+        {confirmingThis && <Button label={t('joker.cancel')} variant="secondary" disabled={busy} onPress={cancel} />}
+        {idle && needsPosition && <Text style={styles.hint}>{t('joker.compass.needsPosition')}</Text>}
+        {idle && !needsPosition && <Button label={t('joker.use')} onPress={jokerPressHandler(joker.kind, pendingRevealAt, start)} />}
+        {!joker.available && remaining > 0 && <Text style={styles.hint}>{t('joker.waitForStart')}</Text>}
+      </FormSection>
+      {joker.uses.length > 0 && <FormSection title={t('joker.historyHeading')}>{used}</FormSection>}
+    </>
+  );
+}
+
+/** The passive zone alert: whether it is on in this game, and the runner's own alerts, a row each. */
+function ZoneAlertDetail({ state, onBack }: { state: GameStateResponse; onBack: () => void }) {
+  const t = useT();
+  const alerts = zoneAlertEntries(state);
+  return (
+    <>
+      <DetailHeader title={t('joker.zoneAlert.title')} text={t('joker.zoneAlert.text')} onBack={onBack} />
+      <FormSection title={t('joker.historyHeading')}>
+        {!state.jokerSettings.zoneAlert.enabled
+          ? <Text style={styles.hint}>{t('joker.disabled')}</Text>
+          : alerts.length === 0
+            ? <Text style={styles.hint}>{t('joker.zoneAlert.none')}</Text>
+            : alerts.map((alert) => <Text key={alert.id} style={styles.text}>{alert.text}</Text>)}
+      </FormSection>
+    </>
+  );
+}
+
+/** Every hunter team's showRunners use that included the runner, a row each: which team, and when. */
+function LocatedDetail({ state, onBack }: { state: GameStateResponse; onBack: () => void }) {
   const t = useT();
   const located = locatedEntries(state);
   return (
-    <View style={styles.card}>
-      <Text style={styles.heading}>{t('joker.located.title')}</Text>
-      <Text style={styles.text}>{t('joker.located.text')}</Text>
-      {located.length === 0
-        ? <Text style={styles.hint}>{t('joker.located.none')}</Text>
-        : located.map((entry) => <Text key={entry.id} style={styles.text}>{entry.text}</Text>)}
-    </View>
+    <>
+      <DetailHeader title={t('joker.located.title')} text={t('joker.located.text')} onBack={onBack} />
+      <FormSection title={t('joker.historyHeading')}>
+        {located.length === 0
+          ? <Text style={styles.hint}>{t('joker.located.none')}</Text>
+          : located.map((entry) => <Text key={entry.id} style={styles.text}>{entry.text}</Text>)}
+      </FormSection>
+    </>
   );
 }
 
@@ -160,12 +235,10 @@ function CellPicker({ playground, selected, onSelect, disabled }: {
 /** A map of the playground whose center is the picked point: the runner moves the map until the crosshair is on it. */
 function PointPicker({ playground, point, onPick }: { playground: Playground; point: Coordinates | null; onPick: (point: Coordinates) => void }) {
   const t = useT();
-  const inside = point && cellAt(playground, point);
   return (
     <View style={styles.gapTiny}>
       <Text style={styles.hint}>{t('joker.choosePoint')}</Text>
       <PlaygroundMap playground={playground} editable={false} onSelect={noop} onPick={onPick} />
-      {point && <Text style={inside ? styles.hint : [styles.text, styles.error]}>{inside ? t('joker.pointIn', { cell: inside }) : t('joker.pointOutside')}</Text>}
     </View>
   );
 }
@@ -176,9 +249,8 @@ const time = (iso: string) => new Date(iso).toLocaleTimeString(getLanguage(), { 
 
 const nameOf = (state: GameStateResponse, playerId?: string) => state.players.find((player) => player.playerId === playerId)?.name ?? '';
 
-/** Every use of the joker the player may see, oldest first, each with what it showed. */
-function Uses({ joker, state }: { joker: JokerResponse; state: GameStateResponse }) {
-  const t = useT();
+/** Every use of the joker the player may see, oldest first, each with what it showed: one form row per use. */
+function usageRows(joker: JokerResponse, state: GameStateResponse, t: ReturnType<typeof useT>): ReactNode {
   switch (joker.kind) {
     case 'zoneOnly':
       return joker.uses.map((use, index) => (

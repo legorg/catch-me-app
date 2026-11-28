@@ -12,7 +12,6 @@ export default function LobbyCountdownModal({ countdown }: { countdown: number |
       <View style={[styles.screen, styles.countdownScreen]}>
         <Text style={styles.heading}>{t('lobby.countdownTitle')}</Text>
         <Text accessibilityLiveRegion="polite" style={styles.countdown}>{countdown}</Text>
-        <Text style={[styles.hint, styles.centerText]}>{t('lobby.countdownHint')}</Text>
       </View>
     </Modal>
   );

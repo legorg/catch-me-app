@@ -1,5 +1,4 @@
 import { Pressable, Text, View } from 'react-native';
-import { router } from 'expo-router';
 
 import HudIconButton from '@/components/hud-icon-button';
 import { useT } from '@/i18n';
@@ -23,29 +22,20 @@ function DrawingBar({ hasSketches, onDone, onClear }: DrawingBarProps) {
 }
 
 type RunnerAction = { busy: boolean; disabled: boolean; onPress: () => void };
-/** Present for spectators only. */
-type TimelineToggle = { open: boolean; onToggle: () => void };
-type HudActionsProps = { canSketch: boolean; canUseJokers: boolean; infoOpen: boolean; onToggleInfo: () => void; onDraw: () => void; catchAction?: RunnerAction; finishAction?: RunnerAction; timeline?: TimelineToggle };
+type HudActionsProps = { canSketch: boolean; onJokers?: () => void; onInfo: () => void; onDraw: () => void; catchAction?: RunnerAction; finishAction?: RunnerAction; onTimeline?: () => void };
 
-function HudActions({ canSketch, canUseJokers, infoOpen, onToggleInfo, onDraw, catchAction, finishAction, timeline }: HudActionsProps) {
+function HudActions({ canSketch, onJokers, onInfo, onDraw, catchAction, finishAction, onTimeline }: HudActionsProps) {
   const t = useT();
   return (
     <View style={overlay.bar}>
       <HudIconButton
-        icon={infoOpen ? 'close' : 'information-circle-outline'}
+        icon="information-circle-outline"
         size={24}
-        label={t(infoOpen ? 'game.closeInfo' : 'game.info')}
-        accessibilityState={{ expanded: infoOpen }}
-        onPress={onToggleInfo}
+        label={t('game.info')}
+        onPress={onInfo}
       />
-      {timeline && <HudIconButton
-        icon={timeline.open ? 'close' : 'list-outline'}
-        size={22}
-        label={t(timeline.open ? 'timeline.close' : 'timeline.open')}
-        accessibilityState={{ expanded: timeline.open }}
-        onPress={timeline.onToggle}
-      />}
-      {canUseJokers && <HudIconButton icon="flash-outline" size={22} label={t('joker.button')} onPress={() => router.push('/jokers')} />}
+      {onTimeline && <HudIconButton icon="list-outline" size={22} label={t('timeline.open')} onPress={onTimeline} />}
+      {onJokers && <HudIconButton icon="flash-outline" size={22} label={t('joker.button')} onPress={onJokers} />}
       {catchAction && <HudIconButton icon="hand-left-outline" size={22} label={t(catchAction.busy ? 'catch.sending' : 'catch.button')} disabled={catchAction.disabled} accessibilityState={{ busy: catchAction.busy }} onPress={catchAction.onPress} />}
       {finishAction && <HudIconButton icon="flag-outline" size={22} label={t(finishAction.busy ? 'finish.sending' : 'finish.button')} disabled={finishAction.disabled} accessibilityState={{ busy: finishAction.busy }} onPress={finishAction.onPress} />}
       {canSketch && <HudIconButton icon="brush-outline" size={22} label={t('sketch.draw')} onPress={onDraw} />}
@@ -56,20 +46,22 @@ function HudActions({ canSketch, canUseJokers, infoOpen, onToggleInfo, onDraw, c
 type ActionBarProps = {
   drawing: boolean;
   canSketch: boolean;
-  canUseJokers: boolean;
+  /** Opens the jokers sheet; absent when the player cannot use jokers. */
+  onJokers?: () => void;
   hasSketches: boolean;
-  infoOpen: boolean;
-  onToggleInfo: () => void;
+  /** Opens the info sheet. */
+  onInfo: () => void;
   onDraw: () => void;
   onDoneDrawing: () => void;
   onClearSketches: () => void;
   catchAction?: RunnerAction;
   finishAction?: RunnerAction;
-  timeline?: TimelineToggle;
+  /** Opens the timeline sheet; spectators only. */
+  onTimeline?: () => void;
 };
 
 /** Bottom bar: the drawing toolbar while drawing, the normal buttons otherwise. */
-export default function ActionBar({ drawing, canSketch, canUseJokers, hasSketches, infoOpen, onToggleInfo, onDraw, onDoneDrawing, onClearSketches, catchAction, finishAction, timeline }: ActionBarProps) {
+export default function ActionBar({ drawing, canSketch, onJokers, hasSketches, onInfo, onDraw, onDoneDrawing, onClearSketches, catchAction, finishAction, onTimeline }: ActionBarProps) {
   if (drawing) return <DrawingBar hasSketches={hasSketches} onDone={onDoneDrawing} onClear={onClearSketches} />;
-  return <HudActions canSketch={canSketch} canUseJokers={canUseJokers} infoOpen={infoOpen} onToggleInfo={onToggleInfo} onDraw={onDraw} catchAction={catchAction} finishAction={finishAction} timeline={timeline} />;
+  return <HudActions canSketch={canSketch} onJokers={onJokers} onInfo={onInfo} onDraw={onDraw} catchAction={catchAction} finishAction={finishAction} onTimeline={onTimeline} />;
 }

@@ -1,7 +1,6 @@
 import { ActivityIndicator } from 'react-native';
 
 import Button from '@/components/button';
-import CreateMessage from '@/components/create-message';
 import MapScrollView from '@/components/map-scroll-view';
 import RouteChoiceCard, { routeChoiceMap, routeChoiceMapKey } from '@/components/route-choice-card';
 import { useCreateGameContext } from '@/create-game-context';
@@ -21,7 +20,6 @@ export default function CreateRouteScreen() {
     <MapScrollView key={routeChoiceMapKey(playground)} map={map}>
       <RouteChoiceCard mode={game.routeMode} onModeChange={game.setRouteMode} playground={playground}
         points={game.routePoints} tapMissed={game.routeTapMissed} disabled={busy} />
-      <CreateMessage />
       {busy && <ActivityIndicator color={colors.accent} />}
       <Button label={t('create.create')} onPress={game.create} disabled={busy || game.cannotCreate} disabledReason={game.createBlocker} />
     </MapScrollView>

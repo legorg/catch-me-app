@@ -1,7 +1,9 @@
+import { Ionicons } from '@expo/vector-icons';
 import { Platform, Text, View } from 'react-native';
 import { Marker } from 'react-native-maps';
 
-import { dynamicStyles, mapStyles as styles } from '../styles';
+import { colors, dynamicStyles, mapStyles as styles } from '../styles';
+import { useMarkerSnapshot } from '../use-marker-snapshot';
 import type { MapMarker } from './playground-map';
 
 // Apple Maps centers the pin on the coordinate; lift it by half its height so the tip lands there. Google Maps already does.
@@ -15,27 +17,33 @@ const NUMBERED_PIN_OFFSET = Platform.OS === 'ios' ? { x: 0, y: -20 } : undefined
 // A dot's middle is the coordinate: Apple Maps centers custom views already, Google Maps needs the anchor.
 const DOT_ANCHOR = Platform.OS === 'ios' ? undefined : { x: 0.5, y: 0.5 };
 
-/** The native pin cannot hold text, so a numbered marker is drawn: a round head with the number and a pointed tail. */
-export default function MapPin({ coordinate, title, description, color, label, dot }: Omit<MapMarker, 'id'>) {
+/**
+ * The native pin cannot hold text, so a marker with a number or a symbol is drawn: a round head with it and a
+ * pointed tail. Without either it is the native pin; a dot is centered on the coordinate.
+ */
+export default function MapPin({ coordinate, title, description, color, label, dot, icon }: Omit<MapMarker, 'id'>) {
+  const tracking = useMarkerSnapshot();
   if (dot) {
     return (
-      <Marker coordinate={coordinate} title={title} description={description} anchor={DOT_ANCHOR} tracksViewChanges={false}>
+      <Marker coordinate={coordinate} title={title} description={description} anchor={DOT_ANCHOR} tracksViewChanges={tracking}>
         <View style={[styles.dot, dynamicStyles.pinHead(color)]}>
           {label !== undefined && <Text style={styles.dotLabel}>{label}</Text>}
         </View>
       </Marker>
     );
   }
-  if (label === undefined) {
+  if (label === undefined && icon === undefined) {
     return <Marker coordinate={coordinate} title={title} description={description} pinColor={color} centerOffset={PIN_OFFSET} />;
   }
   return (
-    <Marker coordinate={coordinate} title={title} description={description} anchor={NUMBERED_PIN_ANCHOR} centerOffset={NUMBERED_PIN_OFFSET} tracksViewChanges={false}>
-      <View style={styles.numberedPin}>
+    <Marker coordinate={coordinate} title={title} description={description} anchor={NUMBERED_PIN_ANCHOR} centerOffset={NUMBERED_PIN_OFFSET} tracksViewChanges={tracking}>
+      {/* Not collapsable: Android would flatten this background-less view away, and the head and tail laid out
+          in it would land outside the marker's bitmap (only the tail's triangles showed). */}
+      <View collapsable={false} style={styles.numberedPin}>
         {/* White triangle behind, colored one in front and over the head's border: together a bordered tail. */}
         <View style={styles.pinTailBorder} />
         <View style={[styles.pinHead, dynamicStyles.pinHead(color)]}>
-          <Text style={styles.pinNumber}>{label}</Text>
+          {icon ? <Ionicons name={icon} size={18} color={colors.white} /> : <Text style={styles.pinNumber}>{label}</Text>}
         </View>
         <View style={[styles.pinTail, dynamicStyles.pinTail(color)]} />
       </View>

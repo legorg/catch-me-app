@@ -4,7 +4,7 @@ import Button from '@/components/button';
 import { useT } from '@/i18n';
 import { styles } from '@/styles';
 
-/** The ready toggle and the leave button. */
+/** The ready toggle and the leave button, stacked. */
 export default function LobbyActions({ ready, busy, readyBlocker, spectator, onToggleReady, onLeave }: {
   ready: boolean;
   busy: boolean;
@@ -16,7 +16,7 @@ export default function LobbyActions({ ready, busy, readyBlocker, spectator, onT
 }) {
   const t = useT();
   return (
-    <View style={styles.row}>
+    <View style={styles.gapSmall}>
       {!spectator && <Button
         label={t(ready ? 'lobby.notReadyButton' : 'lobby.readyButton')}
         variant={ready ? 'secondary' : 'primary'}

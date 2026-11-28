@@ -1,20 +1,21 @@
-import { Text, View } from 'react-native';
+import { Text } from 'react-native';
 
 import type { Coordinates, Playground } from '@/api/types';
 import type { FullscreenMapProps } from '@/components/fullscreen-map';
+import FormSection from '@/components/form-section';
 import Segmented from '@/components/segmented';
 import { useT } from '@/i18n';
 import { ROUTE_COLORS, ROUTE_PIN_COLOR } from '@/lobby';
 import { noop } from '@/press';
-import { cellAt, routePointAt, rowCells } from '@/playground';
+import { rowCells } from '@/playground';
 import { styles } from '@/styles';
 import type { RouteMode, RoutePoints } from '@/use-create-game';
 
 const MODES: RouteMode[] = ['generated', 'chosen'];
 
 /**
- * The route screen's map: the playground, and while choosing the route its edge rows and the chosen points,
- * with taps setting them.
+ * The route screen's map: the playground with the edge rows the route's start and stop lie in, in both modes, so the
+ * map shows where the server picks them too; while choosing the route also the chosen points, with taps setting them.
  */
 export function routeChoiceMap({ mode, playground, points, onTap, disabled, titles }: {
   mode: RouteMode;
@@ -25,11 +26,12 @@ export function routeChoiceMap({ mode, playground, points, onTap, disabled, titl
   titles: { start: string; stop: string };
 }): FullscreenMapProps {
   const base = { playground, editable: false, onSelect: noop, alignToGrid: true };
-  if (mode !== 'chosen' || !playground) return base;
+  if (!playground) return base;
   const highlights = [
     ...rowCells(playground, playground.rows).map((cell) => ({ cell, title: titles.start, color: ROUTE_COLORS.start })),
     ...rowCells(playground, 1).map((cell) => ({ cell, title: titles.stop, color: ROUTE_COLORS.target })),
   ];
+  if (mode !== 'chosen') return { ...base, highlights };
   const markers = (['start', 'stop'] as const).flatMap((which) => {
     const point = points[which];
     if (!point) return [];
@@ -56,17 +58,14 @@ export default function RouteChoiceCard({ mode, onModeChange, playground, points
 }) {
   const t = useT();
   return (
-    <View style={styles.card}>
-      <Text style={styles.heading}>{t('create.route')}</Text>
-      <Text style={styles.hint}>{t('create.routeHint')}</Text>
+    // The footer explains the chosen mode: where the server picks, or where to tap on the map above.
+    <FormSection title={t('create.route')}
+      footer={mode === 'generated' ? t('create.routeGeneratedHint') : playground ? t('create.routeTap') : undefined}>
       <Segmented
         options={MODES.map((value) => ({ value, label: t(value === 'generated' ? 'create.routeGenerated' : 'create.routeChosen') }))}
         selected={mode} onChange={onModeChange} accessibilityLabel={t('create.route')} disabled={disabled} />
-      {mode === 'chosen' && playground && <View style={styles.gapTiny}>
-        <Text style={styles.hint}>{t('create.routeTap')}</Text>
-        {tapMissed && <Text style={[styles.text, styles.error]}>{t('create.routeTapEdge')}</Text>}
-      </View>}
-    </View>
+      {mode === 'chosen' && tapMissed && <Text style={[styles.text, styles.error]}>{t('create.routeTapEdge')}</Text>}
+    </FormSection>
   );
 }
 

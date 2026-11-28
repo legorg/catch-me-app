@@ -1,26 +1,30 @@
-import { ActivityIndicator, Text, View } from 'react-native';
+import { Stack } from 'expo-router';
+import { ActivityIndicator, Text } from 'react-native';
 
 import { isGameStateRunnerResponse } from '@/api/types';
 import DebugAddPlayer from '@/components/debug-add-player';
-import HunterTeamCard from '@/components/hunter-team-card';
-import JoinCodes from '@/components/join-codes';
+import HunterSection from '@/components/hunter-section';
 import KeyboardScrollView from '@/components/keyboard-scroll-view';
-import LobbyActions from '@/components/lobby-actions';
 import LobbyCountdownModal from '@/components/lobby-countdown-modal';
-import LobbyRouteCard from '@/components/lobby-route-card';
+import LobbyFooter from '@/components/lobby-footer';
+import JoinCodesSheet from '@/components/join-codes-sheet';
+import LobbyMenu from '@/components/lobby-menu';
 import LobbyTeamCard from '@/components/lobby-team-card';
 import LocationPermissionCards from '@/components/location-permission-cards';
 import MapScrollView from '@/components/map-scroll-view';
-import { translateParts, useT } from '@/i18n';
-import { lobbyInfo, noop, playerMarkers, playersByTeam, routeMarkers, startCheckMessage, visibleRoute } from '@/lobby';
+import RunnerSection from '@/components/runner-section';
+import { useT } from '@/i18n';
+import { lobbyStatus, noop, playerMarkers, playersByTeam, routeMarkers, startCheckMessage, visibleRoute } from '@/lobby';
 import { distanceMeters, START_RADIUS_METERS } from '@/playground';
 import { colors, styles } from '@/styles';
+import { useJoinCodesSheet } from '@/use-join-codes-sheet';
 import { useLobby } from '@/use-lobby';
 
 export default function LobbyScreen() {
   const t = useT();
   const lobby = useLobby();
   const { token, snapshot, state, error, countdown, busy, me, location, sharing, spectator } = lobby;
+  const codesSheet = useJoinCodesSheet();
 
   if (!token || !state || !snapshot || state.status === 'ended') {
     // A ScrollView must exist from the first render, or the large header never links to it.
@@ -51,21 +55,15 @@ export default function LobbyScreen() {
         : lobby.needsForeground ? t('lobby.locationRequired')
           : !skipStartPositionCheck && isRunner && !atStart ? startCheckMessage(false, false, metersToStart)
             : null;
+  const status = lobbyStatus({ players: state.players, playerId: state.playerId, countdown, readyBlocker });
 
   return (
     <>
+      {/* The join codes and the test mode's explanation are in the header's menu, like the home screen's options. */}
+      <Stack.Screen options={{ headerRight: () => <LobbyMenu testMode={skipStartPositionCheck} onShowCodes={codesSheet.show} /> }} />
+      <JoinCodesSheet sheet={codesSheet.sheet} codes={state.joinCodes} />
       <LobbyCountdownModal countdown={countdown} />
       <MapScrollView map={{ playground: state.playground, editable: false, onSelect: noop, markers, locationEnabled: !spectator, rotatable: true }}>
-        {skipStartPositionCheck && <View style={styles.card}>
-          <Text style={[styles.heading, styles.error]}>{t('lobby.testMode')}</Text>
-          <Text style={styles.text}>{t('lobby.testModeText')}</Text>
-        </View>}
-        <Text accessibilityLiveRegion="polite" style={styles.text}>
-          {spectator ? t('spectator.lobbyInfo') : lobbyInfo(countdown !== null, skipStartPositionCheck)}
-        </Text>
-        {state.team === 'hunter' && <Text style={styles.hint}>
-          {t('lobby.legendHunter')}
-        </Text>}
         {!spectator && state.team !== 'spectator' && <LocationPermissionCards
           location={location}
           team={state.team}
@@ -77,42 +75,18 @@ export default function LobbyScreen() {
           onRequestLocation={lobby.requestLocation}
           onRequestBackground={lobby.requestBackground}
         />}
-        <View style={styles.card}>
-          <Text style={styles.text} testID="lobby-me">
-            {translateParts('lobby.youAre', {
-              team: <Text key="team" style={styles.heading}>{t(spectator ? 'spectator.title' : state.team === 'runner' ? 'team.runner' : 'team.hunter')}</Text>,
-            })}
-            {me ? ` · ${me.name}` : ''}{me?.hunterTeam ? ` · ${t('lobby.hunterTeam', { name: me.hunterTeam })}` : ''}
-          </Text>
-        </View>
-        {spectator && <Text style={styles.hint}>{t('spectator.fairPlay')}</Text>}
-        <JoinCodes codes={state.joinCodes} />
+        {/* Each team with what it decides: the runners' route, the hunters' teams. */}
+        <RunnerSection players={teams.runner} playerId={state.playerId} runnerState={isRunner && !spectator ? state : null}
+          busy={busy} onRegenerate={lobby.changeRoute} />
+        <HunterSection players={state.players} playerId={state.playerId} me={!spectator && state.team === 'hunter' && me ? me : null}
+          busy={busy} newTeam={lobby.newTeam} onNewTeamChange={lobby.setNewTeam} onJoin={lobby.changeHunterTeam} onCreate={lobby.createTeam} />
+        <LobbyTeamCard players={teams.spectator} playerId={state.playerId} />
         {__DEV__ && !spectator && <DebugAddPlayer codes={state.joinCodes} />}
-        {isRunner && !spectator && <LobbyRouteCard
-          state={state}
-          skipStartPositionCheck={skipStartPositionCheck}
-          atStart={atStart}
-          metersToStart={metersToStart}
-          busy={busy}
-          changingRoute={lobby.changingRoute}
-          onRegenerate={lobby.changeRoute}
-        />}
-        {!spectator && state.team === 'hunter' && me && <HunterTeamCard
-          me={me}
-          players={state.players}
-          needsHunterTeam={lobby.needsHunterTeam}
-          busy={busy}
-          newTeam={lobby.newTeam}
-          onNewTeamChange={lobby.setNewTeam}
-          onJoin={lobby.changeHunterTeam}
-          onCreate={lobby.createTeam}
-        />}
-        <LobbyTeamCard team="runner" players={teams.runner} playerId={state.playerId} />
-        <LobbyTeamCard team="hunter" players={teams.hunter} playerId={state.playerId} />
-        <LobbyTeamCard team="spectator" players={teams.spectator} playerId={state.playerId} />
         {!!error && <Text accessibilityLiveRegion="polite" style={[styles.text, styles.error]}>{error}</Text>}
-        {me && <LobbyActions ready={me.ready} busy={busy} readyBlocker={readyBlocker} spectator={spectator} onToggleReady={lobby.toggleReady} onLeave={lobby.leave} />}
       </MapScrollView>
+      {/* Pinned, so why the game has not started and the ready button are always in view. */}
+      {me && <LobbyFooter status={status} ready={me.ready} busy={busy} readyBlocker={readyBlocker} spectator={spectator}
+        onToggleReady={lobby.toggleReady} onLeave={lobby.leave} />}
     </>
   );
 }

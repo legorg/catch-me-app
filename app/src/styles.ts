@@ -37,6 +37,7 @@ export const colors = {
   game,
   white: '#ffffff',
   scrim: 'rgba(0,0,0,0.6)',
+  shadow: '#000000',
   /** The playground's fill on the map: the accent at 15% opacity. */
   playgroundFill: withAlpha(themed.accent, '26'),
 };
@@ -83,6 +84,8 @@ const display = {
   pinNumber: { fontSize: 14, fontWeight: '700' },
   pinLabel: { fontSize: 11, fontWeight: '700' },
   dotLabel: { fontSize: 9, fontWeight: '700' },
+  /** Digits of equal width, so a running time does not jitter. */
+  timer: { fontSize: 28, lineHeight: 32, fontWeight: '700', fontVariant: ['tabular-nums'] },
 } satisfies Record<string, TextStyle>;
 
 /** Colours of running text: iOS's label colours (the app is always dark, see app.json), Android's Material roles. */
@@ -121,6 +124,7 @@ export const styles = StyleSheet.create({
   gapSmall: { gap: space.sm },
   gapTiny: { gap: space.xs },
   gapMedium: { gap: space.md },
+  gapLarge: { gap: space.xxl },
   alignEnd: { alignSelf: 'flex-end' },
   centerText: { textAlign: 'center' },
   boldText: { fontWeight: '700' },
@@ -137,7 +141,8 @@ export const styles = StyleSheet.create({
   countdown: { color: colors.accent, ...display.countdown },
   modalBackdrop: { flex: 1, backgroundColor: colors.scrim, justifyContent: 'center', padding: space.xl },
   hudZone: { flex: 1, justifyContent: 'flex-end', alignItems: 'flex-start', gap: space.sm },
-  jokersFooterBase: { paddingHorizontal: space.xl, paddingTop: space.sm },
+  /** A bar pinned below a screen's scrolling content, e.g. the lobby's status and buttons. */
+  bottomBar: { backgroundColor: colors.card, paddingHorizontal: space.xl, paddingTop: space.md, gap: space.md },
 });
 
 /** Dynamic styles: functions of props/state/insets. */
@@ -150,7 +155,8 @@ export const dynamicStyles = {
     paddingLeft: insets.left + space.md,
     paddingRight: insets.right + space.md,
   }),
-  jokersFooter: (bottomInset: number): ViewStyle => ({ paddingBottom: Math.max(bottomInset, space.lg) }),
+  /** A footer's bottom padding: clear of the home indicator or the navigation bar. */
+  bottomBarFill: (bottomInset: number): ViewStyle => ({ paddingBottom: Math.max(bottomInset, space.lg) }),
   /** Material places a FAB 16 dp from the screen's bottom and end edges, here clear of the system bars. */
   fab: (insets: Insets): ViewStyle => ({ right: insets.right + space.lg, bottom: insets.bottom + space.lg }),
   /** The fullscreen toggle, as far from the map's edges as the map's other controls. */
@@ -186,11 +192,20 @@ export const camouflageStyles = StyleSheet.create({
 /** A control floating over the map or the game screen: the HUD's icon buttons and every map control. */
 const floatingSurface: ViewStyle = { backgroundColor: colors.card, borderRadius: radius.md, opacity: opacity.overlay };
 
-/** Game screen overlay (HUD, info panel, pills, icon buttons). */
+/** Game screen overlay (HUD, pills, icon buttons). */
 export const overlay = StyleSheet.create({
   fill: { ...StyleSheet.absoluteFill, gap: space.sm },
-  hud: { ...floatingSurface, padding: space.md, gap: space.xxs },
-  info: { backgroundColor: colors.card, borderRadius: radius.md, padding: space.lg, maxHeight: '50%', alignSelf: 'stretch', flexGrow: 0 },
+  hud: { ...floatingSurface, padding: space.md, gap: space.xs },
+  /** The HUD's main line: who the player is on the left, the next reveal on the right. */
+  hudMain: { flexDirection: 'row', justifyContent:"flex-end", alignItems: 'center', gap: space.md },
+  hudTimer: { alignItems: 'flex-end' },
+  timer: { color: colors.accent, ...display.timer },
+  /** Urgent news below the HUD (a hunter nearby, outside the playground): the error colour, to be seen at a glance. */
+  banner: { backgroundColor: colors.error, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.sm },
+  bannerText: { color: colors.card, ...type.label },
+  /** A technical problem below the HUD (connection, location): quieter than a banner, an icon telling its source. */
+  notice: { ...floatingSurface, flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md, paddingVertical: space.sm },
+  legend: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.md },
   pill: { ...floatingSurface, paddingHorizontal: space.lg, paddingVertical: space.sm, minHeight: 40, justifyContent: 'center' },
   bar: { flexDirection: 'row', gap: space.sm },
   icon: { ...floatingSurface, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
@@ -244,7 +259,11 @@ export const mapStyles = StyleSheet.create({
   pinTailBorder: { position: 'absolute', top: 26, left: 8, width: 0, height: 0, borderLeftWidth: 8, borderRightWidth: 8, borderTopWidth: 14, borderLeftColor: 'transparent', borderRightColor: 'transparent', borderTopColor: colors.white },
   pinTail: { position: 'absolute', top: 28, left: 11, width: 0, height: 0, borderLeftWidth: 5, borderRightWidth: 5, borderTopWidth: 10, borderLeftColor: 'transparent', borderRightColor: 'transparent' },
   pinNumber: { color: colors.white, ...display.pinNumber },
-  dot: { width: 18, height: 18, borderRadius: radius.round, borderWidth: 2, borderColor: colors.white, alignItems: 'center', justifyContent: 'center' },
+  /** A live position, drawn like the platforms' own location dot: a filled circle in a white ring, lifted by a shadow. */
+  dot: {
+    width: 20, height: 20, borderRadius: radius.round, borderWidth: 3, borderColor: colors.white, alignItems: 'center', justifyContent: 'center',
+    shadowColor: colors.shadow, shadowOpacity: 0.3, shadowRadius: 2, shadowOffset: { width: 0, height: 1 }, elevation: 3,
+  },
   dotLabel: { color: colors.white, ...display.dotLabel },
   label: { color: colors.background, backgroundColor: colors.white, padding: space.xxs, borderRadius: radius.xs, ...display.pinLabel },
 });
@@ -269,6 +288,16 @@ export const formStyles = StyleSheet.create({
   last: { borderBottomLeftRadius: 20, borderBottomRightRadius: 20 },
   separator: { height: StyleSheet.hairlineWidth, marginLeft: space.lg, backgroundColor: colors.placeholder },
   footer: { color: textColors.secondary, ...type.footnote, paddingHorizontal: space.lg },
+  /** The title, and at its end the info button when the footer shows as one. */
+  titleRow: { flexDirection: 'row', alignItems: 'center', paddingRight: space.lg },
+  titleText: { flex: 1 },
+  info: { marginLeft: space.sm },
+  /** Back from a drilled-down view (e.g. one joker) to its list. */
+  backRow: { flexDirection: 'row', alignItems: 'center', gap: space.xxs, alignSelf: 'flex-start' },
+  /** A row's content with a control at its end, like a settings row. */
+  inlineRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  /** An icon button at a row's end: at least the platforms' minimum touch size. */
+  trailingButton: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
 });
 
 /** Titled slider: the title and the value on one line above the native slider. */
@@ -276,8 +305,8 @@ export const sliderStyles = StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: space.sm },
 });
 
-/** The map type bottom sheet's content: the native sheet brings its own background and drag handle. */
-export const mapTypeSheet = StyleSheet.create({
+/** A bottom sheet's content (map type, join codes): the native sheet brings its own background and drag handle. */
+export const sheetStyles = StyleSheet.create({
   content: { paddingHorizontal: space.xl, paddingTop: space.sm, paddingBottom: space.xxl, gap: space.lg },
 });
 

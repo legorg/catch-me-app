@@ -4,7 +4,7 @@ import { Pressable, Text } from 'react-native';
 
 import Segmented from './segmented';
 import { useT, type MessageKey } from '../i18n';
-import { colors, mapStyles, mapTypeSheet as styles, styles as shared } from '../styles';
+import { colors, mapStyles, sheetStyles as styles, styles as shared } from '../styles';
 import { useMapTypeSheet } from '../use-map-type-sheet';
 
 export type MapType = 'standard' | 'satellite' | 'hybrid';

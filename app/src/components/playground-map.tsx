@@ -3,7 +3,7 @@ import { Platform, StyleSheet, View } from 'react-native';
 import MapView, { Circle, Polyline, PROVIDER_GOOGLE } from 'react-native-maps';
 
 import type { Coordinates, Playground } from '../api/types';
-import { SKETCH_COLOR } from '../lobby';
+import { SKETCH_COLOR, type MarkerIcon } from '../lobby';
 import { DEFAULT_CENTER } from '../playground';
 import { dynamicStyles, mapStyles as styles } from '../styles';
 import { useMapDrawing } from '../use-map-drawing';
@@ -30,6 +30,8 @@ export type MapMarker = {
   label?: string;
   /** A small dot centered on the coordinate instead of a pin, e.g. a moving player in the replay. */
   dot?: boolean;
+  /** A symbol in the pin's head instead of a number, telling kinds of joker results apart. */
+  icon?: MarkerIcon;
 };
 
 type MapLine = { id: string; coordinates: Coordinates[]; color: string };
@@ -122,7 +124,7 @@ export default function PlaygroundMap({ playground, editable, onSelect, highligh
         ))}
         {stroke.length >= 2 && <Polyline coordinates={stroke} strokeColor={SKETCH_COLOR} strokeWidth={4} lineCap="round" lineJoin="round" />}
         {markers.map(({ id, ...marker }) => (
-          <MapPin key={marker.label === undefined ? id : `${id}-${marker.label}`} {...marker} />
+          <MapPin key={[id, marker.label, marker.icon].filter(Boolean).join('-')} {...marker} />
         ))}
       </MapView>
       {(editable || onPick) && <MapCrosshair anchor={anchor} />}

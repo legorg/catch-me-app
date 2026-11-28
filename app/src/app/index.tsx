@@ -10,6 +10,7 @@ import { useT } from '@/i18n';
 import { colors, homeStyles, styles } from '@/styles';
 import { useJoinGame } from '@/use-join-game';
 import { useResumeGame } from '@/use-resume-game';
+import { useRunningGame } from '@/use-running-game';
 
 /**
  * Joining is the screen's one task. Starting a game is the floating button (Android) or the header's "+" (iOS);
@@ -19,6 +20,7 @@ export default function HomeScreen() {
   const t = useT();
   const { code, setCode, name, setName, busy, error, canJoin, joinBlocker, join } = useJoinGame();
   const resuming = useResumeGame();
+  const running = useRunningGame();
 
   if (resuming) {
     return <View style={styles.screen}><ActivityIndicator color={colors.accent} /></View>;
@@ -27,6 +29,11 @@ export default function HomeScreen() {
   return (
     <>
       <KeyboardScrollView>
+        {/* Back on this screen with a game still going (e.g. after an accidental back): a way back in. */}
+        {running.destination && <FormSection title={t('home.runningHeading')}>
+          <Text style={styles.text}>{t(running.destination === '/game' ? 'home.runningGame' : 'home.runningLobby')}</Text>
+          <Button label={t('home.resume')} onPress={running.resume} testID="home-resume" />
+        </FormSection>}
         <FormSection title={t('home.joinHeading')} footer={t('home.codeHint')}>
           <TextField label={t('home.joinCode')} value={code} onChangeText={setCode} editable={!busy} keyboard="number" capitalize={false}
             maxLength={6} testID="home-join-code" />

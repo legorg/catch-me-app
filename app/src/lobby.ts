@@ -23,9 +23,29 @@ export function secondsUntilStart(state: GameStateResponse, receivedAt: number, 
 export function noop() {}
 
 /** The lobby's explanation of how the game starts (or, once counting down, what is happening). */
-export function lobbyInfo(counting: boolean, testMode: boolean): string {
-  if (counting) return translate(testMode ? 'lobby.countdownInfoTest' : 'lobby.countdownInfo');
-  return translate(testMode ? 'lobby.startInfoTest' : 'lobby.startInfo');
+/**
+ * Why the game has not started yet, answered with the first reason that applies: the countdown, an empty team,
+ * the player's own readiness (`readyBlocker` says what keeps them from it), then the others still not ready.
+ * The server starts the countdown once every runner and hunter is ready and both teams have someone (spectators
+ * never count). `kind` tells the player whether it is on them ('you'), on others ('waiting'), or starting.
+ */
+export function lobbyStatus({ players, playerId, countdown, readyBlocker }: {
+  players: PlayerResponse[];
+  playerId: string;
+  countdown: number | null;
+  readyBlocker: string | null;
+}): { text: string; kind: 'starting' | 'you' | 'waiting' } {
+  if (countdown !== null && countdown > 0) return { text: translate('lobby.statusStarting', { seconds: countdown }), kind: 'starting' };
+  const playing = players.filter((p) => p.team !== 'spectator');
+  if (!playing.some((p) => p.team === 'runner')) return { text: translate('lobby.statusNoRunner'), kind: 'waiting' };
+  if (!playing.some((p) => p.team === 'hunter')) return { text: translate('lobby.statusNoHunter'), kind: 'waiting' };
+  const me = playing.find((p) => p.playerId === playerId);
+  if (me && !me.ready) return { text: readyBlocker ?? translate('lobby.statusTapReady'), kind: 'you' };
+  const waiting = playing.filter((p) => !p.ready).map((p) => p.name);
+  if (waiting.length === 0) return { text: translate('lobby.statusAllReady'), kind: 'starting' };
+  if (waiting.length === 1) return { text: translate('lobby.statusWaitingOne', { name: waiting[0] }), kind: 'waiting' };
+  if (waiting.length === 2) return { text: translate('lobby.statusWaitingTwo', { first: waiting[0], second: waiting[1] }), kind: 'waiting' };
+  return { text: translate('lobby.statusWaitingMany', { count: waiting.length }), kind: 'waiting' };
 }
 
 /** Where the runner stands relative to the start cell check. */
@@ -60,9 +80,20 @@ export function hunterTeams(players: PlayerResponse[]): string[] {
   return [...new Set(players.flatMap((p) => (p.hunterTeam ? [p.hunterTeam] : [])))];
 }
 
+/** The hunters by hunter team, teams in the order their first member joined; hunters without one last (team null). */
+export function hunterGroups(players: PlayerResponse[]): { team: string | null; members: PlayerResponse[] }[] {
+  const hunters = players.filter((p) => p.team === 'hunter');
+  const groups = hunterTeams(hunters).map((team) => ({ team: team as string | null, members: hunters.filter((p) => p.hunterTeam === team) }));
+  const loose = hunters.filter((p) => !p.hunterTeam);
+  return loose.length > 0 ? [...groups, { team: null, members: loose }] : groups;
+}
+
 export const MARKER_COLORS = { me: game.me, teammate: game.teammate, revealed: game.revealed, joker: game.joker, shownHunter: game.shownHunter, caught: game.caught };
 
 export const SPECTATOR_COLORS = { runner: game.runner, hunter: game.hunter };
+
+/** Symbols a pin can carry instead of a number, one per kind of joker result (Ionicons names). */
+export type MarkerIcon = 'eye' | 'eye-off' | 'checkmark' | 'close';
 
 export type PlayerMarker = {
   id: string;
@@ -71,6 +102,10 @@ export type PlayerMarker = {
   description: string;
   color: string;
   label?: string;
+  /** A live position, drawn as a dot like the map's own location dot; snapshots (reveals, outcomes) stay pins. */
+  dot?: boolean;
+  /** A symbol in the pin's head telling the kind of joker result apart, instead of a number. */
+  icon?: MarkerIcon;
 };
 
 /** Only the authenticated spectator feed, never reconstructed from reveals or jokers. */
@@ -92,7 +127,8 @@ export function spectatorMarkers(state: GameStateResponse): PlayerMarker[] {
           translate('marker.accuracy', { meters: Math.round(accuracyMeters), time: clockTime(recordedAt, true) }),
         ].filter(Boolean).join(' · '),
         color: SPECTATOR_COLORS[player.team],
-        ...(finished ? { label: '✓' } : {}),
+        // A finished runner's position is frozen: a pin, not a live dot.
+        ...(finished ? { label: '✓' } : { dot: true }),
       }];
     }),
     ...caughtMarkers(state),
@@ -111,6 +147,7 @@ export function playerMarkers(state: GameStateResponse): PlayerMarker[] {
       title: me ? translate('common.you', { name: p.name }) : p.name,
       description: translate('marker.accuracy', { meters: Math.round(accuracyMeters), time: clockTime(recordedAt) }),
       color: me ? MARKER_COLORS.me : MARKER_COLORS.teammate,
+      dot: true,
     }];
   });
 }
@@ -178,15 +215,17 @@ export function jokerMarkers(state: GameStateHunterResponse): PlayerMarker[] {
       title: state.players.find((p) => p.playerId === position.playerId)?.name ?? '',
       description: translate('joker.marker', { time: clockTime(use.usedAt, true) }),
       color: MARKER_COLORS.joker,
+      icon: 'eye' as const,
     }))),
     ...jokerUses(state.jokers, 'queryZone').map((use, index) => {
-      const { cell, title, color } = queriedZone(use);
+      const { cell, title, color, icon } = queriedZone(use);
       return {
         id: `joker-queryZone-${index}`,
         coordinate: cellCenter(state.playground, cell),
         title,
         description: translate('joker.marker', { time: clockTime(use.usedAt, true) }),
         color,
+        icon,
       };
     }),
   ];
@@ -202,6 +241,7 @@ function queriedZone(use: JokerUse<'queryZone'>) {
     cell: use.cell,
     title: translate(use.found ? 'joker.zoneFound' : 'joker.zoneEmpty', { cell: use.cell }),
     color: use.found ? ZONE_COLORS.found : ZONE_COLORS.empty,
+    icon: (use.found ? 'checkmark' : 'close') as MarkerIcon,
   };
 }
 
@@ -266,7 +306,7 @@ export function compassLines(state: GameStateHunterResponse): { id: string; coor
   }));
 }
 
-/** Where the hunter stood at each compass use, the start of that use's arrows. */
+/** Where the hunter stood at each compass use, the start of that use's arrows: a dot, never a pin, so it does not read as a sighting. */
 export function compassMarkers(state: GameStateHunterResponse): PlayerMarker[] {
   return jokerUses(state.jokers, 'compass').map((use, index) => ({
     id: `joker-compass-${index}`,
@@ -274,6 +314,7 @@ export function compassMarkers(state: GameStateHunterResponse): PlayerMarker[] {
     title: translate('joker.compass.title'),
     description: translate('joker.marker', { time: clockTime(use.usedAt, true) }),
     color: MARKER_COLORS.joker,
+    dot: true,
   }));
 }
 
@@ -302,6 +343,28 @@ export function trapCircles(state: GameStateResponse, serverNow: number): { id: 
     radius: TRAP_RADIUS_METERS,
     color: TRAP_COLORS[trapStatus(trap, serverNow)],
   }));
+}
+
+export const TRAP_STATUS_KEYS = { waiting: 'joker.trap.waiting', active: 'joker.trap.active', triggered: 'joker.trap.triggered' } as const;
+
+/**
+ * A marker at the middle of every trap circle (the same traps as trapCircles), since the map cannot tap a circle:
+ * a tap shows the trap's status and since when, in the status's color.
+ */
+export function trapMarkers(state: GameStateResponse, serverNow: number): PlayerMarker[] {
+  const traps = isGameStateSpectatorResponse(state) ? state.traps : jokerUses(state.jokers, 'trap');
+  return traps.map((trap, index) => {
+    const status = trapStatus(trap, serverNow);
+    return {
+      id: `joker-trap-marker-${index}`,
+      coordinate: trap.point,
+      title: translate('joker.trap.title'),
+      description: translate(TRAP_STATUS_KEYS[status], { time: clockTime(status === 'triggered' && trap.triggeredAt ? trap.triggeredAt : trap.activeAt) }),
+      color: TRAP_COLORS[status],
+      label: '!',
+      dot: true,
+    };
+  });
 }
 
 /** The server's clock now: its time in the response plus the time elapsed locally since it arrived. */
@@ -347,6 +410,7 @@ export function fakePositionMarkers(state: GameStateRunnerResponse): PlayerMarke
       title: translate('joker.fakePosition.marker', { name: runner?.name ?? '' }),
       description: translate('joker.marker', { time: clockTime(use.usedAt, true) }),
       color: MARKER_COLORS.joker,
+      icon: 'eye-off' as const,
     }] : [];
   });
 }
@@ -358,6 +422,7 @@ export function shownHunterMarkers(state: GameStateRunnerResponse): PlayerMarker
     title: state.players.find((p) => p.playerId === position.playerId)?.name ?? '',
     description: translate('joker.showHunters.marker', { time: clockTime(use.usedAt, true) }),
     color: MARKER_COLORS.shownHunter,
+    icon: 'eye' as const,
   })));
 }
 
