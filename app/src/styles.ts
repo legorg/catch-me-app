@@ -1,15 +1,38 @@
-import { StyleSheet, type ViewStyle } from 'react-native';
+import { getMaterialColors } from '@expo/ui/jetpack-compose';
+import { Platform, PlatformColor, StyleSheet, type TextStyle, type ViewStyle } from 'react-native';
 
 import palette from './palette.json';
 
-const { camouflage, ...scheme } = palette;
+const { camouflage, seedColor: paletteSeed, ...fallback } = palette;
 
 /** Whether screens show the camouflage pattern; set in palette.json. */
 export const showCamouflage = camouflage;
 
-/** The app's colour scheme lives in palette.json (app.config.js reads it too). */
+/**
+ * palette.json's `seedColor`: unset, Android uses the system's colours (from the wallpaper on Android 12+, Material's
+ * default before); set, Android's colours derive from it instead and iOS's native controls take it as their tint.
+ */
+const seedColor = paletteSeed ?? undefined;
+
+/** Android's dark Material 3 palette, read once at start; iOS has none, so it keeps palette.json's colours. */
+const material = Platform.OS === 'android' ? getMaterialColors({ scheme: 'dark', seedColor }) : null;
+
+/** The themed colours: Android's Material roles, or palette.json's (which app.config.js reads for the splash). */
+const themed = material ? {
+  background: material.background,
+  card: material.surfaceContainer,
+  accent: material.primary,
+  text: material.onBackground,
+  hint: material.onSurfaceVariant,
+  placeholder: material.outline,
+  error: material.error,
+} : fallback;
+
+/** `#rrggbb` (palette.json) or `#RRGGBBAA` (Material) with its alpha replaced. */
+const withAlpha = (color: string, alpha: string) => `${color.slice(0, 7)}${alpha}`;
+
 export const colors = {
-  ...scheme,
+  ...themed,
   start: '#2f80ed',
   target: '#eb5757',
   /** Start and destination pins; the same value as ROUTE_PIN_COLOR. */
@@ -17,31 +40,51 @@ export const colors = {
   white: '#ffffff',
   scrim: 'rgba(0,0,0,0.6)',
   /** The playground's fill on the map: the accent at 15% opacity. */
-  playgroundFill: `${palette.accent}26`,
+  playgroundFill: withAlpha(themed.accent, '26'),
 };
 
-/** Android's header: a dark bar with a khaki line, as iOS keeps its native blurred large title. */
-export const header = StyleSheet.create({
-  background: { flex: 1, backgroundColor: colors.card, borderBottomWidth: 0, borderBottomColor: colors.accent },
-});
+/**
+ * The platform's type scale for the app's running text: iOS text styles, Android's Material 3 type scale.
+ * Display text of the game itself (join codes, the countdown, map pins) keeps its own look.
+ */
+const type = Platform.select({
+  ios: {
+    title: { fontSize: 20, lineHeight: 25 }, // Title 3
+    body: { fontSize: 17, lineHeight: 22 }, // Body
+    footnote: { fontSize: 13, lineHeight: 18 }, // Footnote
+    label: { fontSize: 17, lineHeight: 22, fontWeight: '600' }, // Headline
+  },
+  default: {
+    title: { fontSize: 22, lineHeight: 28 }, // Title Large
+    body: { fontSize: 16, lineHeight: 24 }, // Body Large
+    footnote: { fontSize: 12, lineHeight: 16 }, // Body Small
+    label: { fontSize: 14, lineHeight: 20, fontWeight: '500' }, // Label Large
+  },
+}) satisfies Record<string, TextStyle>;
+
+/** Colours of running text: iOS's label colours (the app is always dark, see app.json), Android's Material roles. */
+const textColors = Platform.OS === 'ios'
+  ? { primary: PlatformColor('label'), secondary: PlatformColor('secondaryLabel') }
+  : { primary: colors.text, secondary: colors.hint };
+
+/** Theme of every native control's Host (see NativeHost): dark, and seeded like the colours above when a seed is set. */
+export const composeTheme = { colorScheme: 'dark', seedColor } as const;
 
 export const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: 20, gap: 16, maxWidth: 680, width: '100%', alignSelf: 'center' },
-  heading: { color: colors.white, fontSize: 20, fontWeight: '700' },
-  text: { color: colors.text, fontSize: 15, lineHeight: 22 },
+  heading: { color: textColors.primary, ...type.title },
+  text: { color: textColors.primary, ...type.body },
   error: { color: colors.error },
   mapContainer: { borderRadius: 16, overflow: 'hidden' },
   card: { backgroundColor: colors.card, borderRadius: 16, padding: 20, gap: 12 },
   row: { flexDirection: 'row', gap: 12, flexWrap: "wrap" },
-  button: { backgroundColor: colors.accent, borderRadius: 12, padding: 16, minHeight: 52, flexGrow: 1 },
-  secondaryButton: { borderColor: colors.accent, borderWidth: 2, borderRadius: 12, padding: 14, minHeight: 52, flexGrow: 1 },
+  /** A native button's host: shares a row with its neighbours, like the buttons in LobbyActions. */
+  nativeButton: { flexGrow: 1 },
   dimmed: { opacity: 0.65 },
-  buttonText: { color: colors.background, fontSize: 16, fontWeight: '700', textAlign: 'center' },
-  secondaryButtonText: { color: colors.accent, fontSize: 16, fontWeight: '700', textAlign: 'center' },
-  input: { backgroundColor: colors.background, color: colors.white, padding: 14, borderRadius: 8, fontSize: 15 },
+  secondaryButtonText: { color: colors.accent, ...type.label, textAlign: 'center' },
   code: { color: colors.accent, fontSize: 28, fontWeight: '800', letterSpacing: 4 },
-  hint: { color: colors.hint, fontSize: 13, lineHeight: 20 },
+  hint: { color: textColors.secondary, ...type.footnote },
   flex: { flex: 1 },
   gapSmall: { gap: 8 },
   gapTiny: { gap: 4 },
@@ -74,6 +117,8 @@ export const dynamicStyles = {
     paddingRight: insets.right + 12,
   }),
   jokersFooter: (bottomInset: number): ViewStyle => ({ paddingBottom: Math.max(bottomInset, 16) }),
+  /** Material places a FAB 16 dp from the screen's bottom and end edges, here clear of the system bars. */
+  fab: (insets: Insets): ViewStyle => ({ right: insets.right + 16, bottom: insets.bottom + 16 }),
   fullscreenToggle: (insets?: Pick<Insets, 'top' | 'right'>): ViewStyle => ({
     top: (insets?.top ?? 0) + 12,
     right: (insets?.right ?? 0) + 12,
@@ -92,9 +137,6 @@ export const dynamicStyles = {
   replayProgress: (share: number): ViewStyle => ({ width: `${share * 100}%` }),
   /** Android: the content's padding plus the navigation bar, so the last element clears it. */
   scrollBottom: (bottomInset: number): ViewStyle => ({ paddingBottom: (styles.content.padding as number) + bottomInset }),
-  sliderShare: (share: number): ViewStyle => ({ width: `${share * 100}%` }),
-  /** The thumb's center sits on the value; its margin pulls it back by half its width. */
-  sliderThumb: (share: number): ViewStyle => ({ left: `${share * 100}%` }),
   camouflageTiles: (width: number): ViewStyle => ({ width }),
   navigationBar: (height: number): ViewStyle => ({ position: 'absolute', left: 0, right: 0, bottom: 0, height, backgroundColor: colors.background }),
 };
@@ -116,10 +158,16 @@ export const overlay = StyleSheet.create({
   icon: { backgroundColor: colors.card, borderRadius: 12, width: 44, height: 44, alignItems: 'center', justifyContent: 'center', opacity: 0.95 },
 });
 
-/** Language switch in the start screen's header. */
-export const languageSwitch = StyleSheet.create({
-  button: { paddingHorizontal: 6, paddingVertical: 4 },
-  code: { color: colors.white, fontSize: 16, fontWeight: '700' },
+/** The home screen's header actions: iOS's "+" and the overflow menu's button. */
+export const homeHeader = StyleSheet.create({
+  actions: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  more: { padding: 4 },
+});
+
+/** Home screen: Android's floating "New game" button, and room for it below the content. */
+export const homeStyles = StyleSheet.create({
+  fab: { position: 'absolute' },
+  fabSpace: { height: 72 },
 });
 
 /** Joker cell picker. */
@@ -160,13 +208,34 @@ export const mapStyles = StyleSheet.create({
   label: { fontSize: 11, color: colors.background, backgroundColor: colors.white, padding: 2, borderRadius: 3, fontWeight: '700' },
 });
 
-/** Titled slider: a thin rail filled up to the value, with a round thumb, inside a tall touch area. */
+/**
+ * FormSection, copying @expo/ui's FieldSection: on Android tiles 2 dp apart with 20 dp corners at the group's ends
+ * and 4 dp between, on iOS one block with a 10 pt radius and hairline separators inset by 16 pt.
+ */
+export const formStyles = StyleSheet.create({
+  section: { gap: 8 },
+  title: Platform.select<TextStyle>({
+    // Material's Title Medium, as in FieldSection; iOS's uppercase Footnote.
+    android: { color: textColors.secondary, fontSize: 16, lineHeight: 24, fontWeight: '500', paddingHorizontal: 16 },
+    default: { color: textColors.secondary, ...type.footnote, letterSpacing: 0.3, paddingHorizontal: 16 },
+  }),
+  group: Platform.select({
+    android: { gap: 2 },
+    default: { backgroundColor: colors.card, borderRadius: 10, overflow: 'hidden' },
+  }),
+  row: Platform.select({
+    android: { backgroundColor: colors.card, borderRadius: 4, paddingHorizontal: 16, paddingVertical: 12, gap: 8 },
+    default: { paddingHorizontal: 16, paddingVertical: 11, gap: 8 },
+  }),
+  first: { borderTopLeftRadius: 20, borderTopRightRadius: 20 },
+  last: { borderBottomLeftRadius: 20, borderBottomRightRadius: 20 },
+  separator: { height: StyleSheet.hairlineWidth, marginLeft: 16, backgroundColor: colors.placeholder },
+  footer: { color: textColors.secondary, ...type.footnote, paddingHorizontal: 16 },
+});
+
+/** Titled slider: the title and the value on one line above the native slider. */
 export const sliderStyles = StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 },
-  touch: { height: 36, justifyContent: 'center' },
-  rail: { height: 6, borderRadius: 3, backgroundColor: colors.background, overflow: 'hidden' },
-  fill: { height: '100%', backgroundColor: colors.accent },
-  thumb: { position: 'absolute', width: 22, height: 22, marginLeft: -11, borderRadius: 11, backgroundColor: colors.accent, borderWidth: 2, borderColor: colors.white },
 });
 
 /** Fullscreen map wrapper. */

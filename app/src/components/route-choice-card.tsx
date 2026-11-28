@@ -1,11 +1,12 @@
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import type { Coordinates, Playground } from '@/api/types';
 import FullscreenMap from '@/components/fullscreen-map';
+import Segmented from '@/components/segmented';
 import { useT } from '@/i18n';
 import { ROUTE_COLORS, ROUTE_PIN_COLOR } from '@/lobby';
 import { cellAt, routePointAt, rowCells } from '@/playground';
-import { picker, styles } from '@/styles';
+import { styles } from '@/styles';
 import type { RouteMode, RoutePoints } from '@/use-create-game';
 
 const MODES: RouteMode[] = ['generated', 'chosen'];
@@ -25,24 +26,9 @@ export default function RouteChoiceCard({ mode, onModeChange, playground, points
     <View style={styles.card}>
       <Text style={styles.heading}>{t('create.route')}</Text>
       <Text style={styles.hint}>{t('create.routeHint')}</Text>
-      <View style={picker.row}>
-        {MODES.map((value) => {
-          const selected = mode === value;
-          const label = t(value === 'generated' ? 'create.routeGenerated' : 'create.routeChosen');
-          return (
-            <Pressable
-              key={value}
-              accessibilityRole="button"
-              accessibilityLabel={`${t('create.route')}: ${label}`}
-              accessibilityState={{ selected, disabled }}
-              disabled={disabled}
-              onPress={() => onModeChange(value)}
-              style={[picker.cell, picker.cellWide, selected && picker.selected]}>
-              <Text style={[picker.label, selected && picker.selectedLabel]}>{label}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
+      <Segmented
+        options={MODES.map((value) => ({ value, label: t(value === 'generated' ? 'create.routeGenerated' : 'create.routeChosen') }))}
+        selected={mode} onChange={onModeChange} accessibilityLabel={t('create.route')} disabled={disabled} />
       {mode === 'chosen' && playground && <RoutePicker playground={playground} points={points} tapMissed={tapMissed} onTap={onTap} disabled={disabled} />}
     </View>
   );

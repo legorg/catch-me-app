@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 // Registers the background location task before any screen renders.
 import '@/background-location';
-import LanguageSwitch from '@/components/language-switch';
+import HomeMenu from '@/components/home-menu';
 import { isLanguage, setLanguage, useT } from '@/i18n';
 import { stackScreenOptions } from '@/stack-options';
 import { colors, dynamicStyles } from '@/styles';
@@ -24,7 +24,8 @@ export default function RootLayout() {
           UIViewControllerBasedStatusBarAppearance, which Expo (and Expo Go) leave off. */}
       <StatusBar style="light" />
       <Stack screenOptions={stackScreenOptions}>
-        <Stack.Screen name="index" options={{ title: 'Catch me!', headerRight: () => <LanguageSwitch /> }} />
+        <Stack.Screen name="index" options={{ title: 'Catch me!', headerRight: () => <HomeMenu /> }} />
+        <Stack.Screen name="results/index" options={{ title: t('result.open') }} />
         {/* The create steps are a stack of their own, which shows the headers. */}
         <Stack.Screen name="create" options={{ headerShown: false }} />
         {/* Joining replaces the previous screen, so there is nothing to go back to. */}
