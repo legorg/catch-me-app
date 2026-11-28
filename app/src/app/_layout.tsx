@@ -24,10 +24,11 @@ export default function RootLayout() {
           UIViewControllerBasedStatusBarAppearance, which Expo (and Expo Go) leave off. */}
       <StatusBar style="light" />
       <Stack screenOptions={stackScreenOptions}>
-        <Stack.Screen name="index" options={{ title: 'Catch me!', headerRight: () => <HomeMenu /> }} />
+        {/* iOS's header items are native ones, see HomeToolbar on the screen itself. */}
+        <Stack.Screen name="index" options={{ title: 'Catch me!', headerRight: Platform.OS === 'android' ? () => <HomeMenu /> : undefined }} />
         <Stack.Screen name="results/index" options={{ title: t('result.open') }} />
-        {/* The create steps are a stack of their own, which shows the headers. */}
-        <Stack.Screen name="create" options={{ headerShown: false }} />
+        {/* The create steps are a stack of their own, which shows the headers; on iOS a modal, as iOS creates things. */}
+        <Stack.Screen name="create" options={{ headerShown: false, presentation: Platform.OS === 'ios' ? 'modal' : 'card' }} />
         {/* Joining replaces the previous screen, so there is nothing to go back to. */}
         <Stack.Screen name="lobby" options={{ title: t('lobby.title'), headerBackVisible: false, gestureEnabled: false }} />
         {/* The map fills the screen under its own overlay, so no header; leaving goes through the exit button. */}

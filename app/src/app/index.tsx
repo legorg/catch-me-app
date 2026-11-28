@@ -2,6 +2,7 @@ import { ActivityIndicator, Platform, Text, View } from 'react-native';
 
 import Button from '@/components/button';
 import FormSection from '@/components/form-section';
+import { HomeToolbar } from '@/components/home-menu';
 import KeyboardScrollView from '@/components/keyboard-scroll-view';
 import NameInput from '@/components/name-input';
 import NewGameFab from '@/components/new-game-fab';
@@ -28,6 +29,7 @@ export default function HomeScreen() {
 
   return (
     <>
+      {Platform.OS === 'ios' && <HomeToolbar />}
       <KeyboardScrollView>
         {/* Back on this screen with a game still going (e.g. after an accidental back): a way back in. */}
         {running.destination && <FormSection title={t('home.runningHeading')}>

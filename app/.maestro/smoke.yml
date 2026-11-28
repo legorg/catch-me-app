@@ -11,5 +11,16 @@ appId: de.loewenburg.catchme
     timeout: 30000
 - assertVisible:
     id: home-join
-- assertVisible:
-    id: home-create
+# Android: the floating button. iOS: the header's "+", a native bar item without an ID, found by its label.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertVisible:
+          id: home-create
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - assertVisible:
+          text: "Create a game|Spiel erstellen"

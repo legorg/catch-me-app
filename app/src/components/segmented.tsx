@@ -5,6 +5,7 @@ import { accessibilityLabel as accessibilityLabelModifier, disabled as disabledM
 import { Platform } from 'react-native';
 
 import NativeHost from './native-host';
+import { withSelectionTick } from '../haptics';
 
 type SegmentedOption<T extends string | number> = { value: T; label: string };
 
@@ -30,7 +31,7 @@ export default function Segmented<T extends string | number>({ options, selected
           ))}
         </SingleChoiceSegmentedButtonRow>
       ) : (
-        <Picker<T> selection={selected} onSelectionChange={onChange}
+        <Picker<T> selection={selected} onSelectionChange={withSelectionTick(onChange)}
           modifiers={[pickerStyle('segmented'), disabledModifier(disabled), accessibilityLabelModifier(accessibilityLabel)]}>
           {options.map(({ value, label }) => <SwiftUIText key={value} modifiers={[tag(value)]}>{label}</SwiftUIText>)}
         </Picker>

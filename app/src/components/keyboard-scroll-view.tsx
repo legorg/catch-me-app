@@ -9,6 +9,8 @@ type Props = {
   /** Scrolls along at the top, without the content's padding, e.g. a map from edge to edge. */
   top?: ReactNode;
   children: ReactNode;
+  /** iOS: room below the content for a bar floating over it (e.g. the lobby's footer), so the end can scroll clear. */
+  bottomInset?: number;
 };
 
 /**
@@ -18,7 +20,7 @@ type Props = {
  * On iOS the ScrollView must be the screen's first native child, otherwise the large header
  * does not link to it and only expands after its first animation.
  */
-export default function KeyboardScrollView({ top, children }: Props) {
+export default function KeyboardScrollView({ top, children, bottomInset = 0 }: Props) {
   const insets = useSafeAreaInsets();
   if (Platform.OS === 'ios') {
     return (
@@ -30,7 +32,7 @@ export default function KeyboardScrollView({ top, children }: Props) {
       >
         <Camouflage style={styles.camouflage} />
         {top}
-        <View style={styles.content}>{children}</View>
+        <View style={[styles.content, dynamicStyles.extraBottom(bottomInset)]}>{children}</View>
       </ScrollView>
     );
   }

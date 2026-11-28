@@ -8,7 +8,7 @@ import { sheetStyles } from '@/styles';
 /** The join codes with their share buttons in a native bottom sheet; it can be swiped down, and fits its content. */
 export default function JoinCodesSheet({ sheet, codes }: { sheet: RefObject<BottomSheetMethods | null>; codes: Codes }) {
   return (
-    <BottomSheetModal ref={sheet} enablePanDownToClose>
+    <BottomSheetModal ref={sheet} backgroundStyle={sheetStyles.background} enablePanDownToClose>
       <BottomSheetView style={sheetStyles.content}>
         <JoinCodes codes={codes} />
       </BottomSheetView>

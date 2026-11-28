@@ -1,5 +1,6 @@
 import { Stack } from 'expo-router';
-import { ActivityIndicator, Text } from 'react-native';
+import { useState } from 'react';
+import { ActivityIndicator, Platform, Text } from 'react-native';
 
 import { isGameStateRunnerResponse } from '@/api/types';
 import DebugAddPlayer from '@/components/debug-add-player';
@@ -8,7 +9,7 @@ import KeyboardScrollView from '@/components/keyboard-scroll-view';
 import LobbyCountdownModal from '@/components/lobby-countdown-modal';
 import LobbyFooter from '@/components/lobby-footer';
 import JoinCodesSheet from '@/components/join-codes-sheet';
-import LobbyMenu from '@/components/lobby-menu';
+import LobbyMenu, { LobbyToolbar } from '@/components/lobby-menu';
 import LobbyTeamCard from '@/components/lobby-team-card';
 import LocationPermissionCards from '@/components/location-permission-cards';
 import MapScrollView from '@/components/map-scroll-view';
@@ -25,6 +26,8 @@ export default function LobbyScreen() {
   const lobby = useLobby();
   const { token, snapshot, state, error, countdown, busy, me, location, sharing, spectator } = lobby;
   const codesSheet = useJoinCodesSheet();
+  // iOS: the floating footer's height, so the content's end scrolls clear of it.
+  const [footerHeight, setFooterHeight] = useState(0);
 
   if (!token || !state || !snapshot || state.status === 'ended') {
     // A ScrollView must exist from the first render, or the large header never links to it.
@@ -60,10 +63,10 @@ export default function LobbyScreen() {
   return (
     <>
       {/* The join codes and the test mode's explanation are in the header's menu, like the home screen's options. */}
-      <Stack.Screen options={{ headerRight: () => <LobbyMenu testMode={skipStartPositionCheck} onShowCodes={codesSheet.show} /> }} />
-      <JoinCodesSheet sheet={codesSheet.sheet} codes={state.joinCodes} />
-      <LobbyCountdownModal countdown={countdown} />
-      <MapScrollView map={{ playground: state.playground, editable: false, onSelect: noop, markers, locationEnabled: !spectator, rotatable: true }}>
+      {Platform.OS === 'ios'
+        ? <LobbyToolbar testMode={skipStartPositionCheck} onShowCodes={codesSheet.show} />
+        : <Stack.Screen options={{ headerRight: () => <LobbyMenu testMode={skipStartPositionCheck} onShowCodes={codesSheet.show} /> }} />}
+      <MapScrollView bottomInset={me ? footerHeight : 0} map={{ playground: state.playground, editable: false, onSelect: noop, markers, locationEnabled: !spectator, rotatable: true }}>
         {!spectator && state.team !== 'spectator' && <LocationPermissionCards
           location={location}
           team={state.team}
@@ -84,8 +87,11 @@ export default function LobbyScreen() {
         {__DEV__ && !spectator && <DebugAddPlayer codes={state.joinCodes} />}
         {!!error && <Text accessibilityLiveRegion="polite" style={[styles.text, styles.error]}>{error}</Text>}
       </MapScrollView>
+      {/* After the scroll view: on iOS the large title only collapses with the scroll view as the first native child. */}
+      <JoinCodesSheet sheet={codesSheet.sheet} codes={state.joinCodes} />
+      <LobbyCountdownModal countdown={countdown} />
       {/* Pinned, so why the game has not started and the ready button are always in view. */}
-      {me && <LobbyFooter status={status} ready={me.ready} busy={busy} readyBlocker={readyBlocker} spectator={spectator}
+      {me && <LobbyFooter onHeight={setFooterHeight} status={status} ready={me.ready} busy={busy} readyBlocker={readyBlocker} spectator={spectator}
         onToggleReady={lobby.toggleReady} onLeave={lobby.leave} />}
     </>
   );

@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Animated, Pressable, Text, View } from 'react-native';
 
 import type { JokerRequest, JokerResponse } from '@/api/client';
 import type { Coordinates, GameStateResponse, Playground } from '@/api/types';
@@ -10,11 +10,13 @@ import { inform } from '@/confirm';
 import PlaygroundMap from '@/components/playground-map';
 import { getLanguage, translate, useT } from '@/i18n';
 import { isSpectator, ownPlayer } from '@/game-state';
+import { withSelectionTick } from '@/haptics';
 import { JOKER_TITLE_KEYS as TITLE_KEYS } from '@/joker-settings';
 import { REVEAL_JOKER_KINDS, TRAP_STATUS_KEYS, locatedEntries, pendingRevealJokerAt, remainingUses, trapStatus, zoneAlertEntries, type JokerUse } from '@/lobby';
 import { cellAt } from '@/playground';
 import { colors, formStyles, picker, styles } from '@/styles';
 import { useJokerUse } from '@/use-joker-use';
+import { usePushTransition } from '@/use-push-transition';
 
 const TEXT_KEYS = {
   showRunners: 'joker.showRunners.text', queryZone: 'joker.queryZone.text', zoneOnly: 'joker.zoneOnly.text', fakePosition: 'joker.fakePosition.text',
@@ -37,6 +39,8 @@ export default function JokerList({ state, error, onUse, view, onView }: {
 }) {
   const t = useT();
   const runnerStatus = ownPlayer(state)?.runner?.status;
+  // Drilling in and back out slides like a navigation push.
+  const transition = usePushTransition(view);
 
   if (isSpectator(state) || runnerStatus === 'caught' || runnerStatus === 'finished') {
     return (
@@ -49,14 +53,14 @@ export default function JokerList({ state, error, onUse, view, onView }: {
 
   const joker = state.jokers.find((j) => j.kind === view);
   return (
-    <ScrollView contentContainerStyle={styles.content}>
+    <Animated.ScrollView style={transition} contentContainerStyle={styles.content}>
       {view === null && <JokerOverview state={state} onView={onView} />}
       {/* Keyed, so a half-confirmed use never carries over to another joker. */}
       {joker && <JokerDetail key={joker.kind} joker={joker} state={state} onUse={onUse} onBack={() => onView(null)} />}
       {view === 'zoneAlert' && <ZoneAlertDetail state={state} onBack={() => onView(null)} />}
       {view === 'located' && <LocatedDetail state={state} onBack={() => onView(null)} />}
       {!!error && <Text accessibilityLiveRegion="polite" style={[styles.text, styles.error]}>{error}</Text>}
-    </ScrollView>
+    </Animated.ScrollView>
   );
 }
 
@@ -201,6 +205,7 @@ function CellPicker({ playground, selected, onSelect, disabled }: {
   playground: Playground; selected: string | null; onSelect: (cell: string) => void; disabled: boolean;
 }) {
   const t = useT();
+  const select = withSelectionTick(onSelect);
   const rows = Array.from({ length: playground.rows }, (_, i) => String.fromCharCode(65 + i));
   const columns = Array.from({ length: playground.columns }, (_, i) => String(i + 1));
   // Many narrow buttons need a smaller label to fit names like "L12".
@@ -220,7 +225,7 @@ function CellPicker({ playground, selected, onSelect, disabled }: {
                 accessibilityLabel={t('joker.cell', { cell })}
                 accessibilityState={{ selected: active, disabled }}
                 disabled={disabled}
-                onPress={() => onSelect(cell)}
+                onPress={() => select(cell)}
                 style={[picker.cell, small && picker.cellTight, active && picker.selected]}>
                 <Text style={[picker.label, small && picker.labelSmall, active && picker.selectedLabel]}>{cell}</Text>
               </Pressable>

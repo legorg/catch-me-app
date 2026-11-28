@@ -9,13 +9,15 @@ type Props = {
   map: FullscreenMapProps;
   /** The screen's options below the map. */
   children: ReactNode;
+  /** See KeyboardScrollView. */
+  bottomInset?: number;
 };
 
 /** A screen led by its map: the square map and the options below scroll together. */
-export default function MapScrollView({ map, children }: Props) {
+export default function MapScrollView({ map, children, bottomInset }: Props) {
   const insets = useSafeAreaInsets();
   return (
-    <KeyboardScrollView top={<FullscreenMap controlsInset={{ right: insets.right }} {...map} square />}>
+    <KeyboardScrollView bottomInset={bottomInset} top={<FullscreenMap controlsInset={{ right: insets.right }} {...map} square />}>
       {children}
     </KeyboardScrollView>
   );

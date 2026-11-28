@@ -1,10 +1,10 @@
 import { BottomSheetModal, BottomSheetView } from '@expo/ui/community/bottom-sheet';
-import { Ionicons } from '@expo/vector-icons';
-import { Pressable, Text } from 'react-native';
+import { Text } from 'react-native';
 
+import IconButton from './icon-button';
 import Segmented from './segmented';
 import { useT, type MessageKey } from '../i18n';
-import { colors, mapStyles, sheetStyles as styles, styles as shared } from '../styles';
+import { sheetStyles as styles, styles as shared } from '../styles';
 import { useMapTypeSheet } from '../use-map-type-sheet';
 
 export type MapType = 'standard' | 'satellite' | 'hybrid';
@@ -29,10 +29,8 @@ export default function MapTypeSheet({ mapType, onChange }: Props) {
   const { sheet, show, choose } = useMapTypeSheet(onChange);
   return (
     <>
-      <Pressable accessibilityRole="button" accessibilityLabel={t('map.type')} onPress={show} style={mapStyles.control}>
-        <Ionicons name="layers" size={20} color={colors.accent} />
-      </Pressable>
-      <BottomSheetModal ref={sheet} enablePanDownToClose>
+      <IconButton icon="layers" symbol="square.3.layers.3d" size={20} label={t('map.type')} onPress={show} />
+      <BottomSheetModal ref={sheet} backgroundStyle={styles.background} enablePanDownToClose>
         <BottomSheetView style={styles.content}>
           <Text accessibilityRole="header" style={shared.heading}>{t('map.type')}</Text>
           <Segmented options={OPTIONS.map(({ type, label }) => ({ value: type, label: t(label) }))}

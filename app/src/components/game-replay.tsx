@@ -2,6 +2,7 @@ import { Text, View } from 'react-native';
 
 import type { GameResultResponse } from '@/api/types';
 import Button from '@/components/button';
+import Card from '@/components/card';
 import FullscreenMap from '@/components/fullscreen-map';
 import { useT } from '@/i18n';
 import { formatDuration, noop } from '@/lobby';
@@ -64,13 +65,13 @@ export default function GameReplay({ result }: { result: GameResultResponse }) {
   const { markers, lines } = replay;
   const controls = <ReplayControls replay={replay} startsAt={result.startsAt} />;
   return (
-    <View style={styles.card}>
+    <Card>
       <Text accessibilityRole="header" style={styles.heading}>{t('replay.title')}</Text>
       <View style={styles.mapContainer}>
         <FullscreenMap playground={result.playground} editable={false} onSelect={noop} markers={markers} lines={lines} locationEnabled={false} rotatable fullscreenFooter={controls} />
       </View>
       {controls}
       <Text style={styles.hint}>{t('replay.legend')}</Text>
-    </View>
+    </Card>
   );
 }

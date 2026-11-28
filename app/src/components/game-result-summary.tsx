@@ -1,6 +1,7 @@
 import { Text, View } from 'react-native';
 
 import type { GameResultResponse, ResultPlayerResponse } from '@/api/types';
+import Card from '@/components/card';
 import GameReplay from '@/components/game-replay';
 import TimelineEntries from '@/components/timeline-entries';
 import { formatResultTime } from '@/game-result';
@@ -24,30 +25,30 @@ export default function GameResultSummary({ result }: { result: GameResultRespon
   const t = useT();
   return (
     <>
-      <View style={styles.card}>
+      <Card>
         <Text accessibilityRole="header" style={styles.heading}>{t('result.ended')}</Text>
         <Text style={styles.text}>{t('result.startedAt', { time: formatResultTime(result.startsAt) })}</Text>
         <Text style={styles.text}>{t('result.endedAt', { time: formatResultTime(result.endedAt) })}</Text>
         <Text style={styles.text}>{t('result.duration', { time: formatDuration(result.durationSeconds) })}</Text>
-      </View>
+      </Card>
       <GameReplay result={result} />
-      <View style={styles.card}>
+      <Card>
         <Text accessibilityRole="header" style={styles.heading}>{t('team.runners')}</Text>
         {result.players.filter((p) => p.team === 'runner').map((p) => <PlayerResult key={p.playerId} player={p} />)}
-      </View>
-      <View style={styles.card}>
+      </Card>
+      <Card>
         <Text accessibilityRole="header" style={styles.heading}>{t('team.hunters')}</Text>
         {result.players.filter((p) => p.team === 'hunter').map((p) => <PlayerResult key={p.playerId} player={p} />)}
-      </View>
-      {result.players.some((player) => player.team === 'spectator') && <View style={styles.card}>
+      </Card>
+      {result.players.some((player) => player.team === 'spectator') && <Card>
         <Text accessibilityRole="header" style={styles.heading}>{t('team.spectators')}</Text>
         {result.players.filter((p) => p.team === 'spectator').map((p) => <PlayerResult key={p.playerId} player={p} />)}
-      </View>}
+      </Card>}
       {/* Oldest first: a finished game reads from start to end. */}
-      <View style={styles.card}>
+      <Card>
         <Text accessibilityRole="header" style={styles.heading}>{t('timeline.title')}</Text>
         <TimelineEntries events={result.events} />
-      </View>
+      </Card>
       <Text style={styles.hint}>{t('result.summaryOnly')}</Text>
     </>
   );
