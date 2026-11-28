@@ -27,6 +27,7 @@ yarn-error.*
 
 # Maestro reports and screenshots
 /maestro-results/
+/store-screenshots/
 
 # macOS
 .DS_Store

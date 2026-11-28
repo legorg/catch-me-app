@@ -15,15 +15,16 @@ appId: de.loewenburg.catchme
 - assertVisible:
     id: lobby-me
     text: .*E2E Runner.*
-# Swipe below the map: a swipe on the map pans the map instead of scrolling the page.
+# Swipe between the map and the pinned footer: a swipe on the map pans the map, one on the
+# footer does not scroll.
 - repeat:
     while:
       notVisible:
         text: .*API Hunter.*
-    times: 6
+    times: 10
     commands:
       - swipe:
-          start: 50%, 85%
-          end: 50%, 35%
+          start: 50%, 75%
+          end: 50%, 58%
 - assertVisible:
     text: .*API Hunter.*

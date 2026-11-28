@@ -48,7 +48,7 @@ export default function HomeMenu() {
           { id: 'dev', title: t('home.devInfo'), attributes: { hidden: !__DEV__ } },
         ]}
       >
-        <View accessible accessibilityRole="button" accessibilityLabel={t('home.more')} style={homeHeader.more}>
+        <View accessible accessibilityRole="button" accessibilityLabel={t('home.more')} style={homeHeader.more} testID="home-more">
           <Ionicons name={Platform.OS === 'ios' ? 'ellipsis-horizontal-circle' : 'ellipsis-vertical'} size={24} color={colors.white} />
         </View>
       </MenuView>

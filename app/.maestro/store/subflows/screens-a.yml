@@ -12,7 +12,9 @@ appId: de.loewenburg.catchme
     clearState: true
     permissions:
       all: allow
-- tapOn: More options|Weitere Optionen
+- tapOn:
+    id: home-more
+# The native menu's entries have no IDs: "Language" in either language, then the language's own name.
 - tapOn: Language|Sprache
 - tapOn: ${LANGUAGE_NAME}
 - extendedWaitUntil:
