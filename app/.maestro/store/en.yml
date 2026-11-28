@@ -1,0 +1,10 @@
+# Store screenshots in English, see subflows/screens-a.yml.
+appId: de.loewenburg.catchme
+tags:
+  - store
+---
+- runFlow:
+    file: subflows/screens-a.yml
+    env:
+      LANGUAGE: en
+      LANGUAGE_NAME: English
