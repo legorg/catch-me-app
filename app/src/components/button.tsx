@@ -1,11 +1,8 @@
-import { Pressable, Text } from 'react-native';
+import { Button as NativeButton } from '@expo/ui';
 
+import NativeHost from './native-host';
 import { inform } from '../confirm';
-import { styles } from '../styles';
-
-/** Pressable style: the variant's look, dimmed while pressed or disabled. */
-const buttonStyle = (primary: boolean, disabled: boolean) => ({ pressed }: { pressed: boolean }) =>
-  [primary ? styles.button : styles.secondaryButton, (pressed || disabled) && styles.dimmed];
+import { nativeStyles, styles } from '../styles';
 
 type ButtonProps = {
   label: string;
@@ -17,20 +14,25 @@ type ButtonProps = {
   testID?: string;
 };
 
+/** Pressing a button that explains why it is disabled shows the reason instead of doing nothing. */
+const pressHandler = (label: string, onPress: () => void, reason: string | null) =>
+  reason ? () => inform(label, reason) : onPress;
+
+/** A native full-width button: Material 3 on Android, SwiftUI on iOS; primary is filled, secondary outlined. */
 export default function Button({ label, onPress, disabled = false, disabledReason, variant = 'primary', testID }: ButtonProps) {
-  const primary = variant === 'primary';
-  const explains = disabled && !!disabledReason;
+  const explanation = disabled && disabledReason ? disabledReason : null;
+  const explains = explanation !== null;
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ disabled }}
-      accessibilityHint={explains ? disabledReason : undefined}
-      disabled={disabled && !explains}
-      onPress={explains ? () => inform(label, disabledReason) : onPress}
-      style={buttonStyle(primary, disabled)}
-      testID={testID}
-    >
-      <Text style={primary ? styles.buttonText : styles.secondaryButtonText}>{label}</Text>
-    </Pressable>
+    <NativeHost style={styles.nativeButton}>
+      <NativeButton
+        label={label}
+        variant={variant === 'primary' ? 'filled' : 'outlined'}
+        // Stays pressable to explain itself, but looks disabled.
+        disabled={disabled && !explains}
+        style={explains ? nativeStyles.explainingButton : nativeStyles.button}
+        onPress={pressHandler(label, onPress, explanation)}
+        testID={testID}
+      />
+    </NativeHost>
   );
 }

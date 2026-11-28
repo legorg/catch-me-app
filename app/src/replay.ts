@@ -1,13 +1,14 @@
 import type { Coordinates, GameResultResponse } from './api/types';
 import { getLanguage } from './i18n';
 import { SPECTATOR_COLORS } from './lobby';
+import { game } from './palette.json';
 
 /** Game time shown behind each player as a tail. */
 const TAIL_MS = 30 * 60_000;
 /** Game seconds per real second. */
 export const REPLAY_SPEEDS = [10, 60, 300] as const;
 /** Hunter teams in order of their first member; used again from the start when there are more teams. */
-const HUNTER_TEAM_COLORS = ['#eb5757', '#f2994a', '#9b51e0', '#00897b', '#6d4c41', '#e84393'];
+const HUNTER_TEAM_COLORS = game.hunterTeams;
 
 type TimedPoint = { latitude: number; longitude: number; at: number };
 

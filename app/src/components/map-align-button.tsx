@@ -8,8 +8,8 @@ import { colors, mapStyles as styles } from '../styles';
 export default function MapAlignButton({ onPress }: { onPress: () => void }) {
   const t = useT();
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={t('map.alignGrid')} onPress={onPress} style={styles.locateButton}>
-      <Ionicons name="grid-outline" size={20} color={colors.background} />
+    <Pressable accessibilityRole="button" accessibilityLabel={t('map.alignGrid')} onPress={onPress} style={styles.control}>
+      <Ionicons name="grid-outline" size={20} color={colors.accent} />
     </Pressable>
   );
 }

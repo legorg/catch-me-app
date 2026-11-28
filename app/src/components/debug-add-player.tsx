@@ -1,10 +1,12 @@
-import { Modal, Pressable, Text, TextInput, View } from 'react-native';
+import { Modal, Pressable, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { MAX_NAME_LENGTH, isValidPlayerName, type JoinCodes } from '@/api/client';
 import Button from '@/components/button';
+import Segmented from '@/components/segmented';
+import TextField from '@/components/text-field';
 import { noop } from '@/press';
-import { colors, styles } from '@/styles';
+import { styles } from '@/styles';
 import { useDebugAddPlayer } from '@/use-debug-add-player';
 
 /**
@@ -24,12 +26,10 @@ export default function DebugAddPlayer({ codes }: { codes: JoinCodes }) {
           <Pressable style={styles.modalBackdrop} onPress={close}>
             <Pressable style={styles.card} onPress={noop}>
               <Text style={styles.heading}>Debug: add player</Text>
-              <TextInput value={name} onChangeText={setName} maxLength={MAX_NAME_LENGTH} autoCorrect={false} placeholder="Name" placeholderTextColor={colors.placeholder} style={styles.input} />
-              <View style={styles.row}>
-                <Button label="Runner" variant={team === 'runner' ? 'primary' : 'secondary'} onPress={() => setTeam('runner')} />
-                <Button label="Hunter" variant={team === 'hunter' ? 'primary' : 'secondary'} onPress={() => setTeam('hunter')} />
-              </View>
-              {team === 'hunter' && <TextInput value={hunterTeam} onChangeText={setHunterTeamName} maxLength={MAX_NAME_LENGTH} autoCorrect={false} placeholder="Hunter team" placeholderTextColor={colors.placeholder} style={styles.input} />}
+              <TextField label="Name" value={name} onChangeText={setName} maxLength={MAX_NAME_LENGTH} />
+              <Segmented options={[{ value: 'runner', label: 'Runner' }, { value: 'hunter', label: 'Hunter' }]}
+                selected={team} onChange={setTeam} accessibilityLabel="Team" />
+              {team === 'hunter' && <TextField label="Hunter team" value={hunterTeam} onChangeText={setHunterTeamName} maxLength={MAX_NAME_LENGTH} />}
               <Button label={ready ? '✓ Ready after joining' : '○ Not ready after joining'} variant="secondary" onPress={toggleReady} />
               {!!message && <Text style={styles.text}>{message}</Text>}
               <View style={styles.row}>

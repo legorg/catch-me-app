@@ -45,7 +45,7 @@ export default function JokerList({ state, error, onUse }: {
   }
 
   return (
-    <ScrollView contentContainerStyle={[styles.content, { gap: 12 }]}>
+    <ScrollView contentContainerStyle={[styles.content, styles.gapMedium]}>
       <Text style={styles.heading}>{t('joker.title')}</Text>
       {state.jokers.length === 0 && <Text style={styles.hint}>{t('joker.none')}</Text>}
       {state.jokers.map((joker) => {
