@@ -84,35 +84,55 @@ jobs:
           echo "::add-mask::$maps_key"
           GOOGLE_MAPS_KEY="$maps_key" npx expo prebuild --platform android --no-install
 
-      - name: Build release APK
-        working-directory: app/android
-        run: ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --build-cache
-
-      - name: Install Maestro
-        working-directory: ${{ runner.temp }}
+      # Overlap the smaller setup tasks with Gradle, but keep the emulator off until all succeed.
+      - name: Build APK, install Maestro and start backend in parallel
         run: |
-          curl -fsSL -o maestro.zip "https://github.com/mobile-dev-inc/Maestro/releases/download/cli-${MAESTRO_VERSION}/maestro.zip"
-          echo "${MAESTRO_SHA256}  maestro.zip" | sha256sum -c -
-          unzip -q maestro.zip
-          echo "${RUNNER_TEMP}/maestro/bin" >> "$GITHUB_PATH"
+          (
+            cd android
+            ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --build-cache
+          ) > "$RUNNER_TEMP/apk-build.log" 2>&1 &
+          apk_pid=$!
 
-      # A fresh database per run, without a Places key: flows choose their routes on the map.
-      # The server keeps running in the background for the following steps.
-      - name: Start backend
-        working-directory: backend
-        env:
-          CGO_ENABLED: "0"
-        run: |
-          go build -o "$RUNNER_TEMP/catch-me-server" ./cmd/server
-          nohup "$RUNNER_TEMP/catch-me-server" -addr :8080 -db "$RUNNER_TEMP/e2e.sqlite" -google-places-api-key="" \
-            > "$RUNNER_TEMP/backend.log" 2>&1 &
-          for _ in $(seq 30); do
-            if curl -fsS http://127.0.0.1:8080/health > /dev/null; then exit 0; fi
-            sleep 1
+          (
+            cd "$RUNNER_TEMP"
+            curl -fsSL -o maestro.zip "https://github.com/mobile-dev-inc/Maestro/releases/download/cli-${MAESTRO_VERSION}/maestro.zip"
+            echo "${MAESTRO_SHA256}  maestro.zip" | sha256sum -c -
+            unzip -q maestro.zip
+            echo "${RUNNER_TEMP}/maestro/bin" >> "$GITHUB_PATH"
+          ) > "$RUNNER_TEMP/maestro-install.log" 2>&1 &
+          maestro_pid=$!
+
+          # A fresh database per run, without a Places key. The server stays up for the tests.
+          (
+            cd ../backend
+            CGO_ENABLED=0 go build -o "$RUNNER_TEMP/catch-me-server" ./cmd/server
+            nohup "$RUNNER_TEMP/catch-me-server" -addr :8080 -db "$RUNNER_TEMP/e2e.sqlite" -google-places-api-key="" \
+              > "$RUNNER_TEMP/backend.log" 2>&1 &
+            for _ in $(seq 30); do
+              if curl -fsS http://127.0.0.1:8080/health > /dev/null; then exit 0; fi
+              sleep 1
+            done
+            echo "Backend did not become healthy:"
+            cat "$RUNNER_TEMP/backend.log"
+            exit 1
+          ) > "$RUNNER_TEMP/backend-setup.log" 2>&1 &
+          backend_pid=$!
+
+          # Check every worker, even if another failed. Keep their output in separate log groups.
+          status=0
+          for task in "APK:$apk_pid:apk-build.log" "Maestro:$maestro_pid:maestro-install.log" "Backend:$backend_pid:backend-setup.log"; do
+            IFS=: read -r name pid log <<< "$task"
+            if wait "$pid"; then
+              echo "$name completed."
+            else
+              echo "::error::$name failed."
+              status=1
+            fi
+            echo "::group::$name log"
+            cat "$RUNNER_TEMP/$log"
+            echo "::endgroup::"
           done
-          echo "Backend did not become healthy:"
-          cat "$RUNNER_TEMP/backend.log"
-          exit 1
+          exit "$status"
 
       - name: Enable KVM
         run: |
@@ -225,5 +245,8 @@ jobs:
           path: |
             app/maestro-results/
             app/store-screenshots/
+            ${{ runner.temp }}/apk-build.log
+            ${{ runner.temp }}/maestro-install.log
+            ${{ runner.temp }}/backend-setup.log
             ${{ runner.temp }}/backend.log
           retention-days: 7
