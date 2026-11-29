@@ -1,0 +1,14 @@
+# The language is kept only while the app runs. Select it after each clean launch.
+# Native menu entries have no test IDs, so their language labels are matched by text.
+appId: de.loewenburg.catchme
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          id: home-more
+      - tapOn: Language|Sprache
+      - tapOn: Deutsch
+      - assertVisible:
+          id: home-join

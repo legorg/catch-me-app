@@ -58,3 +58,10 @@ appId: de.loewenburg.catchme
     visible:
       id: game-catch
     timeout: 30000
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - takeScreenshot: de/04-game-runner

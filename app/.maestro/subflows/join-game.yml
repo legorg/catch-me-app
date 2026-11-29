@@ -5,6 +5,7 @@ appId: de.loewenburg.catchme
     clearState: true
     permissions:
       all: allow
+- runFlow: select-german.yml
 - tapOn:
     id: home-join-code
 - inputText: ${CODE}

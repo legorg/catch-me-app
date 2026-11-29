@@ -214,18 +214,21 @@ jobs:
           # The action runs each line on its own, so every command fits on one line.
           script: |
             adb install android/app/build/outputs/apk/release/app-release.apk
-            maestro test .maestro/ --format junit --output maestro-results/report.xml --debug-output maestro-results/debug --flatten-debug-output
-            maestro test .maestro/store/ --test-output-dir store-screenshots
+            maestro test .maestro/ --format junit --output maestro-results/report.xml --debug-output maestro-results/debug --test-output-dir maestro-results/debug --flatten-debug-output
 
-      # Flattens Maestro's <timestamp>/<flow>/takeScreenshot/<language>/<name>.png into <language>/<name>.png.
+      # Explicit screenshots are in the regular test run's debug artifacts, not a second run.
+      # Flatten <flow>/takeScreenshot/de/<name>.png into de/<name>.png.
       - name: Collect store screenshots
         working-directory: app
         run: |
           mkdir -p store-screenshots-out
-          find store-screenshots -path '*/takeScreenshot/*' -name '*.png' | while read -r file; do
+          find maestro-results/debug -path '*/takeScreenshot/de/*' -name '*.png' | while read -r file; do
             language="$(basename "$(dirname "$file")")"
             mkdir -p "store-screenshots-out/$language"
             cp "$file" "store-screenshots-out/$language/"
+          done
+          for name in 01-home 02-create 03-lobby 04-game-runner; do
+            test -s "store-screenshots-out/de/$name.png"
           done
           ls -R store-screenshots-out
 

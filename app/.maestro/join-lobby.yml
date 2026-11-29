@@ -1,6 +1,9 @@
 # The app joins a game as a runner and sees a hunter who joined through the API.
 appId: de.loewenburg.catchme
 ---
+- setLocation:
+    latitude: 52.475
+    longitude: 13.405
 - runScript: scripts/create-game.js
 - runScript:
     file: scripts/join-player.js
@@ -15,6 +18,13 @@ appId: de.loewenburg.catchme
 - assertVisible:
     id: lobby-me
     text: .*E2E Runner.*
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - takeScreenshot: de/03-lobby
 # Swipe between the map and the pinned footer: a swipe on the map pans the map, one on the
 # footer does not scroll.
 - repeat:
