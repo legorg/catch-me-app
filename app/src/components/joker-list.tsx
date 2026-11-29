@@ -122,7 +122,7 @@ export default function JokerList({ state, error, onUse, view, onView }: {
 function BackRow({ onBack }: { onBack: () => void }) {
   const t = useT();
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={t('joker.backToList')} hitSlop={8} onPress={onBack} style={formStyles.backRow}>
+    <Pressable accessibilityRole="button" accessibilityLabel={t('joker.backToList')} hitSlop={8} onPress={onBack} style={formStyles.backRow} testID="joker-back-to-list">
       <Ionicons name="chevron-back" size={20} color={colors.accent} />
       <Text style={[styles.text, styles.accentText]}>{t('joker.title')}</Text>
     </Pressable>
@@ -185,10 +185,10 @@ function JokerDetail({ joker, state, onUse }: {
               ? t('joker.confirmPoint', { cell: pointCell })
               : joker.kind === 'trap' && pointCell ? t('joker.trap.confirmPoint', { cell: pointCell }) : t(confirmKey)}
         </Text>}
-        {confirmingThis && <Button label={t('joker.confirmYes')} disabled={busy || !ready(joker.kind)} disabledReason={missing(joker.kind)} onPress={() => use(joker.kind)} />}
+        {confirmingThis && <Button label={t('joker.confirmYes')} disabled={busy || !ready(joker.kind)} disabledReason={missing(joker.kind)} onPress={() => use(joker.kind)} testID={`joker-confirm-${joker.kind}`} />}
         {confirmingThis && <Button label={t('joker.cancel')} variant="secondary" disabled={busy} onPress={cancel} />}
         {idle && needsPosition && <Text style={styles.hint}>{t('joker.compass.needsPosition')}</Text>}
-        {idle && !needsPosition && <Button label={t('joker.use')} onPress={jokerPressHandler(joker.kind, pendingRevealAt, start)} />}
+        {idle && !needsPosition && <Button label={t('joker.use')} onPress={jokerPressHandler(joker.kind, pendingRevealAt, start)} testID={`joker-use-${joker.kind}`} />}
         {!joker.available && remaining > 0 && <Text style={styles.hint}>{t('joker.waitForStart')}</Text>}
       </View>}
       {joker.uses.length > 0 && <FormSection title={t('joker.historyHeading')}>{used}</FormSection>}
@@ -353,7 +353,7 @@ function Positions({ positions, state, empty }: { positions: JokerUse<'showRunne
   const t = useT();
   if (positions.length === 0) return <Text style={styles.hint}>{empty}</Text>;
   return positions.map((p) => (
-    <Text key={p.playerId} style={styles.hint}>
+    <Text key={p.playerId} style={styles.hint} testID="joker-position">
       {nameOf(state, p.playerId)} · {t('marker.accuracy', { meters: Math.round(p.accuracyMeters), time: time(p.recordedAt) })}
     </Text>
   ));

@@ -1,8 +1,8 @@
 import { Box, Card, Column, FlowRow, Icon, LinearWavyProgressIndicator, Row, Text as ComposeText } from '@expo/ui/jetpack-compose';
-import { background, clickable, clip, fillMaxHeight, fillMaxWidth, height, paddingAll, Shapes, size } from '@expo/ui/jetpack-compose/modifiers';
+import { background, clickable, clip, fillMaxHeight, fillMaxWidth, height, paddingAll, Shapes, size, testID } from '@expo/ui/jetpack-compose/modifiers';
 import { Gauge, Grid, HStack, Image as SwiftUIImage, Spacer, Text as SwiftUIText, VStack } from '@expo/ui/swift-ui';
 import {
-  accessibilityAddTraits, accessibilityElement, accessibilityLabel, font, foregroundStyle, frame, gaugeStyle, glassEffect, lineLimit, onTapGesture,
+  accessibilityAddTraits, accessibilityElement, accessibilityIdentifier, accessibilityLabel, font, foregroundStyle, frame, gaugeStyle, glassEffect, lineLimit, onTapGesture,
   opacity, padding, symbolEffect, tint,
 } from '@expo/ui/swift-ui/modifiers';
 import type { ComponentProps } from 'react';
@@ -75,6 +75,7 @@ function iosCard<K extends string>(card: JokerCard<K>, onOpen?: (key: K) => void
       padding({ all: open ? space.xl : space.lg }), frame({ height: open ? OPEN_HEIGHT : GRID_HEIGHT }), frame({ maxWidth: Infinity, alignment: 'topLeading' }),
       glassEffect({ glass: { variant: 'regular', ...(card.ready ? { tint: `${colors.accent.slice(0, 7)}33` } : {}) }, shape: 'roundedRectangle', cornerRadius: CORNER_RADIUS }),
       accessibilityElement('combine'), accessibilityLabel(cardLabel(card)),
+      accessibilityIdentifier(`joker-${open ? 'detail' : 'card'}-${card.key}`),
       ...(onOpen ? [onTapGesture(() => onOpen(card.key)), accessibilityAddTraits(['isButton'])] : []),
     ]}>
       <HStack alignment="top" modifiers={card.spent ? [opacity(0.45)] : []}>
@@ -102,6 +103,7 @@ function androidCard<K extends string>(card: JokerCard<K>, onOpen?: (key: K) => 
     <Card key={card.key} colors={{ containerColor: card.ready ? colors.card : colors.background }}
       border={card.ready ? undefined : { width: 1, color: colors.placeholder }}
       modifiers={[
+        testID(`joker-${open ? 'detail' : 'card'}-${card.key}`),
         fillMaxWidth(open ? 1 : HALF), ...(open ? [] : [height(ANDROID_GRID_HEIGHT)]), clip(Shapes.RoundedCorner(MATERIAL_CARD_RADIUS)),
         ...(onOpen ? [clickable(() => onOpen(card.key))] : []),
       ]}>
@@ -112,7 +114,8 @@ function androidCard<K extends string>(card: JokerCard<K>, onOpen?: (key: K) => 
           <Box contentAlignment="center" modifiers={[size(iconSize, iconSize), clip(card.shape), background(card.spent ? colors.placeholder : colors.accent)]}>
             <Icon source={card.icon} size={iconSize / 2} tint={colors.background} />
           </Box>
-          <ComposeText style={nativeStyles.jokerCount} color={card.spent ? colors.hint : colors.text}>{countText(count)}</ComposeText>
+          <ComposeText style={nativeStyles.jokerCount} color={card.spent ? colors.hint : colors.text}
+            modifiers={[testID(`joker-count-${card.key}`)]}>{countText(count)}</ComposeText>
         </Row>
         <Column verticalArrangement={{ spacedBy: space.xxs }} modifiers={[fillMaxWidth()]}>
           <ComposeText style={open ? nativeStyles.jokerTitleOpen : nativeStyles.jokerTitle} color={colors.text} maxLines={2}>{card.title}</ComposeText>
