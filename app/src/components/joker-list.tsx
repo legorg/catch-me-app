@@ -188,7 +188,7 @@ function JokerDetail({ joker, state, onUse }: {
         {confirmingThis && <Button label={t('joker.confirmYes')} disabled={busy || !ready(joker.kind)} disabledReason={missing(joker.kind)} onPress={() => use(joker.kind)} testID={`joker-confirm-${joker.kind}`} />}
         {confirmingThis && <Button label={t('joker.cancel')} variant="secondary" disabled={busy} onPress={cancel} />}
         {idle && needsPosition && <Text style={styles.hint}>{t('joker.compass.needsPosition')}</Text>}
-        {idle && !needsPosition && <Button label={t('joker.use')} onPress={jokerPressHandler(joker.kind, pendingRevealAt, start)} testID={`joker-use-${joker.kind}`} />}
+        {idle && !needsPosition && <Button label={t('joker.use')} onPress={jokerPressHandler(joker.kind, pendingRevealAt, start)} testID={`joker-${pendingRevealAt && REVEAL_JOKER_KINDS.includes(joker.kind) ? 'pending' : 'use'}-${joker.kind}`} />}
         {!joker.available && remaining > 0 && <Text style={styles.hint}>{t('joker.waitForStart')}</Text>}
       </View>}
       {joker.uses.length > 0 && <FormSection title={t('joker.historyHeading')}>{used}</FormSection>}
@@ -291,7 +291,7 @@ function usageRows(joker: JokerResponse, state: GameStateResponse, t: ReturnType
     case 'zoneOnly':
       return joker.uses.map((use, index) => (
         <Used key={index} heading={t('joker.usedBy', { name: nameOf(state, use.usedBy), time: time(use.usedAt) })}>
-          <Text style={styles.hint}>{t('joker.zoneOnly.used', { name: nameOf(state, use.usedBy) })}</Text>
+          <Text style={styles.hint} testID="joker-zone-only-used">{t('joker.zoneOnly.used', { name: nameOf(state, use.usedBy) })}</Text>
         </Used>
       ));
     case 'fakePosition':
