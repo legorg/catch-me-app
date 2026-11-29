@@ -36,7 +36,7 @@ export type IconButtonProps = {
 };
 
 /** iOS: the symbol's size inside the glass circle, so every button is the same size whatever its symbol. */
-const SYMBOL_SIZE = 20;
+export const SYMBOL_SIZE = 20;
 
 /**
  * iOS: a circular Liquid Glass button with an SF Symbol, as SwiftUI, for use inside a SwiftUI view (e.g. the

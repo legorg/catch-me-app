@@ -473,7 +473,7 @@
             }
           },
           "409": {
-            "description": "Not a hunter, ready, or game started",
+            "description": "Not a hunter, ready, game ended, or game started and already in a team",
             "content": {
               "application/json": {
                 "schema": {
@@ -1085,7 +1085,7 @@
     },
     "/api/players": {
       "post": {
-        "summary": "Join before game start with a runner, hunter or spectator code",
+        "summary": "Join with a runner, hunter or spectator code, also late while the game runs",
         "operationId": "joinGame",
         "requestBody": {
           "description": "Join code (6 digits) and display name (1-20 characters, unique per game)",
@@ -1140,7 +1140,7 @@
             }
           },
           "409": {
-            "description": "Game started, full, or name taken",
+            "description": "Game ended, full, or name taken",
             "content": {
               "application/json": {
                 "schema": {

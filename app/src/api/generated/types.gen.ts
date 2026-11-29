@@ -812,7 +812,7 @@ export type SetHunterTeamErrors = {
      */
     405: ControllerApiError;
     /**
-     * Not a hunter, ready, or game started
+     * Not a hunter, ready, game ended, or game started and already in a team
      */
     409: ControllerApiError;
     /**
@@ -1167,7 +1167,7 @@ export type JoinGameErrors = {
      */
     405: ControllerApiError;
     /**
-     * Game started, full, or name taken
+     * Game ended, full, or name taken
      */
     409: ControllerApiError;
     /**
