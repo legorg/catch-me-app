@@ -178,7 +178,7 @@ function JokerDetail({ joker, state, onUse }: {
       {(joker.available || remaining > 0) && <View style={styles.gapMedium}>
         {confirmingThis && joker.kind === 'queryZone' && <CellPicker playground={state.playground} selected={cell} onSelect={setCell} disabled={busy} />}
         {confirmingThis && (joker.kind === 'fakePosition' || joker.kind === 'trap') && <PointPicker playground={state.playground} point={point} onPick={setPoint} />}
-        {confirmingThis && <Text style={[styles.text, styles.error]}>
+        {confirmingThis && <Text style={[styles.text, styles.error]} testID={`joker-confirmation-${joker.kind}`}>
           {joker.kind === 'queryZone' && cell
             ? t('joker.confirmCell', { cell })
             : joker.kind === 'fakePosition' && pointCell
@@ -251,6 +251,7 @@ function CellPicker({ playground, selected, onSelect, disabled }: {
             return (
               <Pressable
                 key={cell}
+                testID={`joker-cell-${cell}`}
                 accessibilityRole="button"
                 accessibilityLabel={t('joker.cell', { cell })}
                 accessibilityState={{ selected: active, disabled }}
@@ -302,7 +303,7 @@ function usageRows(joker: JokerResponse, state: GameStateResponse, t: ReturnType
     case 'queryZone':
       return joker.uses.map((use, index) => (
         <Used key={index} heading={t('joker.usedAt', { time: time(use.usedAt) })}>
-          <Text style={styles.text}>{t(use.found ? 'joker.zoneFound' : 'joker.zoneEmpty', { cell: use.cell })}</Text>
+          <Text style={styles.text} testID={`joker-query-zone-${use.cell}-${use.found ? 'found' : 'empty'}`}>{t(use.found ? 'joker.zoneFound' : 'joker.zoneEmpty', { cell: use.cell })}</Text>
         </Used>
       ));
     case 'compass':
