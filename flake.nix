@@ -20,6 +20,7 @@
           inputsFrom = [ ci ];
           packages = [
             pkgs.jdk17
+            pkgs.maestro
           ] ++ pkgs.lib.optionals pkgs.stdenv.isDarwin [ pkgs.cocoapods ];
 
           JAVA_HOME = pkgs.jdk17.home;
