@@ -65,3 +65,4 @@ appId: de.loewenburg.catchme
       - waitForAnimationToEnd:
           timeout: 5000
       - takeScreenshot: de/04-game-runner
+      - runFlow: subflows/runner-show-hunters.yml
