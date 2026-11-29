@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { MenuView, type NativeActionEvent } from '@expo/ui/community/menu';
 import { Button as SwiftUIButton, GlassEffectContainer, HStack, Image as SwiftUIImage, Menu, Text as SwiftUIText } from '@expo/ui/swift-ui';
 import {
-  accessibilityLabel, animation, Animation, buttonStyle, controlSize, disabled as disabledModifier, foregroundStyle, frame, glassEffect, tint,
+  accessibilityIdentifier, accessibilityLabel, animation, Animation, buttonStyle, controlSize, disabled as disabledModifier, foregroundStyle, frame, glassEffect, tint,
 } from '@expo/ui/swift-ui/modifiers';
 import type { ComponentProps } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
@@ -53,9 +53,9 @@ type MenuItem = { id: string; title: string; symbol: Symbol; onPress: () => void
 function useHudActions({ canSketch, onJokers, onInfo, onDraw, catchAction, finishAction, onTimeline, alerted }: HudActionsProps) {
   const t = useT();
   const buttons: (IconButtonProps | false | undefined)[] = [
-    onJokers && { icon: 'flash-outline', symbol: 'bolt', label: t('joker.button'), onPress: onJokers },
+    onJokers && { icon: 'flash-outline', symbol: 'bolt', label: t('joker.button'), onPress: onJokers, testID: 'game-jokers' },
     finishAction ? {
-      icon: 'flag-outline', symbol: 'flag.checkered', label: t(finishAction.busy ? 'finish.sending' : 'finish.button'),
+      icon: 'flag-outline', symbol: 'flag.checkered', label: t(finishAction.busy ? 'finish.sending' : 'finish.button'), testID: 'game-finish',
       disabled: finishAction.disabled, busy: finishAction.busy, attention: true, onPress: finishAction.onPress,
     } : catchAction && {
       icon: 'hand-left-outline', symbol: 'hand.raised', label: t(catchAction.busy ? 'catch.sending' : 'catch.button'), testID: 'game-catch',
@@ -87,7 +87,7 @@ type ActionBarProps = Omit<HudActionsProps, 'alerted'> & {
 function glassMoreMenu(items: MenuItem[], label: string) {
   return (
     // The label colour, as the glass icon buttons beside it, not the host's gold tint, which a menu gives its label.
-    <Menu key="more" modifiers={[tint('primary'), accessibilityLabel(label)]} label={
+    <Menu key="more" modifiers={[tint('primary'), accessibilityLabel(label), accessibilityIdentifier('game-more')]} label={
       <SwiftUIImage systemName="ellipsis" size={20} modifiers={[
         frame({ width: MORE_SIZE, height: MORE_SIZE }), foregroundStyle({ type: 'hierarchical', style: 'primary' }),
         glassEffect({ glass: { variant: 'regular', interactive: true }, shape: 'circle' }),
@@ -130,7 +130,7 @@ function MaterialMoreMenu({ items, onAction }: { items: MenuItem[]; onAction: (e
   const t = useT();
   return (
     <MenuView onPressAction={onAction} actions={items.map(({ id, title, destructive, disabled }) => ({ id, title, attributes: { destructive, disabled } }))}>
-      <View accessible accessibilityRole="button" accessibilityLabel={t('game.more')} style={overlay.icon}>
+      <View accessible accessibilityRole="button" accessibilityLabel={t('game.more')} style={overlay.icon} testID="game-more">
         <Ionicons name="ellipsis-horizontal" size={22} color={colors.accent} />
       </View>
     </MenuView>

@@ -34,7 +34,6 @@ function onPressAction({ nativeEvent: { event } }: NativeActionEvent) {
 export default function HomeMenu() {
   const t = useT();
   const current = getLanguage();
-
   return (
     <MenuView
       onPressAction={onPressAction}
