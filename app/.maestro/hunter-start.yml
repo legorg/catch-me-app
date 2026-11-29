@@ -84,3 +84,4 @@ appId: de.loewenburg.catchme
       - takeScreenshot: de/05-game-hunter
       - runFlow: subflows/hunter-show-runners.yml
       - runFlow: subflows/hunter-query-zone.yml
+      - runFlow: subflows/hunter-compass.yml

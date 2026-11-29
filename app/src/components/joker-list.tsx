@@ -309,7 +309,7 @@ function usageRows(joker: JokerResponse, state: GameStateResponse, t: ReturnType
     case 'compass':
       return joker.uses.map((use, index) => (
         <Used key={index} heading={t('joker.usedAt', { time: time(use.usedAt) })}>
-          <Text style={styles.hint}>{use.bearings.length > 0 ? t('joker.compass.used') : t('joker.noPositions')}</Text>
+          <Text style={styles.hint} testID={use.bearings.length > 0 ? 'joker-compass-directions' : 'joker-compass-empty'}>{use.bearings.length > 0 ? t('joker.compass.used') : t('joker.noPositions')}</Text>
         </Used>
       ));
     case 'trap':
