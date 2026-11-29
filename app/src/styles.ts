@@ -196,7 +196,6 @@ export const dynamicStyles = {
   }),
   /** Turns an icon, in degrees clockwise, e.g. the north arrow against the map. */
   rotated: (degrees: number) => ({ transform: [{ rotate: `${degrees}deg` }] }),
-  replayProgress: (share: number): ViewStyle => ({ width: `${share * 100}%` }),
   /** iOS: the content's padding plus a bar floating over its end. */
   extraBottom: (inset: number): ViewStyle => ({ paddingBottom: (styles.content.padding as number) + inset }),
   /** Android: the content's padding plus the navigation bar, so the last element clears it. */
@@ -364,11 +363,8 @@ export const fullscreenStyles = StyleSheet.create({
   footerContent: { padding: space.md },
 });
 
-/** Result replay: a tall touch area around a thin rail. */
+/** Result replay: the legend, a dot per team in its colour. */
 export const replayStyles = StyleSheet.create({
-  scrubber: { height: 32, justifyContent: 'center' },
-  rail: { height: 6, borderRadius: radius.round, backgroundColor: colors.background, overflow: 'hidden' },
-  progress: { height: '100%', backgroundColor: colors.accent },
   legend: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.lg, rowGap: space.sm },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   legendDot: { width: 12, height: 12, borderRadius: radius.round },
