@@ -10,14 +10,12 @@ import { useMapDrawing } from '../use-map-drawing';
 import { useMapHeading } from '../use-map-heading';
 import { useMapLocate } from '../use-map-locate';
 import { useMapRegion } from '../use-map-region';
-import MapAlignButton from './map-align-button';
+import MapControls, { type MapType } from './map-controls';
 import MapCrosshair from './map-crosshair';
 import MapDrawingOverlay from './map-drawing-overlay';
 import MapGrid from './map-grid';
-import MapLocateButton from './map-locate-button';
-import MapNorthButton from './map-north-button';
 import MapPin from './map-pin';
-import MapTypeSheet, { type MapType } from './map-type-sheet';
+
 export type CellHighlight = { cell: string; title: string; color: string };
 
 export type MapMarker = {
@@ -71,6 +69,14 @@ export type PlaygroundMapProps = {
   onHeadingChange?: (heading: number) => void;
 };
 
+/** On a turned map, the control that turns it straight: first the grid's row 1 to the top (on a turned grid), then north. */
+function orientationControl(heading: ReturnType<typeof useMapHeading>, rotatable: boolean, gridRotation: number) {
+  const north = rotatable && !heading.pointsTo(0);
+  const grid = rotatable && gridRotation !== 0 && !heading.pointsTo(gridRotation);
+  if (!north && !grid) return null;
+  return { heading: heading.heading, next: grid ? 'grid' as const : 'north' as const, onPress: () => heading.turnTo(grid ? gridRotation : 0) };
+}
+
 export default function PlaygroundMap({ playground, editable, onSelect, highlights = [], markers = [], lines = [], circles = [], onDraw, onPick, onTap, fullscreen = false, controlsInset, locationEnabled = true, rotatable: rotatableProp = false, alignToGrid = false, onHeadingChange }: PlaygroundMapProps) {
   const center = playground?.center ?? DEFAULT_CENTER;
   const bounds = playground?.bounds;
@@ -81,8 +87,6 @@ export default function PlaygroundMap({ playground, editable, onSelect, highligh
   const { drawing, stroke, responder } = useMapDrawing(map, onDraw);
   const { locationGranted, locating, locateError, locate } = useMapLocate(map, editable, select);
   const heading = useMapHeading(map, { rotatable, onRegionChangeComplete, isMuted, onHeadingChange });
-  const showNorth = rotatable && !heading.pointsTo(0);
-  const showAlign = rotatable && gridRotation !== 0 && !heading.pointsTo(gridRotation);
   const [mapType, setMapType] = useState<MapType>('standard');  return (
     <View style={fullscreen ? styles.fullscreen : styles.map} onLayout={onLayout}>
       <MapView
@@ -129,12 +133,9 @@ export default function PlaygroundMap({ playground, editable, onSelect, highligh
       </MapView>
       {(editable || onPick) && <MapCrosshair anchor={anchor} />}
       {drawing && <MapDrawingOverlay {...responder} />}
-      <View style={[styles.controls, dynamicStyles.locate(controlsInset)]}>
-        <MapTypeSheet mapType={mapType} onChange={setMapType} />
-        {showAlign && <MapAlignButton onPress={() => heading.turnTo(gridRotation)} />}
-        {showNorth && <MapNorthButton heading={heading.heading} onPress={() => heading.turnTo(0)} />}
-        {locationEnabled && <MapLocateButton locating={locating} error={locateError} onLocate={locate} />}
-      </View>
+      <MapControls style={dynamicStyles.locate(controlsInset)} mapType={mapType} onMapTypeChange={setMapType}
+        orientation={orientationControl(heading, rotatable, gridRotation)}
+        locate={locationEnabled ? { locating, error: locateError, onPress: locate } : null} />
     </View>
   );
 }

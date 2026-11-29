@@ -286,12 +286,10 @@ export const mapStyles = StyleSheet.create({
   crosshair: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
   crossH: { position: 'absolute', width: 24, height: 2, backgroundColor: colors.accent },
   crossV: { position: 'absolute', width: 2, height: 24, backgroundColor: colors.accent },
+  /** The map's combined controls at its bottom end, with the location error above them. */
   controls: { position: 'absolute', right: space.lg, bottom: space.lg, alignItems: 'flex-end', gap: space.sm },
-  /** Every map control: type, align, north, locate and the fullscreen toggle. */
-  control: { ...overlay.icon },
   /** The fullscreen toggle's place: the top end of the map. */
   controlTopEnd: { position: 'absolute' },
-  busy: { opacity: opacity.dimmed },
   locateError: { color: colors.card, backgroundColor: colors.error, borderRadius: radius.sm, paddingHorizontal: space.sm, paddingVertical: space.xs, ...type.caption },
   numberedPin: { width: 32, height: 40 },
   pinHead: { position: 'absolute', top: 0, left: 0, width: 32, height: 32, borderRadius: radius.round, borderWidth: 2, borderColor: colors.white, alignItems: 'center', justifyContent: 'center' },

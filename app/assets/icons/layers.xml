@@ -1,0 +1,10 @@
+<!-- Material Symbol "layers" (rounded, Apache License 2.0), for the map controls on Android. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="960"
+    android:viewportHeight="960">
+  <path
+      android:fillColor="#FF000000"
+      android:pathData="M151 574q-12 -8.94 -11.5 -23.47T152.08 527q8.3 -6 18.11 -6 9.81 0 17.81 6l292 227 292 -227q8.32 -6 18.16 -6t18.09 5.97q12 8.95 12.38 23.49Q821 565 809 574L517 801q-16.5 13 -36.75 13T443 801L151 574Zm292 75L181 445q-23 -17.88 -23 -46.94T181 351l262 -204q16.5 -13 36.75 -13T517 147l262 204q23 17.88 23 46.94T779 445L517 649q-16.5 13 -36.75 13T443 649Zm37 -47 262 -204 -262 -204 -262 204 262 204Zm0 -204Z" />
+</vector>
