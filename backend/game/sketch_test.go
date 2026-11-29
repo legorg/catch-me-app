@@ -32,17 +32,11 @@ func TestNewSketchLine(t *testing.T) {
 }
 
 func TestSketchRules(t *testing.T) {
-	l, runner, bob, _, _, running := jokerLobby(t)
+	l, _, bob, _, _, running := jokerLobby(t)
 	line := sketchLine(t, 2)
 	var rule *RuleError
 	if err := l.AddSketch(bob.ID, line, running.Add(-time.Second)); !errors.As(err, &rule) {
 		t.Fatalf("sketching before the game runs must be refused: %v", err)
-	}
-	if err := l.AddSketch(runner.ID, line, running); !errors.As(err, &rule) {
-		t.Fatalf("runners cannot sketch: %v", err)
-	}
-	if err := l.ClearSketches(runner.ID, running); !errors.As(err, &rule) {
-		t.Fatalf("runners cannot clear sketches: %v", err)
 	}
 	if err := l.AddSketch(PlayerID{}, line, running); !errors.Is(err, ErrUnauthorized) {
 		t.Fatalf("unknown player: %v", err)
@@ -74,7 +68,7 @@ func TestSketchesAreVisibleToTheirTeamOnly(t *testing.T) {
 		t.Fatalf("another hunter team sees only its own sketches: %+v", got)
 	}
 	if got := l.SketchesFor(runner, at); len(got) != 0 {
-		t.Fatalf("runners never see sketches: %+v", got)
+		t.Fatalf("runners never see hunter sketches: %+v", got)
 	}
 	if got := l.SketchesFor(dan, running.Add(-time.Second)); len(got) != 0 {
 		t.Fatalf("no sketches before the game runs: %+v", got)
@@ -110,5 +104,45 @@ func TestSketchTeamComparisonIgnoresCase(t *testing.T) {
 	}
 	if len(l.Sketches) != 1 || l.Sketches[0].Team != eve.HunterTeam {
 		t.Fatal("clearing must remove only the own team's sketches, ignoring case")
+	}
+}
+
+func TestRunnersShareOneMap(t *testing.T) {
+	l, ada, bob, _, _, running := jokerLobby(t)
+	at := running.Add(time.Minute)
+	cy := l.Players[1]
+	if err := l.AddSketch(ada.ID, sketchLine(t, 3), at); err != nil {
+		t.Fatal(err)
+	}
+	if err := l.AddSketch(bob.ID, sketchLine(t, 2), at); err != nil {
+		t.Fatal(err)
+	}
+	got := l.SketchesFor(cy, at)
+	if len(got) != 1 || got[0].Side != Runners || len(got[0].Line.Points()) != 3 {
+		t.Fatalf("a fellow runner must see the runners' sketch: %+v", got)
+	}
+	if got := l.SketchesFor(bob, at); len(got) != 1 || got[0].Side != Hunters {
+		t.Fatalf("hunters never see the runners' sketches: %+v", got)
+	}
+
+	// A runner who is out can no longer draw, but still sees the runners' map.
+	i := l.index(cy.ID)
+	if err := l.Players[i].Runner.end(RunnerCaught, at); err != nil {
+		t.Fatal(err)
+	}
+	var rule *RuleError
+	if err := l.AddSketch(cy.ID, sketchLine(t, 2), at); !errors.As(err, &rule) {
+		t.Fatalf("a caught runner cannot sketch: %v", err)
+	}
+	if got := l.SketchesFor(l.Players[i], at); len(got) != 1 {
+		t.Fatalf("a caught runner still sees the runners' map: %+v", got)
+	}
+
+	// Any active runner clears all of the runners' sketches, never a hunter team's.
+	if err := l.ClearSketches(ada.ID, at); err != nil {
+		t.Fatal(err)
+	}
+	if len(l.Sketches) != 1 || l.Sketches[0].Side != Hunters {
+		t.Fatalf("clearing must remove only the runners' sketches: %+v", l.Sketches)
 	}
 }

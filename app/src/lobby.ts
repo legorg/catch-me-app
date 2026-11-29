@@ -284,9 +284,9 @@ export function thinPoints<T>(points: T[], max: number): T[] {
   return Array.from({ length: max }, (_, i) => points[Math.round((i * (points.length - 1)) / (max - 1))]);
 }
 
-/** The lines the player's hunter team drew; the server sends them only to that team. */
-export function sketchLines(state: GameStateHunterResponse): { id: string; coordinates: { latitude: number; longitude: number }[]; color: string }[] {
-  return state.sketches.map((sketch) => ({ id: sketch.sketchId, coordinates: sketch.points, color: SKETCH_COLOR }));
+/** The lines the player's hunter team, or the runners, drew; the server sends them only to that team. */
+export function sketchLines(sketches: GameStateHunterResponse['sketches']): { id: string; coordinates: { latitude: number; longitude: number }[]; color: string }[] {
+  return sketches.map((sketch) => ({ id: sketch.sketchId, coordinates: sketch.points, color: SKETCH_COLOR }));
 }
 
 /** Arrowhead barbs: their angle to the shaft and their length as a share of it. */

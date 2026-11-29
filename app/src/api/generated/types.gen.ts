@@ -159,6 +159,7 @@ export type ControllerGameStateRunnerResponse = {
     routeRegenerationsLeft: number;
     serverTime: string;
     sessionId: string;
+    sketches: Array<ControllerSketchResponse>;
     startPositionCheckDisabled?: boolean;
     startsAt?: string;
     status: ControllerGameStatus;
@@ -1037,7 +1038,7 @@ export type ClearSketchesErrors = {
      */
     405: ControllerApiError;
     /**
-     * Not a hunter in a team, or game not running
+     * Neither a hunter in a team nor an active runner, or game not running
      */
     409: ControllerApiError;
     /**
@@ -1059,7 +1060,7 @@ export type ClearSketchesResponse = ClearSketchesResponses[keyof ClearSketchesRe
 
 export type AddSketchData = {
     /**
-     * 2-500 points of a freehand line; only the hunter's own team sees it
+     * 2-500 points of a freehand line; only the own hunter team, or the runners, see it
      */
     body: ControllerAddSketchRequest;
     path?: never;
@@ -1081,7 +1082,7 @@ export type AddSketchErrors = {
      */
     405: ControllerApiError;
     /**
-     * Not a hunter in a team, game not running, or the team's sketch limit reached
+     * Neither a hunter in a team nor an active runner, game not running, or the team's sketch limit reached
      */
     409: ControllerApiError;
     /**

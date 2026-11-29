@@ -15,7 +15,7 @@ export const showCamouflage = camouflage;
 const seedColor = paletteSeed ?? undefined;
 
 /** Android's dark Material 3 palette, read once at start; iOS has none, so it keeps palette.json's colours. */
-const material = Platform.OS === 'android' ? getMaterialColors({ scheme: 'dark', seedColor }) : null;
+const material = null as any // Platform.OS === 'android' ? getMaterialColors({ scheme: 'dark', seedColor }) : null;
 
 /** The themed colours: Android's Material roles, or palette.json's (which app.config.js reads for the splash). */
 const themed = material ? {

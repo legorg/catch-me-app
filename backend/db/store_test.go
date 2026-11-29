@@ -5,6 +5,7 @@ import (
 	"errors"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -692,7 +693,7 @@ func TestSketchesPersistUntilCleared(t *testing.T) {
 	ctx := context.Background()
 	store := open(t, ":memory:")
 	saved := create(t, store)
-	join(t, store, saved.JoinCodes.Runner, "Ada", now)
+	ada, adaToken := join(t, store, saved.JoinCodes.Runner, "Ada", now)
 	hunter, hunterToken := join(t, store, saved.JoinCodes.Hunter, "Bob", now.Add(time.Second))
 	start := now.Add(time.Minute)
 	if err := store.db.Model(&gameRow{ID: saved.SessionID.String()}).Update("starts_at", start).Error; err != nil {
@@ -712,16 +713,26 @@ func TestSketchesPersistUntilCleared(t *testing.T) {
 		}
 	}
 	sketches := load(t, store, saved.JoinCodes.Hunter, at).Sketches
-	if len(sketches) != 2 || sketches[0].ID == sketches[1].ID || sketches[0].Team != hunter.HunterTeam ||
+	if len(sketches) != 2 || sketches[0].ID == sketches[1].ID || sketches[0].Side != game.Hunters || sketches[0].Team != hunter.HunterTeam ||
 		!sketches[0].CreatedAt.Equal(at) || !reflect.DeepEqual(sketches[0].Line, line) {
 		t.Fatalf("sketches not stored: %+v", sketches)
+	}
+
+	// The runners' sketches have no hunter team.
+	if _, err := store.UpdateLobbyByToken(ctx, adaToken.Hash(), at, func(l *game.Lobby) error { return l.AddSketch(ada.ID, line, at) }); err != nil {
+		t.Fatal(err)
+	}
+	sketches = load(t, store, saved.JoinCodes.Hunter, at).Sketches
+	runners := slices.DeleteFunc(slices.Clone(sketches), func(s game.Sketch) bool { return s.Side != game.Runners })
+	if len(sketches) != 3 || len(runners) != 1 || !runners[0].Team.IsZero() {
+		t.Fatalf("runner sketch not stored: %+v", sketches)
 	}
 
 	if err := update(func(l *game.Lobby) error { return l.ClearSketches(hunter.ID, at) }); err != nil {
 		t.Fatal(err)
 	}
-	if got := load(t, store, saved.JoinCodes.Hunter, at).Sketches; len(got) != 0 {
-		t.Fatalf("cleared sketches still stored: %+v", got)
+	if got := load(t, store, saved.JoinCodes.Hunter, at).Sketches; len(got) != 1 || got[0].Side != game.Runners {
+		t.Fatalf("clearing the hunter team's sketches must keep only the runners': %+v", got)
 	}
 }
 

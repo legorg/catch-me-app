@@ -2,7 +2,7 @@ import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { isGameStateHunterResponse } from '@/api/types';
+import { isGameStateHunterResponse, isGameStateRunnerResponse } from '@/api/types';
 import ActionBar from '@/components/action-bar';
 import ErrorPills from '@/components/error-pills';
 import GameHud from '@/components/game-hud';
@@ -53,7 +53,10 @@ export default function GameScreen() {
   const spectator = isSpectator(state);
   const active = canShareGameLocation(state);
   const hunter = active && isGameStateHunterResponse(state) ? state : undefined;
-  const canSketch = !!hunter && !!me?.hunterTeam;
+  // The runners share one map: every runner sees its lines, also one who is out, but only active ones draw.
+  const runner = isGameStateRunnerResponse(state) ? state : undefined;
+  const sketches = hunter?.sketches ?? runner?.sketches ?? [];
+  const canSketch = (!!hunter && !!me?.hunterTeam) || (!!runner && active);
   const drawing = canSketch && sketching.drawing;
   const outside = active && !!me?.position && cellAt(state.playground, me.position) === null;
   // Spectators too: they see every position live, but want to know when the hunters will see the runners next.
@@ -65,7 +68,7 @@ export default function GameScreen() {
       {/* Dark text over the light map; the layout's light style returns when this screen closes. */}
       <StatusBar style="dark" />
       <View style={StyleSheet.absoluteFill}>
-        <PlaygroundMap playground={state.playground} editable={false} onSelect={noop} highlights={gameHighlights(state)} markers={hunter || spectator ? [...gameMarkers(state), ...trapMarkers(state, serverNow(state, snapshot.receivedAt, now))] : gameMarkers(state)} lines={hunter ? [...sketchLines(hunter), ...compassLines(hunter)] : []} circles={hunter || spectator ? trapCircles(state, serverNow(state, snapshot.receivedAt, now)) : []} onDraw={drawing ? sketching.send : undefined} locationEnabled={active} rotatable fullscreen controlsInset={{ bottom: insets.bottom, right: insets.right }} />
+        <PlaygroundMap playground={state.playground} editable={false} onSelect={noop} highlights={gameHighlights(state)} markers={hunter || spectator ? [...gameMarkers(state), ...trapMarkers(state, serverNow(state, snapshot.receivedAt, now))] : gameMarkers(state)} lines={[...sketchLines(sketches), ...(hunter ? compassLines(hunter) : [])]} circles={hunter || spectator ? trapCircles(state, serverNow(state, snapshot.receivedAt, now)) : []} onDraw={drawing ? sketching.send : undefined} locationEnabled={active} rotatable fullscreen controlsInset={{ bottom: insets.bottom, right: insets.right }} />
       </View>
       {/* Floating over the map; touches outside the cards fall through to it. */}
       <View pointerEvents="box-none" style={[overlay.fill, dynamicStyles.hudFill(insets)]}>
@@ -77,7 +80,7 @@ export default function GameScreen() {
             drawing={drawing}
             canSketch={canSketch}
             onJokers={active ? jokersSheet.show : undefined}
-            hasSketches={!!hunter && hunter.sketches.length > 0}
+            hasSketches={sketches.length > 0}
             onInfo={infoSheet.show}
             onDraw={startDrawing}
             onDoneDrawing={stopDrawing}

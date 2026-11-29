@@ -12,7 +12,6 @@ import { colors, homeStyles, styles } from '@/styles';
 import { useJoinGame } from '@/use-join-game';
 import { useResumeGame } from '@/use-resume-game';
 import { useRunningGame } from '@/use-running-game';
-import {router} from "expo-router"
 /**
  * Joining is the screen's one task. Starting a game is the floating button (Android) or the header's "+" (iOS);
  * a game's result, the language and development info are in the header's menu.
@@ -23,7 +22,6 @@ export default function HomeScreen() {
   const resuming = useResumeGame();
   const running = useRunningGame();
 
-    router.push('/results/71dac347f804aef2ff86173cba8b974b');
   if (resuming) {
     return <View style={styles.screen}><ActivityIndicator color={colors.accent} /></View>;
   }

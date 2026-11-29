@@ -133,7 +133,7 @@ export const regenerateRoute = <ThrowOnError extends boolean = false>(options?: 
 });
 
 /**
- * Clear the hunter team's map
+ * Clear the team's map (the hunter team's or the runners')
  */
 export const clearSketches = <ThrowOnError extends boolean = false>(options?: Options<ClearSketchesData, ThrowOnError>) => (options?.client ?? client).delete<ClearSketchesResponses, ClearSketchesErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -142,7 +142,7 @@ export const clearSketches = <ThrowOnError extends boolean = false>(options?: Op
 });
 
 /**
- * Draw a line on the hunter team's map
+ * Draw a line on the team's map (the hunter team's or the runners')
  */
 export const addSketch = <ThrowOnError extends boolean = false>(options: Options<AddSketchData, ThrowOnError>) => (options.client ?? client).post<AddSketchResponses, AddSketchErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],

@@ -867,10 +867,10 @@
     },
     "/api/me/sketches": {
       "post": {
-        "summary": "Draw a line on the hunter team's map",
+        "summary": "Draw a line on the team's map (the hunter team's or the runners')",
         "operationId": "addSketch",
         "requestBody": {
-          "description": "2-500 points of a freehand line; only the hunter's own team sees it",
+          "description": "2-500 points of a freehand line; only the own hunter team, or the runners, see it",
           "content": {
             "application/json": {
               "schema": {
@@ -922,7 +922,7 @@
             }
           },
           "409": {
-            "description": "Not a hunter in a team, game not running, or the team's sketch limit reached",
+            "description": "Neither a hunter in a team nor an active runner, game not running, or the team's sketch limit reached",
             "content": {
               "application/json": {
                 "schema": {
@@ -959,7 +959,7 @@
         ]
       },
       "delete": {
-        "summary": "Clear the hunter team's map",
+        "summary": "Clear the team's map (the hunter team's or the runners')",
         "operationId": "clearSketches",
         "responses": {
           "200": {
@@ -993,7 +993,7 @@
             }
           },
           "409": {
-            "description": "Not a hunter in a team, or game not running",
+            "description": "Neither a hunter in a team nor an active runner, or game not running",
             "content": {
               "application/json": {
                 "schema": {
@@ -1972,6 +1972,13 @@
             "minLength": 32,
             "type": "string"
           },
+          "sketches": {
+            "items": {
+              "$ref": "#/components/schemas/ControllerSketchResponse"
+            },
+            "maxItems": 200,
+            "type": "array"
+          },
           "startPositionCheckDisabled": {
             "examples": [
               false
@@ -2018,7 +2025,8 @@
           "routeRegenerationsLeft",
           "jokers",
           "zoneAlerts",
-          "locatedBy"
+          "locatedBy",
+          "sketches"
         ],
         "type": "object"
       },

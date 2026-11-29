@@ -38,6 +38,7 @@ const state: GameStateRunnerResponse = {
   jokers: [],
   zoneAlerts: [],
   locatedBy: [],
+  sketches: [],
 };
 
 const { route: _route, routeRegenerationsLeft: _routeRegenerationsLeft, zoneAlerts: _zoneAlerts, locatedBy: _locatedBy, ...hunterBase } = state;
@@ -717,11 +718,11 @@ test('sketches become lines in the sketch color, in the order the server sent th
     { sketchId: '1'.repeat(32), createdAt: '2026-11-08T12:07:00Z', points },
     { sketchId: '2'.repeat(32), createdAt: '2026-11-08T12:08:00Z', points: [...points].reverse() },
   ];
-  assert.deepEqual(sketchLines({ ...hunterState, sketches }), [
+  assert.deepEqual(sketchLines(sketches), [
     { id: '1'.repeat(32), coordinates: points, color: SKETCH_COLOR },
     { id: '2'.repeat(32), coordinates: [...points].reverse(), color: SKETCH_COLOR },
   ]);
-  assert.deepEqual(sketchLines(hunterState), []);
+  assert.deepEqual(sketchLines(hunterState.sketches), []);
 });
 
 test('long lines are thinned evenly, keeping their ends', () => {

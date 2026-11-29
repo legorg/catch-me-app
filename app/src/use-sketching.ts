@@ -11,7 +11,7 @@ type Options = {
   fail: (err: unknown) => void;
 };
 
-/** Sketching (hunters in a hunter team): errors stay until the next action, unlike poll errors. */
+/** Sketching (hunters in a hunter team, active runners): errors stay until the next action, unlike poll errors. */
 export function useSketching({ token, show, fail }: Options) {
   const t = useT();
   const [drawing, setDrawing] = useState(false);
