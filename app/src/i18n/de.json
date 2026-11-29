@@ -225,6 +225,8 @@
   "catch.marker": "{name} · Gefangen",
   "catch.markerTime": "Als gefangen markiert um {time} · letzter gemeldeter Standort",
   "catch.players": "Gefangen: {names}",
+  "catch.alertTitle": "Läufer gefangen",
+  "catch.alert": "Läufer {name} wurde gefangen!",
   "finish.button": "Ziel erreicht",
   "finish.sending": "Ankunft wird bestätigt…",
   "finish.confirmTitle": "Ankunft bestätigen?",

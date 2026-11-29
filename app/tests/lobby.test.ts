@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import type { GameStateHunterResponse, GameStateRunnerResponse, GameStateSpectatorResponse } from '../src/api/types';
-import { MARKER_COLORS, ROUTE_COLORS, ROUTE_PIN_COLOR, SKETCH_COLOR, SPECTATOR_COLORS, ZONE_COLORS, caughtMarkers, compassLines, compassMarkers, fakePositionMarkers, formatDuration, hunterGroups, hunterTeams, joinInvitationMessage, jokerMarkers, lobbyStatus, jokerZones, playerMarkers, gameHighlights, gameMarkers, pendingRevealJokerAt, remainingUses, routeChangeBlocker, routeMarkers, playersByTeam, revealMarkers, secondsUntil, secondsUntilStart, serverNow, shownHunterMarkers, sketchLines, spectatorMarkers, thinPoints, TRAP_COLORS, TRAP_RADIUS_METERS, trapCircles, trapMarkers, visibleRoute, ALERT_SECONDS, locatedEntries, recentAlerts, alertNotifications, zoneAlertEntries, trapEntries, revealWarning, REVEAL_WARNING_SECONDS } from '../src/lobby';
+import { MARKER_COLORS, ROUTE_COLORS, ROUTE_PIN_COLOR, SKETCH_COLOR, SPECTATOR_COLORS, ZONE_COLORS, caughtMarkers, compassLines, compassMarkers, fakePositionMarkers, formatDuration, hunterGroups, hunterTeams, joinInvitationMessage, jokerMarkers, lobbyStatus, jokerZones, playerMarkers, gameHighlights, gameMarkers, pendingRevealJokerAt, remainingUses, routeChangeBlocker, routeMarkers, playersByTeam, revealMarkers, secondsUntil, secondsUntilStart, serverNow, shownHunterMarkers, sketchLines, spectatorMarkers, thinPoints, TRAP_COLORS, TRAP_RADIUS_METERS, trapCircles, trapMarkers, visibleRoute, ALERT_SECONDS, locatedEntries, recentAlerts, alertNotifications, catchEntries, zoneAlertEntries, trapEntries, revealWarning, REVEAL_WARNING_SECONDS } from '../src/lobby';
 import { canFinish, canShareGameLocation, canShareLobbyLocation, gameDestination, isActivePlayer, isSpectator, shouldAcceptGameState } from '../src/game-state';
 import { getLanguage, setLanguage } from '../src/i18n';
 import { gameResultRoute } from '../src/game-result';
@@ -594,6 +594,22 @@ test('hunters are notified once a trap of their team triggered, with its cell bu
   assert.deepEqual(recentAlerts(trapped, now), [entry.text]);
   assert.deepEqual(alertNotifications(trapped, new Set(), now + ALERT_SECONDS * 1000), []);
   assert.deepEqual(trapEntries({ ...state, jokers: trapped.jokers }), []);
+});
+
+test('everyone but the caught runner is notified once a runner is caught, by name', () => {
+  const endedAt = '2026-11-08T12:20:00Z';
+  const caught = { ...state.players[0], runner: { status: 'caught' as const, endedAt } };
+  const now = Date.parse('2026-11-08T12:21:00Z');
+  for (const viewer of [{ ...state, playerId: state.players[2].playerId }, { ...hunterState, playerId: state.players[1].playerId }]) {
+    const snapshot = { ...viewer, players: [caught, state.players[1], state.players[2]] };
+    const [entry] = catchEntries(snapshot);
+    assert.equal(entry.id, `catch-${state.sessionId}-${caught.playerId}`);
+    assert.equal(entry.text, `Runner ${caught.name} has been caught!`);
+    assert.deepEqual(alertNotifications(snapshot, new Set(), now).map((n) => [n.identifier, n.title]), [[entry.id, 'Runner caught']]);
+    assert.deepEqual(alertNotifications(snapshot, new Set([entry.id]), now), []);
+    assert.deepEqual(alertNotifications(snapshot, new Set(), now + ALERT_SECONDS * 1000), []);
+  }
+  assert.deepEqual(catchEntries({ ...state, playerId: caught.playerId, players: [caught, state.players[1]] }), []);
 });
 
 test('active runners and hunters are warned before the next reveal by server time, otherwise not', () => {

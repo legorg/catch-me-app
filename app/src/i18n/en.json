@@ -225,6 +225,8 @@
   "catch.marker": "{name} · Caught",
   "catch.markerTime": "Marked caught at {time} · last reported position",
   "catch.players": "Caught: {names}",
+  "catch.alertTitle": "Runner caught",
+  "catch.alert": "Runner {name} has been caught!",
   "finish.button": "Target reached",
   "finish.sending": "Confirming arrival…",
   "finish.confirmTitle": "Confirm arrival?",
