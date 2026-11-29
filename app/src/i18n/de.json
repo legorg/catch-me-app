@@ -1,5 +1,7 @@
 {
   "language.switch": "Sprache",
+  "common.less": "Weniger: {label}",
+  "common.more": "Mehr: {label}",
   "common.yourName": "Dein Name",
   "common.backendUnreachable": "Das Backend ist nicht erreichbar.",
   "common.cancel": "Abbrechen",
@@ -68,8 +70,6 @@
   "create.runnerJokersHint": "Nur die Zone zeigen und Falsche Position gelten pro Läufer; Jäger zeigen teilen sich alle Läufer. 0 schaltet einen Joker ab.",
   "create.minutes": "{minutes} Min.",
   "create.zoneAlertHint": "Passiv, für jeden Läufer einzeln: einmal pro Jäger eine Warnung, wenn er in die Zone des Läufers kommt.",
-  "create.zoneAlertOn": "An",
-  "create.zoneAlertOff": "Aus",
   "create.cellSize": "Feldgröße (km)",
   "create.cellSizeLabel": "Seitenlänge eines Felds in Kilometern",
   "create.sizeInvalid": "Ungültige Spielfeldgröße.",

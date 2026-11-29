@@ -1,5 +1,7 @@
 {
   "language.switch": "Language",
+  "common.less": "Fewer: {label}",
+  "common.more": "More: {label}",
   "common.yourName": "Your name",
   "common.backendUnreachable": "Could not reach the backend.",
   "common.cancel": "Cancel",
@@ -68,8 +70,6 @@
   "create.runnerJokersHint": "Show only the zone and Fake position count per runner; Show hunters is shared by all runners. 0 turns a joker off.",
   "create.minutes": "{minutes} min",
   "create.zoneAlertHint": "Passive, for each runner: one warning per hunter who enters the runner's zone.",
-  "create.zoneAlertOn": "On",
-  "create.zoneAlertOff": "Off",
   "create.cellSize": "Cell side length (km)",
   "create.cellSizeLabel": "Cell side length in kilometers",
   "create.sizeInvalid": "Invalid playground size.",
