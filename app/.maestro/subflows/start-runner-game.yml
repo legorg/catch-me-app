@@ -1,0 +1,59 @@
+# Creates a fresh game and starts the app's runner against one ready API hunter.
+# GPS is set at the route start and reported by the app's real tracking.
+appId: de.loewenburg.catchme
+---
+- runScript: ../scripts/create-game.js
+- runScript:
+    file: ../scripts/join-player.js
+    env:
+      CODE: ${output.game.hunterCode}
+      NAME: API Hunter
+- runScript:
+    file: ../scripts/set-hunter-team.js
+    env:
+      NAME: API Hunter
+      TEAM: API Team
+- runScript:
+    file: ../scripts/set-ready.js
+    env:
+      NAME: API Hunter
+# The route's start from create-game.js.
+- setLocation:
+    latitude: 52.475
+    longitude: 13.405
+- runFlow:
+    file: join-game.yml
+    env:
+      CODE: ${output.game.runnerCode}
+      NAME: E2E Runner
+# Swipe between the map and the pinned footer: a swipe on the map pans the map, one on the
+# footer does not scroll.
+- repeat:
+    while:
+      notVisible:
+        id: lobby-ready
+    times: 6
+    commands:
+      - swipe:
+          start: 50%, 75%
+          end: 50%, 58%
+# Ready stays blocked (shown as disabled) until the app has reported its position at the
+# start; tap it once it is enabled, since tapping again would make the runner not ready.
+- extendedWaitUntil:
+    visible:
+      id: lobby-ready
+      enabled: true
+    timeout: 30000
+- tapOn:
+    id: lobby-ready
+# On slow emulators the tap itself can outlast the 10-second countdown, so only the
+# running game is required.
+- extendedWaitUntil:
+    visible:
+      id: lobby-countdown
+    timeout: 10000
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: game-catch
+    timeout: 30000

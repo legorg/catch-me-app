@@ -297,7 +297,7 @@ function usageRows(joker: JokerResponse, state: GameStateResponse, t: ReturnType
     case 'fakePosition':
       return joker.uses.map((use, index) => (
         <Used key={index} heading={t('joker.usedBy', { name: nameOf(state, use.usedBy), time: time(use.usedAt) })}>
-          <Text style={styles.hint}>{t('joker.fakePosition.used', { name: nameOf(state, use.usedBy), cell: cellAt(state.playground, use.point) ?? '' })}</Text>
+          <Text style={styles.hint} testID="joker-fake-position-used">{t('joker.fakePosition.used', { name: nameOf(state, use.usedBy), cell: cellAt(state.playground, use.point) ?? '' })}</Text>
         </Used>
       ));
     case 'queryZone':
