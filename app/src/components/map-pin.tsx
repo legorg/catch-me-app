@@ -22,11 +22,11 @@ const DOT_ANCHOR = Platform.OS === 'ios' ? undefined : { x: 0.5, y: 0.5 };
  * pointed tail. Without either it is the native pin; a dot is centered on the coordinate.
  */
 export default function MapPin({ coordinate, title, description, color, label, dot, icon }: Omit<MapMarker, 'id'>) {
-  const tracking = useMarkerSnapshot();
+  const { tracking, onLayout } = useMarkerSnapshot();
   if (dot) {
     return (
       <Marker coordinate={coordinate} title={title} description={description} anchor={DOT_ANCHOR} tracksViewChanges={tracking}>
-        <View style={[styles.dot, dynamicStyles.pinHead(color)]}>
+        <View onLayout={onLayout} style={[styles.dot, dynamicStyles.pinHead(color)]}>
           {label !== undefined && <Text style={styles.dotLabel}>{label}</Text>}
         </View>
       </Marker>
@@ -39,7 +39,7 @@ export default function MapPin({ coordinate, title, description, color, label, d
     <Marker coordinate={coordinate} title={title} description={description} anchor={NUMBERED_PIN_ANCHOR} centerOffset={NUMBERED_PIN_OFFSET} tracksViewChanges={tracking}>
       {/* Not collapsable: Android would flatten this background-less view away, and the head and tail laid out
           in it would land outside the marker's bitmap (only the tail's triangles showed). */}
-      <View collapsable={false} style={styles.numberedPin}>
+      <View collapsable={false} onLayout={onLayout} style={styles.numberedPin}>
         {/* White triangle behind, colored one in front and over the head's border: together a bordered tail. */}
         <View style={styles.pinTailBorder} />
         <View style={[styles.pinHead, dynamicStyles.pinHead(color)]}>
