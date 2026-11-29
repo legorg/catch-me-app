@@ -1,11 +1,9 @@
-import { Text, View } from 'react-native';
-
 import type { JokerSettings as Settings } from '@/api/types';
 import FormSection from '@/components/form-section';
-import Segmented from '@/components/segmented';
+import Stepper from '@/components/stepper';
+import Switch from '@/components/switch';
 import { useT } from '@/i18n';
 import { HUNTER_JOKER_KINDS, JOKER_ALLOWANCES, JOKER_TITLE_KEYS, RUNNER_JOKER_KINDS, type JokerKind } from '@/joker-settings';
-import { styles } from '@/styles';
 
 type Props = {
   settings: Settings;
@@ -26,29 +24,17 @@ export default function JokerSettings({ settings, onChange, onZoneAlertChange, d
         {RUNNER_JOKER_KINDS.map((kind) => <AllowanceRow key={kind} kind={kind} settings={settings} onChange={onChange} disabled={disabled} />)}
       </FormSection>
       <FormSection title={t('joker.zoneAlert.title')} footer={t('create.zoneAlertHint')}>
-        {/* A picker value cannot be a boolean, so on and off are the words. */}
-        <Segmented
-          options={[{ value: 'on', label: t('create.zoneAlertOn') }, { value: 'off', label: t('create.zoneAlertOff') }]}
-          selected={settings.zoneAlert.enabled ? 'on' : 'off'}
-          onChange={(value) => onZoneAlertChange(value === 'on')}
-          accessibilityLabel={t('joker.zoneAlert.title')} disabled={disabled} />
+        <Switch label={t('joker.zoneAlert.title')} value={settings.zoneAlert.enabled} onChange={onZoneAlertChange} disabled={disabled} />
       </FormSection>
     </>
   );
 }
 
-/** One row per joker: its name above how many uses it gets. */
+/** One row per joker: its name, how many uses it gets, and a stepper; 0 turns it off. */
 function AllowanceRow({ kind, settings, onChange, disabled }: Omit<Props, 'onZoneAlertChange'> & { kind: JokerKind }) {
   const t = useT();
-  const joker = t(JOKER_TITLE_KEYS[kind]);
   return (
-    <View style={styles.gapSmall}>
-      <Text style={styles.text}>{joker}</Text>
-      <Segmented
-        options={JOKER_ALLOWANCES.map((allowance) => ({ value: allowance, label: String(allowance) }))}
-        selected={settings[kind].allowance}
-        onChange={(allowance) => onChange(kind, allowance)}
-        accessibilityLabel={joker} disabled={disabled} />
-    </View>
+    <Stepper label={t(JOKER_TITLE_KEYS[kind])} value={settings[kind].allowance} min={JOKER_ALLOWANCES[0]} max={JOKER_ALLOWANCES[JOKER_ALLOWANCES.length - 1]}
+      onChange={(allowance) => onChange(kind, allowance)} disabled={disabled} />
   );
 }

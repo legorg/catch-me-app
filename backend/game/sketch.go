@@ -8,7 +8,7 @@ import (
 const (
 	minSketchPoints = 2
 	maxSketchPoints = 500
-	// maxSketchesPerTeam limits how many sketches one hunter team keeps.
+	// maxSketchesPerTeam limits how many sketches one hunter team, or the runners, keep.
 	maxSketchesPerTeam = 200
 )
 
@@ -37,66 +37,91 @@ func NewSketchLine(points []Coordinates) (SketchLine, error) {
 
 func (s SketchLine) Points() []Coordinates { return slices.Clone(s.points) }
 
-// Sketch is a line a hunter team drew on the map. It belongs to the team, not
-// to the player who drew it.
+// Sketch is a line drawn on the map by a hunter team, or by the runners, who
+// share one map as they share their jokers. It belongs to the team, not to the
+// player who drew it.
 type Sketch struct {
-	ID        SketchID
+	ID SketchID
+	// Side is Hunters for a hunter team's sketch, Runners for the runners'.
+	Side Team
+	// Team is the hunter team; zero for the runners' sketches.
 	Team      HunterTeamName
 	Line      SketchLine
 	CreatedAt time.Time
 }
 
-// AddSketch adds a line to the player's hunter team while the game is running.
+// sketchGroup is whose map a sketch is on: a hunter team's, or the runners'.
+type sketchGroup struct {
+	side Team
+	team HunterTeamName
+}
+
+func (g sketchGroup) owns(s Sketch) bool {
+	return s.Side == g.side && (g.side == Runners || s.Team.sameAs(g.team))
+}
+
+// AddSketch adds a line to the player's hunter team, or to the runners' map,
+// while the game is running.
 func (l *Lobby) AddSketch(id PlayerID, line SketchLine, now time.Time) error {
-	me, err := l.sketcher(id, now)
+	group, err := l.sketcher(id, now)
 	if err != nil {
 		return err
 	}
-	if len(l.teamSketches(me.HunterTeam)) >= maxSketchesPerTeam {
-		return &RuleError{Message: "your hunter team has reached the sketch limit, clear the map first"}
+	if len(l.groupSketches(group)) >= maxSketchesPerTeam {
+		return &RuleError{Message: "your team has reached the sketch limit, clear the map first"}
 	}
-	l.Sketches = append(l.Sketches, Sketch{ID: newSketchID(), Team: me.HunterTeam, Line: line, CreatedAt: now})
+	l.Sketches = append(l.Sketches, Sketch{ID: newSketchID(), Side: group.side, Team: group.team, Line: line, CreatedAt: now})
 	return nil
 }
 
-// ClearSketches removes all sketches of the player's hunter team. Any team
-// member may clear them, whoever drew them.
+// ClearSketches removes all sketches of the player's hunter team, or all of
+// the runners'. Any member may clear them, whoever drew them.
 func (l *Lobby) ClearSketches(id PlayerID, now time.Time) error {
-	me, err := l.sketcher(id, now)
+	group, err := l.sketcher(id, now)
 	if err != nil {
 		return err
 	}
-	l.Sketches = slices.DeleteFunc(slices.Clone(l.Sketches), func(s Sketch) bool { return s.Team.sameAs(me.HunterTeam) })
+	l.Sketches = slices.DeleteFunc(slices.Clone(l.Sketches), group.owns)
 	return nil
 }
 
-// SketchesFor lists the sketches of the viewer's hunter team, oldest first,
-// while the game is running. Runners and other hunter teams never get them.
+// SketchesFor lists the sketches of the viewer's hunter team, or for any
+// runner (also one who is out) the runners', oldest first, while the game is
+// running. Nobody sees another team's sketches.
 func (l Lobby) SketchesFor(viewer Player, now time.Time) []Sketch {
-	if viewer.Team != Hunters || viewer.HunterTeam.IsZero() || l.Game.Status(now) != StatusRunning {
+	if l.Game.Status(now) != StatusRunning {
 		return nil
 	}
-	return l.teamSketches(viewer.HunterTeam)
+	switch {
+	case viewer.Team == Runners:
+		return l.groupSketches(sketchGroup{side: Runners})
+	case viewer.Team == Hunters && !viewer.HunterTeam.IsZero():
+		return l.groupSketches(sketchGroup{side: Hunters, team: viewer.HunterTeam})
+	}
+	return nil
 }
 
-// sketcher returns the player if they may draw: a hunter in a hunter team while running.
-func (l Lobby) sketcher(id PlayerID, now time.Time) (Player, error) {
+// sketcher returns whose map the player draws on, if they may draw: a hunter
+// in a hunter team, or an active runner, while running.
+func (l Lobby) sketcher(id PlayerID, now time.Time) (sketchGroup, error) {
 	me, ok := l.Player(id)
 	switch {
 	case !ok:
-		return Player{}, ErrUnauthorized
-	case me.Team != Hunters || me.HunterTeam.IsZero():
-		return Player{}, &RuleError{Message: "only hunters in a hunter team can sketch"}
+		return sketchGroup{}, ErrUnauthorized
 	case l.Game.Status(now) != StatusRunning:
-		return Player{}, &RuleError{Message: "sketches are only possible while the game is running"}
+		return sketchGroup{}, &RuleError{Message: "sketches are only possible while the game is running"}
+	case me.Team == Hunters && !me.HunterTeam.IsZero():
+		return sketchGroup{side: Hunters, team: me.HunterTeam}, nil
+	case me.Team == Runners && me.Runner.Status() == RunnerActive:
+		return sketchGroup{side: Runners}, nil
 	}
-	return me, nil
+	return sketchGroup{}, &RuleError{Message: "only active runners and hunters in a hunter team can sketch"}
 }
 
-func (l Lobby) teamSketches(team HunterTeamName) []Sketch {
+func (l Lobby) groupSketches(group sketchGroup) []Sketch {
 	var sketches []Sketch
 	for _, s := range l.Sketches {
-		if s.Team.sameAs(team) {
+		if group.owns(s) {
 			sketches = append(sketches, s)
 		}
 	}

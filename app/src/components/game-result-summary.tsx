@@ -1,55 +1,62 @@
 import { Text, View } from 'react-native';
 
 import type { GameResultResponse, ResultPlayerResponse } from '@/api/types';
-import Card from '@/components/card';
-import GameReplay from '@/components/game-replay';
-import TimelineEntries from '@/components/timeline-entries';
+import FormSection from '@/components/form-section';
+import { TimelineEntry } from '@/components/timeline-entries';
 import { formatResultTime } from '@/game-result';
 import { useT } from '@/i18n';
-import { formatDuration } from '@/lobby';
-import { styles } from '@/styles';
+import { clockTime, formatDuration } from '@/lobby';
+import { timelineKey } from '@/timeline';
+import { formStyles, styles } from '@/styles';
 
-function PlayerResult({ player }: { player: ResultPlayerResponse }) {
-  const t = useT();
+/** A row of facts: what, and its value at the end, like a native form's value row. */
+function ValueRow({ label, value }: { label: string; value: string }) {
   return (
-    <View style={styles.gapTiny}>
-      <Text style={[styles.text, styles.boldText]}>{player.name}</Text>
-      {player.runner
-        ? <Text style={styles.text}>{t(player.runner.status === 'caught' ? 'result.caughtAt' : 'result.finishedAt', { time: formatResultTime(player.runner.endedAt) })}</Text>
-        : <Text style={styles.text}>{player.team === 'spectator' ? t('result.spectator') : player.hunterTeam ? t('result.hunterTeam', { name: player.hunterTeam }) : t('result.noHunterTeam')}</Text>}
+    <View style={formStyles.inlineRow}>
+      <Text style={[styles.text, styles.flex]}>{label}</Text>
+      <Text style={styles.hint}>{value}</Text>
     </View>
   );
 }
 
+/** A player's row: the name, and at its end when a runner was caught or finished, or a hunter's team. */
+function PlayerRow({ player }: { player: ResultPlayerResponse }) {
+  const t = useT();
+  const value = player.runner
+    ? t(player.runner.status === 'caught' ? 'result.caughtAt' : 'result.finishedAt', { time: clockTime(player.runner.endedAt) })
+    : player.hunterTeam ?? (player.team === 'hunter' ? t('result.noHunterTeam') : '');
+  return <ValueRow label={player.name} value={value} />;
+}
+
+/** One team's players, a row each; nothing for a team nobody was in. */
+function TeamSection({ title, players, footer }: { title: string; players: ResultPlayerResponse[]; footer?: string }) {
+  if (players.length === 0) return null;
+  return (
+    <FormSection title={title} footer={footer}>
+      {players.map((p) => <PlayerRow key={p.playerId} player={p} />)}
+    </FormSection>
+  );
+}
+
+const playersIn = (result: GameResultResponse, team: ResultPlayerResponse['team']) => result.players.filter((p) => p.team === team);
+
+/** The ended game below the replay: when it ran, who played in which team and how it went for them, and every event. */
 export default function GameResultSummary({ result }: { result: GameResultResponse }) {
   const t = useT();
   return (
     <>
-      <Card>
-        <Text accessibilityRole="header" style={styles.heading}>{t('result.ended')}</Text>
-        <Text style={styles.text}>{t('result.startedAt', { time: formatResultTime(result.startsAt) })}</Text>
-        <Text style={styles.text}>{t('result.endedAt', { time: formatResultTime(result.endedAt) })}</Text>
-        <Text style={styles.text}>{t('result.duration', { time: formatDuration(result.durationSeconds) })}</Text>
-      </Card>
-      <GameReplay result={result} />
-      <Card>
-        <Text accessibilityRole="header" style={styles.heading}>{t('team.runners')}</Text>
-        {result.players.filter((p) => p.team === 'runner').map((p) => <PlayerResult key={p.playerId} player={p} />)}
-      </Card>
-      <Card>
-        <Text accessibilityRole="header" style={styles.heading}>{t('team.hunters')}</Text>
-        {result.players.filter((p) => p.team === 'hunter').map((p) => <PlayerResult key={p.playerId} player={p} />)}
-      </Card>
-      {result.players.some((player) => player.team === 'spectator') && <Card>
-        <Text accessibilityRole="header" style={styles.heading}>{t('team.spectators')}</Text>
-        {result.players.filter((p) => p.team === 'spectator').map((p) => <PlayerResult key={p.playerId} player={p} />)}
-      </Card>}
+      <FormSection title={t('result.ended')} footer={t('result.summaryOnly')}>
+        <ValueRow label={t('result.start')} value={formatResultTime(result.startsAt)} />
+        <ValueRow label={t('result.end')} value={formatResultTime(result.endedAt)} />
+        <ValueRow label={t('result.durationLabel')} value={t('result.duration', { time: formatDuration(result.durationSeconds) })} />
+      </FormSection>
+      <TeamSection title={t('team.runners')} players={playersIn(result, 'runner')} />
+      <TeamSection title={t('team.hunters')} players={playersIn(result, 'hunter')} />
+      <TeamSection title={t('team.spectators')} players={playersIn(result, 'spectator')} footer={t('result.spectator')} />
       {/* Oldest first: a finished game reads from start to end. */}
-      <Card>
-        <Text accessibilityRole="header" style={styles.heading}>{t('timeline.title')}</Text>
-        <TimelineEntries events={result.events} />
-      </Card>
-      <Text style={styles.hint}>{t('result.summaryOnly')}</Text>
+      {result.events.length > 0 && <FormSection title={t('timeline.title')}>
+        {result.events.map((event) => <TimelineEntry key={timelineKey(event)} event={event} />)}
+      </FormSection>}
     </>
   );
 }

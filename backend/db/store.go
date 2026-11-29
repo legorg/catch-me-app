@@ -152,8 +152,12 @@ type jokerPositionRow struct {
 // player and stays when its author leaves. Points is a JSON array of
 // [latitude, longitude] pairs.
 type sketchRow struct {
-	ID        string    `gorm:"primaryKey"`
-	GameID    string    `gorm:"index;not null"`
+	ID     string `gorm:"primaryKey"`
+	GameID string `gorm:"index;not null"`
+	// Side is whose map: a hunter team's, or the runners'. Rows from before runners
+	// could sketch are all hunter teams'.
+	Side string `gorm:"not null;default:hunter"`
+	// Team is the hunter team; empty for the runners' sketches.
 	Team      string    `gorm:"not null"`
 	Points    string    `gorm:"not null"`
 	CreatedAt time.Time `gorm:"not null"`
@@ -442,7 +446,7 @@ func saveSketches(tx *gorm.DB, gameID game.SessionID, before, after []game.Sketc
 		if err != nil {
 			return fmt.Errorf("encode sketch: %w", err)
 		}
-		row := sketchRow{ID: s.ID.String(), GameID: gameID.String(), Team: s.Team.String(), Points: string(encoded), CreatedAt: s.CreatedAt}
+		row := sketchRow{ID: s.ID.String(), GameID: gameID.String(), Side: string(s.Side), Team: s.Team.String(), Points: string(encoded), CreatedAt: s.CreatedAt}
 		if err := tx.Create(&row).Error; err != nil {
 			return fmt.Errorf("save sketch: %w", err)
 		}
@@ -844,7 +848,16 @@ func parsePlayer(row playerRow) (game.Player, error) {
 
 func parseSketch(row sketchRow) (game.Sketch, error) {
 	id, err1 := game.ParseSketchID(row.ID)
-	team, err2 := game.ParseHunterTeamName(row.Team)
+	side := game.Team(row.Side)
+	var team game.HunterTeamName
+	var err2 error
+	switch side {
+	case game.Hunters:
+		team, err2 = game.ParseHunterTeamName(row.Team)
+	case game.Runners:
+	default:
+		err2 = fmt.Errorf("unknown sketch side %q", row.Side)
+	}
 	var pairs [][2]float64
 	err3 := json.Unmarshal([]byte(row.Points), &pairs)
 	if err := errors.Join(err1, err2, err3); err != nil {
@@ -862,7 +875,7 @@ func parseSketch(row sketchRow) (game.Sketch, error) {
 	if err != nil {
 		return game.Sketch{}, err
 	}
-	return game.Sketch{ID: id, Team: team, Line: line, CreatedAt: row.CreatedAt.UTC()}, nil
+	return game.Sketch{ID: id, Side: side, Team: team, Line: line, CreatedAt: row.CreatedAt.UTC()}, nil
 }
 
 func parsePosition(row positionRow) (game.Position, error) {

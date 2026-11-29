@@ -6,6 +6,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 // Registers the background location task before any screen renders.
 import '@/background-location';
+// Starts loading the icon font before any map marker needs it.
+import '@/icon-font';
 import HomeMenu from '@/components/home-menu';
 import { isLanguage, setLanguage, useT } from '@/i18n';
 import { stackScreenOptions } from '@/stack-options';

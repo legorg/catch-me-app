@@ -12,7 +12,6 @@ import { colors, homeStyles, styles } from '@/styles';
 import { useJoinGame } from '@/use-join-game';
 import { useResumeGame } from '@/use-resume-game';
 import { useRunningGame } from '@/use-running-game';
-
 /**
  * Joining is the screen's one task. Starting a game is the floating button (Android) or the header's "+" (iOS);
  * a game's result, the language and development info are in the header's menu.

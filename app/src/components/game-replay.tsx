@@ -2,76 +2,87 @@ import { Text, View } from 'react-native';
 
 import type { GameResultResponse } from '@/api/types';
 import Button from '@/components/button';
-import Card from '@/components/card';
-import FullscreenMap from '@/components/fullscreen-map';
+import FormSection from '@/components/form-section';
+import type { FullscreenMapProps } from '@/components/fullscreen-map';
+import Segmented from '@/components/segmented';
+import Slider from '@/components/slider';
 import { useT } from '@/i18n';
 import { formatDuration, noop } from '@/lobby';
 import { formatReplayTime, REPLAY_SPEEDS } from '@/replay';
 import { dynamicStyles, replayStyles, styles } from '@/styles';
-import { useReplay } from '@/use-replay';
-import { useScrubber } from '@/use-scrubber';
+import type { useReplay } from '@/use-replay';
 
-function Scrubber({ value, max, onSeek }: { value: number; max: number; onSeek: (value: number) => void }) {
+type Replay = ReturnType<typeof useReplay>;
+
+/** Whole seconds: the slider moves the replay clock second by second. */
+const SECOND = 1000;
+
+/** A dot per team in its colour on the map: the runners, then each hunter team. */
+function ReplayLegend({ replay }: { replay: Replay }) {
   const t = useT();
-  const handlers = useScrubber(value, max, onSeek);
-  const share = max > 0 ? value / max : 0;
   return (
-    <View
-      style={replayStyles.scrubber}
-      accessible
-      accessibilityRole="adjustable"
-      accessibilityLabel={t('replay.scrubber')}
-      accessibilityValue={{ min: 0, max: 100, now: Math.round(share * 100) }}
-      {...handlers}
-    >
-      <View pointerEvents="none" style={replayStyles.rail}>
-        <View style={[replayStyles.progress, dynamicStyles.replayProgress(share)]} />
-      </View>
+    <View style={replayStyles.legend}>
+      {replay.legend.map((entry) => (
+        <View key={entry.key} style={replayStyles.legendItem}>
+          <View style={[replayStyles.legendDot, dynamicStyles.pinHead(entry.color)]} />
+          <Text style={styles.text}>{entry.team === 'runner' ? t('team.runners') : entry.hunterTeam ?? t('result.noHunterTeam')}</Text>
+        </View>
+      ))}
     </View>
   );
 }
 
-/** Shared controls; the replay clock stays in GameReplay when the fullscreen modal opens/closes. */
-function ReplayControls({ replay, startsAt }: { replay: ReturnType<typeof useReplay>; startsAt: string }) {
+/** The replay clock on a native slider: the time of day above it, how far into the game at its end. */
+function ReplayClock({ replay, startsAt }: { replay: Replay; startsAt: string }) {
   const t = useT();
-  const { at, duration, running, speed, setSpeed, toggle, seek, legend } = replay;
+  const { at, duration, seek } = replay;
   return (
-    <View style={styles.gapSmall}>
-      <View style={replayStyles.legend}>
-        {legend.map((entry) => (
-          <View key={entry.key} style={replayStyles.legendItem}>
-            <View style={[replayStyles.legendDot, dynamicStyles.pinHead(entry.color)]} />
-            <Text style={styles.text}>{entry.team === 'runner' ? t('team.runners') : entry.hunterTeam ?? t('result.noHunterTeam')}</Text>
-          </View>
-        ))}
-      </View>
-      <Scrubber value={at} max={duration} onSeek={seek} />
-      <Text style={[styles.text, styles.boldText]}>{t('replay.clockTime', { time: formatReplayTime(startsAt, at) })}</Text>
-      <Text style={styles.text}>{t('replay.time', { at: formatDuration(Math.floor(at / 1000)), total: formatDuration(Math.floor(duration / 1000)) })}</Text>
-      <View style={styles.row}>
-        <Button label={t(running ? 'replay.pause' : 'replay.play')} onPress={toggle} />
-        {REPLAY_SPEEDS.map((option) => (
-          <Button key={option} label={t('replay.speed', { speed: option })} variant={option === speed ? 'primary' : 'secondary'} onPress={() => setSpeed(option)} />
-        ))}
-      </View>
+    <Slider title={t('replay.clockTime', { time: formatReplayTime(startsAt, at) })} label={t('replay.scrubber')}
+      valueText={t('replay.time', { at: formatDuration(Math.floor(at / SECOND)), total: formatDuration(Math.floor(duration / SECOND)) })}
+      value={at} min={0} max={duration} step={SECOND} continuous onChange={seek} />
+  );
+}
+
+/** How fast the replay runs, as a native segmented control, and the one button to play or pause it. */
+function ReplayButtons({ replay }: { replay: Replay }) {
+  const t = useT();
+  const { running, speed, setSpeed, toggle } = replay;
+  return (
+    <View style={styles.gapMedium}>
+      <Segmented options={REPLAY_SPEEDS.map((option) => ({ value: option, label: t('replay.speed', { speed: option }) }))}
+        selected={speed} onChange={setSpeed} accessibilityLabel={t('replay.speedLabel')} />
+      <Button label={t(running ? 'replay.pause' : 'replay.play')} onPress={toggle} />
     </View>
   );
 }
 
-/** Plays the ended game back inline or fullscreen, using the same clock and controls. */
-export default function GameReplay({ result }: { result: GameResultResponse }) {
+/** The replay's controls below the map, a row each; the clock stays in the screen, so fullscreen shares it. */
+export function ReplaySection({ replay, startsAt }: { replay: Replay; startsAt: string }) {
   const t = useT();
-  const replay = useReplay(result);
-  const { markers, lines } = replay;
-  const controls = <ReplayControls replay={replay} startsAt={result.startsAt} />;
   return (
-    <Card>
-      <Text accessibilityRole="header" style={styles.heading}>{t('replay.title')}</Text>
-      <View style={styles.mapContainer}>
-        <FullscreenMap playground={result.playground} editable={false} onSelect={noop} markers={markers} lines={lines} locationEnabled={false} rotatable fullscreenFooter={controls} />
-      </View>
-      {controls}
-      <Text style={styles.hint}>{t('replay.legend')}</Text>
-    </Card>
+    <FormSection title={t('replay.title')} footer={t('replay.legend')}>
+      <ReplayLegend replay={replay} />
+      <ReplayClock replay={replay} startsAt={startsAt} />
+      <ReplayButtons replay={replay} />
+    </FormSection>
   );
+}
+
+/** The same controls below the fullscreen map. */
+function ReplayFooter({ replay, startsAt }: { replay: Replay; startsAt: string }) {
+  return (
+    <View style={styles.gapMedium}>
+      <ReplayLegend replay={replay} />
+      <ReplayClock replay={replay} startsAt={startsAt} />
+      <ReplayButtons replay={replay} />
+    </View>
+  );
+}
+
+/** The result screen's map: the playground with every player where they were at the replay's time, and their trails. */
+export function replayMap(result: GameResultResponse, replay: Replay): FullscreenMapProps {
+  return {
+    playground: result.playground, editable: false, onSelect: noop, markers: replay.markers, lines: replay.lines, locationEnabled: false, rotatable: true,
+    fullscreenFooter: <ReplayFooter replay={replay} startsAt={result.startsAt} />,
+  };
 }

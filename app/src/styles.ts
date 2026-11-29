@@ -15,7 +15,7 @@ export const showCamouflage = camouflage;
 const seedColor = paletteSeed ?? undefined;
 
 /** Android's dark Material 3 palette, read once at start; iOS has none, so it keeps palette.json's colours. */
-const material = Platform.OS === 'android' ? getMaterialColors({ scheme: 'dark', seedColor }) : null;
+const material = null as any // Platform.OS === 'android' ? getMaterialColors({ scheme: 'dark', seedColor }) : null;
 
 /** The themed colours: Android's Material roles, or palette.json's (which app.config.js reads for the splash). */
 const themed = material ? {
@@ -115,6 +115,11 @@ export const nativeStyles = {
   explainingButton: { width: '100%', opacity: opacity.dimmed },
   /** Compose Text in the Material top app bar. */
   headerTitle: { typography: 'titleLarge' },
+  /** Compose Text on a joker card: the uses left, the joker's name (larger on the open card), whether it can be used. */
+  jokerCount: { typography: 'headlineMedium', fontWeight: 'bold' },
+  jokerTitle: { typography: 'titleMedium' },
+  jokerTitleOpen: { typography: 'headlineSmall' },
+  jokerStatus: { typography: 'bodyMedium' },
 } as const;
 
 export const styles = StyleSheet.create({
@@ -169,6 +174,8 @@ export const dynamicStyles = {
     paddingLeft: insets.left + space.md,
     paddingRight: insets.right + space.md,
   }),
+  /** Android: a sheet's content clear of the navigation bar, which the sheet reaches under; iOS's sheet keeps clear itself. */
+  sheetBottom: (bottomInset: number): ViewStyle => ({ paddingBottom: space.xl + (Platform.OS === 'android' ? bottomInset : 0) }),
   /** A footer's bottom padding: clear of the home indicator or the navigation bar. */
   bottomBarFill: (bottomInset: number): ViewStyle => ({ paddingBottom: Math.max(bottomInset, space.lg) }),
   /** Material places a FAB 16 dp from the screen's bottom and end edges, here clear of the system bars. */
@@ -189,7 +196,6 @@ export const dynamicStyles = {
   }),
   /** Turns an icon, in degrees clockwise, e.g. the north arrow against the map. */
   rotated: (degrees: number) => ({ transform: [{ rotate: `${degrees}deg` }] }),
-  replayProgress: (share: number): ViewStyle => ({ width: `${share * 100}%` }),
   /** iOS: the content's padding plus a bar floating over its end. */
   extraBottom: (inset: number): ViewStyle => ({ paddingBottom: (styles.content.padding as number) + inset }),
   /** Android: the content's padding plus the navigation bar, so the last element clears it. */
@@ -343,9 +349,10 @@ export const sheetStyles = StyleSheet.create({
   content: { paddingHorizontal: space.xl, paddingTop: space.sm, paddingBottom: space.xxl, gap: space.lg },
   /**
    * iOS: the app's olive instead of the system's glass, which a sheet cannot tint, only replace; a little
-   * translucent, so it stays a layer above the screen. Android keeps Material's sheet colour.
+   * translucent, so it stays a layer above the screen. Android: the plain background instead of Material's sheet
+   * colour, a surface tinted towards the primary.
    */
-  background: Platform.select({ ios: { backgroundColor: withAlpha(colors.background, 'CC') }, default: {} }),
+  background: Platform.select({ ios: { backgroundColor: withAlpha(colors.background, 'CC') }, default: { backgroundColor: colors.background } }),
 });
 
 /** Fullscreen map wrapper. */
@@ -356,11 +363,8 @@ export const fullscreenStyles = StyleSheet.create({
   footerContent: { padding: space.md },
 });
 
-/** Result replay: a tall touch area around a thin rail. */
+/** Result replay: the legend, a dot per team in its colour. */
 export const replayStyles = StyleSheet.create({
-  scrubber: { height: 32, justifyContent: 'center' },
-  rail: { height: 6, borderRadius: radius.round, backgroundColor: colors.background, overflow: 'hidden' },
-  progress: { height: '100%', backgroundColor: colors.accent },
   legend: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.lg, rowGap: space.sm },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   legendDot: { width: 12, height: 12, borderRadius: radius.round },

@@ -284,9 +284,9 @@ export function thinPoints<T>(points: T[], max: number): T[] {
   return Array.from({ length: max }, (_, i) => points[Math.round((i * (points.length - 1)) / (max - 1))]);
 }
 
-/** The lines the player's hunter team drew; the server sends them only to that team. */
-export function sketchLines(state: GameStateHunterResponse): { id: string; coordinates: { latitude: number; longitude: number }[]; color: string }[] {
-  return state.sketches.map((sketch) => ({ id: sketch.sketchId, coordinates: sketch.points, color: SKETCH_COLOR }));
+/** The lines the player's hunter team, or the runners, drew; the server sends them only to that team. */
+export function sketchLines(sketches: GameStateHunterResponse['sketches']): { id: string; coordinates: { latitude: number; longitude: number }[]; color: string }[] {
+  return sketches.map((sketch) => ({ id: sketch.sketchId, coordinates: sketch.points, color: SKETCH_COLOR }));
 }
 
 /** Arrowhead barbs: their angle to the shaft and their length as a share of it. */
@@ -429,10 +429,13 @@ export function shownHunterMarkers(state: GameStateRunnerResponse): PlayerMarker
 /** How long an alert stays in the game screen's top card, and is still notified. */
 export const ALERT_SECONDS = 5 * 60;
 
-/** Something runners are told about hunters (a zone alert, a hunter team's showRunners use), or hunters about their trap. */
-export type GameAlert = { id: string; kind: 'zoneAlert' | 'located' | 'trap'; at: string; text: string };
+/**
+ * Something runners are told about hunters (a zone alert, a hunter team's showRunners use), hunters about their trap,
+ * or everyone about a caught runner.
+ */
+export type GameAlert = { id: string; kind: 'zoneAlert' | 'located' | 'trap' | 'catch'; at: string; text: string };
 
-const ALERT_TITLE_KEYS = { zoneAlert: 'joker.zoneAlert.title', located: 'joker.located.title', trap: 'joker.trap.alertTitle' } as const;
+const ALERT_TITLE_KEYS = { zoneAlert: 'joker.zoneAlert.title', located: 'joker.located.title', trap: 'joker.trap.alertTitle', catch: 'catch.alertTitle' } as const;
 
 /** The requesting runner's zone alerts, oldest first; the hunter's name and team come from the players list. */
 export function zoneAlertEntries(state: GameStateResponse): GameAlert[] {
@@ -466,6 +469,18 @@ export function trapEntries(state: GameStateResponse): GameAlert[] {
   }] : []);
 }
 
+/** Every caught runner but the player themselves (they marked it), oldest first: everyone in the game is told, by name. */
+export function catchEntries(state: GameStateResponse): GameAlert[] {
+  return state.players
+    .flatMap((player) => player.runner?.status === 'caught' && player.runner.endedAt && player.playerId !== state.playerId ? [{
+      id: `catch-${state.sessionId}-${player.playerId}`,
+      kind: 'catch' as const,
+      at: player.runner.endedAt,
+      text: translate('catch.alert', { name: player.name }),
+    }] : [])
+    .sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+}
+
 const isRecent = (alert: GameAlert, serverNowMs: number) => serverNowMs - Date.parse(alert.at) <= ALERT_SECONDS * 1000;
 
 /** For the top card: the newest alert of each kind while it is at most ALERT_SECONDS old by server time, newest first. */
@@ -482,7 +497,7 @@ export function recentAlerts(state: GameStateResponse, serverNowMs: number): str
  * notification instead of adding one. Never coordinates, only cells.
  */
 export function alertNotifications(state: GameStateResponse, notified: ReadonlySet<string>, serverNowMs: number): { identifier: string; title: string; body: string }[] {
-  return [...zoneAlertEntries(state), ...locatedEntries(state), ...trapEntries(state)]
+  return [...zoneAlertEntries(state), ...locatedEntries(state), ...trapEntries(state), ...catchEntries(state)]
     .filter((alert) => isRecent(alert, serverNowMs) && !notified.has(alert.id))
     .sort((a, b) => Date.parse(a.at) - Date.parse(b.at))
     .map((alert) => ({ identifier: alert.id, title: translate(ALERT_TITLE_KEYS[alert.kind]), body: alert.text }));

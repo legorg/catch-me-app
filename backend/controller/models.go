@@ -529,6 +529,8 @@ type GameStateRunnerResponse struct {
 	// Every showRunners use that included the requesting runner, oldest first:
 	// at most 5 uses by each of up to 29 hunter teams.
 	LocatedBy []LocatedByResponse `json:"locatedBy" maxItems:"145"`
+	// The runners' shared sketches while running, oldest first.
+	Sketches []SketchResponse `json:"sketches" maxItems:"200"`
 }
 
 // LocatedByResponse tells runners that a hunter team used showRunners, never what it showed.

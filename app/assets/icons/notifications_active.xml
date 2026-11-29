@@ -1,0 +1,10 @@
+<!-- Material Symbol "notifications_active" (rounded, Apache License 2.0), for the jokers on Android. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="960"
+    android:viewportHeight="960">
+  <path
+      android:fillColor="#FF000000"
+      android:pathData="M190 760q-13 0 -21.5 -8.5T160 730q0 -13 8.5 -21.5T190 700h50v-304q0 -84 49.5 -150.5T420 162v-22q0 -25 17.5 -42.5T480 80q25 0 42.5 17.5T540 140v22q81 17 130.5 83.5T720 396v304h50q13 0 21.5 8.5T800 730q0 13 -8.5 21.5T770 760H190Zm290 -302Zm0 422q-33 0 -56.5 -23.5T400 800h160q0 33 -23.5 56.5T480 880ZM300 700h360v-304q0 -75 -52.5 -127.5T480 216q-75 0 -127.5 52.5T300 396v304ZM150 394q-13 0 -21.5 -9t-7.5 -22q6 -71 38 -132t83 -106q10 -9 22.5 -8.5T285 128q8 11 5.5 23.5T278 173q-40 36 -65 84t-31 105q-2 14 -10.5 23t-21.5 9Zm660 0q-13 0 -21.5 -9T778 362q-6 -57 -31 -105t-65 -84q-10 -9 -12.5 -21.5T675 128q8 -11 20.5 -11.5T718 125q51 45 83 106t38 132q1 13 -7.5 22t-21.5 9Z" />
+</vector>

@@ -19,6 +19,8 @@ type Props = {
   step: number;
   onChange: (value: number) => void;
   disabled?: boolean;
+  /** Android: no tick marks, for many steps (e.g. every second of a game), which Material would draw one by one. */
+  continuous?: boolean;
 };
 
 /**
@@ -31,7 +33,7 @@ const snapTo = (value: number, min: number, step: number, onChange: (value: numb
 };
 
 /** A titled native slider (Material 3 on Android, SwiftUI on iOS); the value snaps to whole steps. */
-export default function Slider({ title, label, valueText, value, min, max, step, onChange, disabled = false }: Props) {
+export default function Slider({ title, label, valueText, value, min, max, step, onChange, disabled = false, continuous = false }: Props) {
   const onValueChange = snapTo(value, min, step, onChange);
   return (
     // Labelled like the other form fields (e.g. the joker allowances): plain text above the control.
@@ -42,7 +44,7 @@ export default function Slider({ title, label, valueText, value, min, max, step,
       </View>
       <NativeHost>
         {Platform.OS === 'android'
-          ? <ComposeSlider value={value} min={min} max={max} steps={Math.round((max - min) / step) - 1} enabled={!disabled}
+          ? <ComposeSlider value={value} min={min} max={max} steps={continuous ? 0 : Math.round((max - min) / step) - 1} enabled={!disabled}
             onValueChange={onValueChange} modifiers={[semantics({ contentDescription: label })]} />
           : <SwiftUISlider value={value} min={min} max={max} step={step} onValueChange={onValueChange}
             modifiers={[disabledModifier(disabled), accessibilityLabel(label)]} />}

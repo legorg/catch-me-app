@@ -260,7 +260,7 @@ func (c *GameController) Sketches(w http.ResponseWriter, r *http.Request) {
 	c.ClearSketches(w, r)
 }
 
-// AddSketch adds a line to the map of the authenticated hunter's team.
+// AddSketch adds a line to the map of the authenticated hunter's team, or to the runners' map.
 func (c *GameController) AddSketch(w http.ResponseWriter, r *http.Request) {
 	token, ok := requirePlayerToken(w, r)
 	if !ok {
@@ -296,7 +296,7 @@ func (c *GameController) AddSketch(w http.ResponseWriter, r *http.Request) {
 	WriteJSON(w, http.StatusOK, gameStateResponse(view))
 }
 
-// ClearSketches removes all lines of the authenticated hunter's team.
+// ClearSketches removes all lines of the authenticated hunter's team, or all of the runners'.
 func (c *GameController) ClearSketches(w http.ResponseWriter, r *http.Request) {
 	token, ok := requirePlayerToken(w, r)
 	if !ok {
@@ -338,7 +338,7 @@ func gameStateResponse(view service.PlayerView) GameStateResponse {
 		return NewRunnerState(GameStateRunnerResponse{
 			GameStateBase: base, Team: Team(game.Runners), Route: gameRouteResponse(view.Lobby.Game.Route),
 			RouteRegenerationsLeft: view.Lobby.Game.RouteRegenerationsLeft(), Jokers: jokerResponses(view),
-			ZoneAlerts: zoneAlertResponses(view), LocatedBy: locatedByResponses(view),
+			ZoneAlerts: zoneAlertResponses(view), LocatedBy: locatedByResponses(view), Sketches: sketchResponses(view),
 		})
 	}
 	return NewHunterState(GameStateHunterResponse{
