@@ -1652,6 +1652,13 @@
             "maxItems": 407,
             "type": "array"
           },
+          "jokers": {
+            "items": {
+              "$ref": "#/components/schemas/ControllerResultJokerResponse"
+            },
+            "maxItems": 595,
+            "type": "array"
+          },
           "players": {
             "items": {
               "$ref": "#/components/schemas/ControllerResultPlayerResponse"
@@ -1689,7 +1696,8 @@
           "playground",
           "route",
           "players",
-          "events"
+          "events",
+          "jokers"
         ],
         "type": "object"
       },
@@ -2791,6 +2799,148 @@
         ],
         "type": "object"
       },
+      "ControllerResultBearingResponse": {
+        "properties": {
+          "degrees": {
+            "examples": [
+              42
+            ],
+            "maximum": 359,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "playerId": {
+            "examples": [
+              "8899aabbccddeeff0011223344556677"
+            ],
+            "maxLength": 32,
+            "minLength": 32,
+            "type": "string"
+          }
+        },
+        "required": [
+          "degrees"
+        ],
+        "type": "object"
+      },
+      "ControllerResultCompassJokerResponse": {
+        "properties": {
+          "bearings": {
+            "items": {
+              "$ref": "#/components/schemas/ControllerResultBearingResponse"
+            },
+            "maxItems": 30,
+            "type": "array"
+          },
+          "hunterTeam": {
+            "examples": [
+              "Wolves"
+            ],
+            "maxLength": 20,
+            "minLength": 1,
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "compass"
+            ],
+            "type": "string"
+          },
+          "origin": {
+            "$ref": "#/components/schemas/ControllerCoordinates"
+          },
+          "usedAt": {
+            "examples": [
+              "2026-11-08T12:07:00Z"
+            ],
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "usedAt",
+          "hunterTeam",
+          "origin",
+          "bearings"
+        ],
+        "type": "object"
+      },
+      "ControllerResultFakePositionJokerResponse": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "fakePosition"
+            ],
+            "type": "string"
+          },
+          "point": {
+            "$ref": "#/components/schemas/ControllerCoordinates"
+          },
+          "revealAt": {
+            "examples": [
+              "2026-11-08T12:30:00Z"
+            ],
+            "format": "date-time",
+            "type": "string"
+          },
+          "usedAt": {
+            "examples": [
+              "2026-11-08T12:07:00Z"
+            ],
+            "format": "date-time",
+            "type": "string"
+          },
+          "usedBy": {
+            "$ref": "#/components/schemas/ControllerTimelinePlayer"
+          }
+        },
+        "required": [
+          "kind",
+          "usedAt",
+          "usedBy",
+          "point"
+        ],
+        "type": "object"
+      },
+      "ControllerResultJokerResponse": {
+        "discriminator": {
+          "mapping": {
+            "compass": "#/components/schemas/ControllerResultCompassJokerResponse",
+            "fakePosition": "#/components/schemas/ControllerResultFakePositionJokerResponse",
+            "queryZone": "#/components/schemas/ControllerResultQueryZoneJokerResponse",
+            "showHunters": "#/components/schemas/ControllerResultShowHuntersJokerResponse",
+            "showRunners": "#/components/schemas/ControllerResultShowRunnersJokerResponse",
+            "trap": "#/components/schemas/ControllerResultTrapJokerResponse",
+            "zoneOnly": "#/components/schemas/ControllerResultZoneOnlyJokerResponse"
+          },
+          "propertyName": "kind"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ControllerResultShowRunnersJokerResponse"
+          },
+          {
+            "$ref": "#/components/schemas/ControllerResultQueryZoneJokerResponse"
+          },
+          {
+            "$ref": "#/components/schemas/ControllerResultCompassJokerResponse"
+          },
+          {
+            "$ref": "#/components/schemas/ControllerResultTrapJokerResponse"
+          },
+          {
+            "$ref": "#/components/schemas/ControllerResultZoneOnlyJokerResponse"
+          },
+          {
+            "$ref": "#/components/schemas/ControllerResultFakePositionJokerResponse"
+          },
+          {
+            "$ref": "#/components/schemas/ControllerResultShowHuntersJokerResponse"
+          }
+        ],
+        "type": "object"
+      },
       "ControllerResultPlayerResponse": {
         "properties": {
           "hunterTeam": {
@@ -2834,6 +2984,213 @@
           "playerId",
           "name",
           "team"
+        ],
+        "type": "object"
+      },
+      "ControllerResultQueryZoneJokerResponse": {
+        "properties": {
+          "cell": {
+            "examples": [
+              "C4"
+            ],
+            "maxLength": 3,
+            "minLength": 2,
+            "pattern": "^[A-L]([1-9]|1[0-2])$",
+            "type": "string"
+          },
+          "found": {
+            "examples": [
+              true
+            ],
+            "type": "boolean"
+          },
+          "hunterTeam": {
+            "examples": [
+              "Wolves"
+            ],
+            "maxLength": 20,
+            "minLength": 1,
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "queryZone"
+            ],
+            "type": "string"
+          },
+          "usedAt": {
+            "examples": [
+              "2026-11-08T12:07:00Z"
+            ],
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "usedAt",
+          "hunterTeam",
+          "cell",
+          "found"
+        ],
+        "type": "object"
+      },
+      "ControllerResultShowHuntersJokerResponse": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "showHunters"
+            ],
+            "type": "string"
+          },
+          "positions": {
+            "items": {
+              "$ref": "#/components/schemas/ControllerJokerPositionResponse"
+            },
+            "maxItems": 30,
+            "type": "array"
+          },
+          "usedAt": {
+            "examples": [
+              "2026-11-08T12:07:00Z"
+            ],
+            "format": "date-time",
+            "type": "string"
+          },
+          "usedBy": {
+            "$ref": "#/components/schemas/ControllerTimelinePlayer"
+          }
+        },
+        "required": [
+          "kind",
+          "usedAt",
+          "usedBy",
+          "positions"
+        ],
+        "type": "object"
+      },
+      "ControllerResultShowRunnersJokerResponse": {
+        "properties": {
+          "hunterTeam": {
+            "examples": [
+              "Wolves"
+            ],
+            "maxLength": 20,
+            "minLength": 1,
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "showRunners"
+            ],
+            "type": "string"
+          },
+          "positions": {
+            "items": {
+              "$ref": "#/components/schemas/ControllerJokerPositionResponse"
+            },
+            "maxItems": 30,
+            "type": "array"
+          },
+          "usedAt": {
+            "examples": [
+              "2026-11-08T12:07:00Z"
+            ],
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "usedAt",
+          "hunterTeam",
+          "positions"
+        ],
+        "type": "object"
+      },
+      "ControllerResultTrapJokerResponse": {
+        "properties": {
+          "activeAt": {
+            "examples": [
+              "2026-11-08T12:27:00Z"
+            ],
+            "format": "date-time",
+            "type": "string"
+          },
+          "hunterTeam": {
+            "examples": [
+              "Wolves"
+            ],
+            "maxLength": 20,
+            "minLength": 1,
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "trap"
+            ],
+            "type": "string"
+          },
+          "point": {
+            "$ref": "#/components/schemas/ControllerCoordinates"
+          },
+          "triggeredAt": {
+            "examples": [
+              "2026-11-08T12:41:30Z"
+            ],
+            "format": "date-time",
+            "type": "string"
+          },
+          "triggeredBy": {
+            "$ref": "#/components/schemas/ControllerTimelinePlayer"
+          },
+          "usedAt": {
+            "examples": [
+              "2026-11-08T12:07:00Z"
+            ],
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "usedAt",
+          "hunterTeam",
+          "point",
+          "activeAt"
+        ],
+        "type": "object"
+      },
+      "ControllerResultZoneOnlyJokerResponse": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "zoneOnly"
+            ],
+            "type": "string"
+          },
+          "revealAt": {
+            "examples": [
+              "2026-11-08T12:30:00Z"
+            ],
+            "format": "date-time",
+            "type": "string"
+          },
+          "usedAt": {
+            "examples": [
+              "2026-11-08T12:07:00Z"
+            ],
+            "format": "date-time",
+            "type": "string"
+          },
+          "usedBy": {
+            "$ref": "#/components/schemas/ControllerTimelinePlayer"
+          }
+        },
+        "required": [
+          "kind",
+          "usedAt",
+          "usedBy"
         ],
         "type": "object"
       },

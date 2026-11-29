@@ -592,18 +592,23 @@ func loadLobby(tx *gorm.DB, row gameRow, now time.Time) (game.Lobby, []uint64, e
 
 // selectReveals returns the stored reveals of the runners still active, oldest first.
 func selectReveals(tx *gorm.DB, lobby game.Lobby) (map[game.PlayerID][]game.Reveal, error) {
-	active := map[string]game.PlayerID{}
+	return selectRunnerReveals(tx, lobby, func(p game.Player) bool { return p.Runner.Status() == game.RunnerActive })
+}
+
+// selectRunnerReveals returns the stored reveals of the runners include accepts, oldest first.
+func selectRunnerReveals(tx *gorm.DB, lobby game.Lobby, include func(game.Player) bool) (map[game.PlayerID][]game.Reveal, error) {
+	runners := map[string]game.PlayerID{}
 	for _, p := range lobby.Players {
-		if p.Team == game.Runners && p.Runner.Status() == game.RunnerActive {
-			active[p.ID.String()] = p.ID
+		if p.Team == game.Runners && include(p) {
+			runners[p.ID.String()] = p.ID
 		}
 	}
 	reveals := map[game.PlayerID][]game.Reveal{}
-	if len(active) == 0 {
+	if len(runners) == 0 {
 		return reveals, nil
 	}
 	var rows []revealRow
-	if err := tx.Where("player_id IN ?", slices.Collect(maps.Keys(active))).Order("at, id").Find(&rows).Error; err != nil {
+	if err := tx.Where("player_id IN ?", slices.Collect(maps.Keys(runners))).Order("at, id").Find(&rows).Error; err != nil {
 		return nil, fmt.Errorf("select reveals: %w", err)
 	}
 	for _, row := range rows {
@@ -611,7 +616,7 @@ func selectReveals(tx *gorm.DB, lobby game.Lobby) (map[game.PlayerID][]game.Reve
 		if err != nil {
 			return nil, fmt.Errorf("parse stored reveal: %v", err)
 		}
-		id := active[row.PlayerID]
+		id := runners[row.PlayerID]
 		reveals[id] = append(reveals[id], game.Reveal{Position: position, At: row.At.UTC()})
 	}
 	return reveals, nil

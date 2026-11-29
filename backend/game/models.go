@@ -68,6 +68,7 @@ func ParsePlayerID[S ~string](id S) (PlayerID, error) {
 }
 
 func (id PlayerID) String() string { return id.value }
+func (id PlayerID) IsZero() bool   { return id.value == "" }
 
 type Game struct {
 	SessionID  SessionID

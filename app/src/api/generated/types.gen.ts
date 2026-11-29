@@ -97,6 +97,7 @@ export type ControllerGameResultResponse = {
     durationSeconds: number;
     endedAt: string;
     events: Array<ControllerTimelineEventResponse>;
+    jokers: Array<ControllerResultJokerResponse>;
     players: Array<ControllerResultPlayerResponse>;
     playground: ControllerPlayground;
     route: ControllerGameRoute;
@@ -324,6 +325,43 @@ export type ControllerQueryZoneUseResponse = {
     usedAt: string;
 };
 
+export type ControllerResultBearingResponse = {
+    degrees: number;
+    playerId?: string;
+};
+
+export type ControllerResultCompassJokerResponse = {
+    bearings: Array<ControllerResultBearingResponse>;
+    hunterTeam: string;
+    kind: 'compass';
+    origin: ControllerCoordinates;
+    usedAt: string;
+};
+
+export type ControllerResultFakePositionJokerResponse = {
+    kind: 'fakePosition';
+    point: ControllerCoordinates;
+    revealAt?: string;
+    usedAt: string;
+    usedBy: ControllerTimelinePlayer;
+};
+
+export type ControllerResultJokerResponse = ({
+    kind: 'showRunners';
+} & ControllerResultShowRunnersJokerResponse) | ({
+    kind: 'queryZone';
+} & ControllerResultQueryZoneJokerResponse) | ({
+    kind: 'compass';
+} & ControllerResultCompassJokerResponse) | ({
+    kind: 'trap';
+} & ControllerResultTrapJokerResponse) | ({
+    kind: 'zoneOnly';
+} & ControllerResultZoneOnlyJokerResponse) | ({
+    kind: 'fakePosition';
+} & ControllerResultFakePositionJokerResponse) | ({
+    kind: 'showHunters';
+} & ControllerResultShowHuntersJokerResponse);
+
 export type ControllerResultPlayerResponse = {
     hunterTeam?: string;
     name: string;
@@ -331,6 +369,45 @@ export type ControllerResultPlayerResponse = {
     runner?: ControllerRunnerResultResponse;
     team: ControllerTeam;
     track?: Array<ControllerPositionResponse>;
+};
+
+export type ControllerResultQueryZoneJokerResponse = {
+    cell: string;
+    found: boolean;
+    hunterTeam: string;
+    kind: 'queryZone';
+    usedAt: string;
+};
+
+export type ControllerResultShowHuntersJokerResponse = {
+    kind: 'showHunters';
+    positions: Array<ControllerJokerPositionResponse>;
+    usedAt: string;
+    usedBy: ControllerTimelinePlayer;
+};
+
+export type ControllerResultShowRunnersJokerResponse = {
+    hunterTeam: string;
+    kind: 'showRunners';
+    positions: Array<ControllerJokerPositionResponse>;
+    usedAt: string;
+};
+
+export type ControllerResultTrapJokerResponse = {
+    activeAt: string;
+    hunterTeam: string;
+    kind: 'trap';
+    point: ControllerCoordinates;
+    triggeredAt?: string;
+    triggeredBy?: ControllerTimelinePlayer;
+    usedAt: string;
+};
+
+export type ControllerResultZoneOnlyJokerResponse = {
+    kind: 'zoneOnly';
+    revealAt?: string;
+    usedAt: string;
+    usedBy: ControllerTimelinePlayer;
 };
 
 export type ControllerRevealResponse = ({

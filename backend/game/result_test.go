@@ -97,6 +97,55 @@ func TestResultTracks(t *testing.T) {
 	}
 }
 
+func TestResultJokersTellWhatWasHiddenDuringPlay(t *testing.T) {
+	l, ada, bob, _, eve, running := jokerLobby(t)
+	cy := l.Players[1]
+	l.Game.EndedAt = running.Add(2 * time.Hour)
+	center := l.Game.Playground.Center()
+	north, _ := ParseCoordinates(center.Latitude()+0.01, center.Longitude())
+	east, _ := ParseCoordinates(center.Latitude(), center.Longitude()+0.01)
+	report := func(c Coordinates, offset time.Duration) Position {
+		p, _ := NewPosition(c, 5, running.Add(offset))
+		return p
+	}
+	histories := map[PlayerID][]Position{
+		// Ada's report after the compass use must not count; at the trigger time she is far away.
+		ada.ID: {report(north, 5*time.Minute), report(east, 11*time.Minute), report(east, 30*time.Minute)},
+		cy.ID:  {report(east, 10*time.Minute), report(center, 30*time.Minute)},
+	}
+	compassAt := running.Add(10 * time.Minute)
+	bearings := CompassBearings(center, []JokerPosition{{Position: histories[ada.ID][0]}, {Position: histories[cy.ID][0]}})
+	triggered := TrapUse{Team: bob.HunterTeam, At: running.Add(time.Minute), Point: center, TriggeredAt: running.Add(30 * time.Minute)}
+	untriggered := TrapUse{Team: eve.HunterTeam, At: running.Add(time.Minute), Point: center}
+	compass := CompassUse{Team: bob.HunterTeam, At: compassAt, Origin: center, Bearings: append(bearings, 200)}
+	zoneOnly := ZoneOnlyUse{Runner: ada.ID, At: running.Add(20 * time.Minute)}
+	fake := FakePositionUse{Runner: cy.ID, At: running.Add(40 * time.Minute), Point: north}
+	showRunners := ShowRunnersUse{Team: eve.HunterTeam, At: running.Add(time.Minute)}
+	l.Jokers = []JokerUse{triggered, untriggered, compass, zoneOnly, fake, showRunners}
+	actedOn := running.Add(l.Game.RevealInterval.Duration())
+	if !actedOn.After(zoneOnly.At) {
+		t.Fatal("the zoneOnly use must come before the first reveal")
+	}
+	// Cy's only reveal is before her fake position, so it did not act on it.
+	l.Reveals = map[PlayerID][]Reveal{ada.ID: {{Position: histories[ada.ID][1], At: actedOn}}, cy.ID: {{Position: histories[cy.ID][0], At: actedOn}}}
+
+	result, err := l.Result(histories)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []ResultJoker{
+		{Use: triggered, TriggeredBy: cy.ID},
+		{Use: untriggered},
+		{Use: compass, Bearings: []ResultBearing{{Degrees: bearings[0], Runner: ada.ID}, {Degrees: bearings[1], Runner: cy.ID}, {Degrees: 200}}},
+		{Use: zoneOnly, RevealAt: actedOn},
+		{Use: fake},
+		{Use: showRunners},
+	}
+	if !reflect.DeepEqual(result.Jokers, want) {
+		t.Fatalf("result jokers = %+v, want %+v", result.Jokers, want)
+	}
+}
+
 func TestTrackPointLimit(t *testing.T) {
 	l, _, _, _, _, start := jokerLobby(t)
 	for _, count := range []int{MaxTrackPoints - 1, MaxTrackPoints, MaxTrackPoints + 1, 2*MaxTrackPoints + 17} {

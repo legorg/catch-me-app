@@ -9,9 +9,10 @@ import (
 	"gorm.io/gorm"
 )
 
-// Result loads the game, participants, used jokers, zone alerts and the runners' and
-// hunters' positions from start to end, never reveals or sketches. Unfinished
-// games are excluded by the database query.
+// Result loads the game, participants, used jokers with what they showed,
+// zone alerts, every runner's reveals (to tell which reveal a joker acted on)
+// and the runners' and hunters' positions from start to end, never sketches.
+// Unfinished games are excluded by the database query.
 func (s *Store) Result(ctx context.Context, id game.SessionID) (game.Result, error) {
 	var result game.Result
 	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
@@ -32,8 +33,6 @@ func (s *Store) Result(ctx context.Context, id game.SessionID) (game.Result, err
 		if err != nil {
 			return err
 		}
-		// Only the uses' kinds, users and times reach the result, as timeline
-		// events. A trap's trigger time is a timeline event too.
 		for _, j := range jokers {
 			use, err := parseJoker(j)
 			if err != nil {
@@ -42,6 +41,9 @@ func (s *Store) Result(ctx context.Context, id game.SessionID) (game.Result, err
 			lobby.Jokers = append(lobby.Jokers, use)
 		}
 		if lobby.ZoneAlerts, err = selectZoneAlerts(tx, row.ID); err != nil {
+			return err
+		}
+		if lobby.Reveals, err = selectRunnerReveals(tx, lobby, func(game.Player) bool { return true }); err != nil {
 			return err
 		}
 		histories, err := gameTracks(tx, lobby)

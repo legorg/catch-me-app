@@ -121,6 +121,16 @@ func TestGenerateCompletedGame(t *testing.T) {
 	if !reflect.DeepEqual(jokers, wantJokers) {
 		t.Fatalf("joker coverage: %v", jokers)
 	}
+	if len(result.Jokers) != 18 {
+		t.Fatalf("result has %d joker uses, want every stored one", len(result.Jokers))
+	}
+	for _, j := range result.Jokers {
+		for _, b := range j.Bearings {
+			if b.Runner.IsZero() {
+				t.Fatalf("compass bearing %d at %s matches no runner", b.Degrees, j.Use.UsedAt())
+			}
+		}
+	}
 	database, err := sql.Open("sqlite", path)
 	if err != nil {
 		t.Fatal(err)

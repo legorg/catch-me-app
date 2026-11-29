@@ -112,7 +112,7 @@ func TestResultLookupPersistsWithTracksFromStartToEnd(t *testing.T) {
 	}
 }
 
-func TestResultTimelineShowsATrapTrigger(t *testing.T) {
+func TestResultTellsTrapTriggerAndActedRevealOfACaughtRunner(t *testing.T) {
 	ctx := context.Background()
 	store := open(t, ":memory:")
 	saved := create(t, store)
@@ -128,10 +128,20 @@ func TestResultTimelineShowsATrapTrigger(t *testing.T) {
 	}); err != nil {
 		t.Fatal(err)
 	}
+	zoneOnly := start.Add(2 * time.Minute)
+	if _, err := store.UpdateLobbyByToken(ctx, adaToken.Hash(), zoneOnly, func(l *game.Lobby) error {
+		return l.UseJoker(ada.ID, game.ZoneOnly{}, zoneOnly)
+	}); err != nil {
+		t.Fatal(err)
+	}
 	triggered := placed.Add(game.TrapActivationDelay + time.Minute)
 	report, _ := game.NewPosition(saved.Playground.Center(), 4, triggered)
 	move(t, store, adaToken, report)
-	end := triggered.Add(time.Minute)
+	// The next report stores the first reveal, the one the zoneOnly joker acted on.
+	reveal := start.Add(revealInterval)
+	later, _ := game.NewPosition(saved.Playground.Center(), 4, reveal.Add(time.Minute))
+	move(t, store, adaToken, later)
+	end := reveal.Add(2 * time.Minute)
 	if _, err := store.UpdateLobbyByToken(ctx, adaToken.Hash(), end, func(l *game.Lobby) error {
 		return l.MarkCaught(ada.ID, end)
 	}); err != nil {
@@ -144,11 +154,19 @@ func TestResultTimelineShowsATrapTrigger(t *testing.T) {
 	wantEvents := []game.Event{
 		game.StartEvent{At: start},
 		game.HunterJokerEvent{Team: hunter.HunterTeam, Joker: game.JokerTrap, At: placed},
+		game.RunnerJokerEvent{Runner: ada.ID, Joker: game.JokerZoneOnly, At: zoneOnly},
 		game.TrapTriggeredEvent{Team: hunter.HunterTeam, At: triggered},
 		game.CatchEvent{Runner: ada.ID, At: end},
 		game.EndEvent{At: end},
 	}
 	if !reflect.DeepEqual(result.Events, wantEvents) {
 		t.Fatalf("result events = %+v, want %+v", result.Events, wantEvents)
+	}
+	wantJokers := []game.ResultJoker{
+		{Use: game.TrapUse{Team: hunter.HunterTeam, At: placed, Point: saved.Playground.Center(), TriggeredAt: triggered}, TriggeredBy: ada.ID},
+		{Use: game.ZoneOnlyUse{Runner: ada.ID, At: zoneOnly}, RevealAt: reveal},
+	}
+	if !reflect.DeepEqual(result.Jokers, wantJokers) {
+		t.Fatalf("result jokers = %+v, want %+v", result.Jokers, wantJokers)
 	}
 }

@@ -156,6 +156,11 @@ func (g Game) NextReveal(now time.Time) time.Time {
 	if g.Status(now) != StatusRunning {
 		return time.Time{}
 	}
+	return g.revealAfter(now)
+}
+
+// revealAfter is the first reveal time strictly after at, which must not be before the start.
+func (g Game) revealAfter(at time.Time) time.Time {
 	interval := g.RevealInterval.Duration()
-	return g.StartsAt.Add((now.Sub(g.StartsAt)/interval + 1) * interval)
+	return g.StartsAt.Add((at.Sub(g.StartsAt)/interval + 1) * interval)
 }
