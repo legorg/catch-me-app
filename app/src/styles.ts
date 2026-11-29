@@ -115,6 +115,11 @@ export const nativeStyles = {
   explainingButton: { width: '100%', opacity: opacity.dimmed },
   /** Compose Text in the Material top app bar. */
   headerTitle: { typography: 'titleLarge' },
+  /** Compose Text on a joker card: the uses left, the joker's name (larger on the open card), whether it can be used. */
+  jokerCount: { typography: 'headlineMedium', fontWeight: 'bold' },
+  jokerTitle: { typography: 'titleMedium' },
+  jokerTitleOpen: { typography: 'headlineSmall' },
+  jokerStatus: { typography: 'bodyMedium' },
 } as const;
 
 export const styles = StyleSheet.create({
@@ -169,6 +174,8 @@ export const dynamicStyles = {
     paddingLeft: insets.left + space.md,
     paddingRight: insets.right + space.md,
   }),
+  /** Android: a sheet's content clear of the navigation bar, which the sheet reaches under; iOS's sheet keeps clear itself. */
+  sheetBottom: (bottomInset: number): ViewStyle => ({ paddingBottom: space.xl + (Platform.OS === 'android' ? bottomInset : 0) }),
   /** A footer's bottom padding: clear of the home indicator or the navigation bar. */
   bottomBarFill: (bottomInset: number): ViewStyle => ({ paddingBottom: Math.max(bottomInset, space.lg) }),
   /** Material places a FAB 16 dp from the screen's bottom and end edges, here clear of the system bars. */
@@ -343,9 +350,10 @@ export const sheetStyles = StyleSheet.create({
   content: { paddingHorizontal: space.xl, paddingTop: space.sm, paddingBottom: space.xxl, gap: space.lg },
   /**
    * iOS: the app's olive instead of the system's glass, which a sheet cannot tint, only replace; a little
-   * translucent, so it stays a layer above the screen. Android keeps Material's sheet colour.
+   * translucent, so it stays a layer above the screen. Android: the plain background instead of Material's sheet
+   * colour, a surface tinted towards the primary.
    */
-  background: Platform.select({ ios: { backgroundColor: withAlpha(colors.background, 'CC') }, default: {} }),
+  background: Platform.select({ ios: { backgroundColor: withAlpha(colors.background, 'CC') }, default: { backgroundColor: colors.background } }),
 });
 
 /** Fullscreen map wrapper. */
