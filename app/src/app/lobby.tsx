@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Platform, Text } from 'react-native';
 
 import { isGameStateRunnerResponse } from '@/api/types';
+import Card from '@/components/card';
 import DebugAddPlayer from '@/components/debug-add-player';
 import HunterSection from '@/components/hunter-section';
 import KeyboardScrollView from '@/components/keyboard-scroll-view';
@@ -14,6 +15,7 @@ import LobbyTeamCard from '@/components/lobby-team-card';
 import LocationPermissionCards from '@/components/location-permission-cards';
 import MapScrollView from '@/components/map-scroll-view';
 import RunnerSection from '@/components/runner-section';
+import { needsLateHunterTeam } from '@/game-state';
 import { useT } from '@/i18n';
 import { lobbyStatus, noop, playerMarkers, playersByTeam, routeMarkers, startCheckMessage, visibleRoute } from '@/lobby';
 import { distanceMeters, START_RADIUS_METERS } from '@/playground';
@@ -67,6 +69,8 @@ export default function LobbyScreen() {
         ? <LobbyToolbar testMode={skipStartPositionCheck} onShowCodes={codesSheet.show} />
         : <Stack.Screen options={{ headerRight: () => <LobbyMenu testMode={skipStartPositionCheck} onShowCodes={codesSheet.show} /> }} />}
       <MapScrollView bottomInset={me ? footerHeight : 0} map={{ playground: state.playground, editable: false, onSelect: noop, markers, locationEnabled: !spectator, rotatable: true }}>
+        {/* Joined late: the game runs already, and a hunter only needs a team to play. */}
+        {needsLateHunterTeam(state) && <Card><Text style={styles.text}>{t('lobby.lateHunter')}</Text></Card>}
         {!spectator && state.team !== 'spectator' && <LocationPermissionCards
           location={location}
           team={state.team}
@@ -91,7 +95,7 @@ export default function LobbyScreen() {
       <JoinCodesSheet sheet={codesSheet.sheet} codes={state.joinCodes} />
       <LobbyCountdownModal countdown={countdown} />
       {/* Pinned, so why the game has not started and the ready button are always in view. */}
-      {me && <LobbyFooter onHeight={setFooterHeight} status={status} ready={me.ready} busy={busy} readyBlocker={readyBlocker} spectator={spectator}
+      {me && state.status !== 'running' && <LobbyFooter onHeight={setFooterHeight} status={status} ready={me.ready} busy={busy} readyBlocker={readyBlocker} spectator={spectator}
         onToggleReady={lobby.toggleReady} onLeave={lobby.leave} />}
     </>
   );

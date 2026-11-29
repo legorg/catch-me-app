@@ -67,6 +67,15 @@ test('only playing lobby participants may track, request location access or read
   }
 });
 
+test('a hunter who joined late picks a hunter team in the lobby before the game screen', () => {
+  const others = hunterState.players.filter((p) => p.playerId !== hunterState.playerId);
+  const late = (status: 'lobby' | 'running', hunterTeam?: string) =>
+    ({ ...hunterState, status, players: [...others, { playerId: hunterState.playerId, name: 'Late', team: 'hunter' as const, ready: false, hunterTeam }] });
+  assert.equal(gameDestination(late('running')), '/lobby');
+  assert.equal(gameDestination(late('running', 'Pack')), '/game');
+  assert.equal(gameDestination(late('lobby')), '/lobby');
+});
+
 test('direct spectators follow lobby, start and result navigation without a playing role', () => {
   assert.equal(gameDestination({ ...spectatorState, status: 'lobby' }), '/lobby');
   assert.equal(gameDestination(spectatorState, 5), '/lobby');

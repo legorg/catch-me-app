@@ -79,13 +79,16 @@ func (l Lobby) PlayerByToken(hash TokenHash) (Player, bool) {
 	return l.Players[i], true
 }
 
+// Join adds a player by join code until the game ends. Joining a running game
+// is joining late: the player plays from now on with the team's full jokers,
+// and a hunter then chooses a hunter team once (see SetHunterTeam).
 func (l *Lobby) Join(code JoinCode, name PlayerName, token PlayerToken, now time.Time) (Player, error) {
 	team, ok := l.Game.JoinCodes.TeamFor(code)
 	if !ok {
 		return Player{}, ErrNotFound
 	}
-	if err := l.requireNotStarted(now); err != nil {
-		return Player{}, err
+	if l.Game.Status(now) == StatusEnded {
+		return Player{}, &RuleError{Message: "game has ended"}
 	}
 	if len(l.Players) >= maxPlayers {
 		return Player{}, &RuleError{Message: "game is full"}
@@ -95,7 +98,10 @@ func (l *Lobby) Join(code JoinCode, name PlayerName, token PlayerToken, now time
 	}
 	player := Player{ID: NewPlayerID(), Name: name, Team: team, TokenHash: token.Hash(), JoinedAt: now}
 	l.Players = append(l.Players, player)
-	l.reschedule(now)
+	// A running game keeps its start: readiness only counts before it.
+	if l.Game.Status(now) != StatusRunning {
+		l.reschedule(now)
+	}
 	return player, nil
 }
 
@@ -138,20 +144,23 @@ func (l *Lobby) RegenerateRoute(id PlayerID, next Route, now time.Time) error {
 }
 
 // SetHunterTeam puts a hunter into the hunter team with this name, creating it
-// if no hunter has it yet (names ignore case). Only possible before the start
-// and while not ready. A team left empty disappears.
+// if no hunter has it yet (names ignore case). Possible before the start while
+// not ready, and once while running for a hunter who joined late and has no
+// team yet. A team left empty disappears.
 func (l *Lobby) SetHunterTeam(id PlayerID, name HunterTeamName, now time.Time) error {
-	if err := l.requireNotStarted(now); err != nil {
-		return err
-	}
 	player, err := l.requirePlayer(id)
 	if err != nil {
 		return err
 	}
-	switch {
-	case player.Team != Hunters:
+	if player.Team != Hunters {
 		return &RuleError{Message: "only hunters choose a hunter team"}
-	case player.Ready:
+	}
+	switch status := l.Game.Status(now); {
+	case status == StatusEnded:
+		return &RuleError{Message: "game has ended"}
+	case status == StatusRunning && !player.HunterTeam.IsZero():
+		return &RuleError{Message: "game has already started, you cannot change your team"}
+	case status != StatusRunning && player.Ready:
 		return &RuleError{Message: "set yourself not ready before changing your team"}
 	}
 	for _, p := range l.Players {

@@ -50,7 +50,7 @@ export function GlassHudPanel({ reveal, children }: { reveal: { title: string; t
 
 /** Urgent news (a hunter close, outside the playground): glass tinted in the error colour, to be seen at a glance. */
 export const glassBanner = (text: string) => (
-  <SwiftUIText key={text} modifiers={[font({ textStyle: 'headline' }), foregroundStyle(colors.card), ...panel(colors.error)]}>{text}</SwiftUIText>
+  <SwiftUIText key={text} modifiers={[font({ textStyle: 'headline' }), foregroundStyle(colors.card), ...panel()]}>{text}</SwiftUIText>
 );
 
 type Symbol = NonNullable<ComponentProps<typeof SwiftUIImage>['systemName']>;

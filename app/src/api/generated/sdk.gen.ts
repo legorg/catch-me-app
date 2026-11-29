@@ -164,7 +164,7 @@ export const getTimeline = <ThrowOnError extends boolean = false>(options?: Opti
 });
 
 /**
- * Join before game start with a runner, hunter or spectator code
+ * Join with a runner, hunter or spectator code, also late while the game runs
  */
 export const joinGame = <ThrowOnError extends boolean = false>(options: Options<JoinGameData, ThrowOnError>) => (options.client ?? client).post<JoinGameResponses, JoinGameErrors, ThrowOnError>({
     url: '/api/players',

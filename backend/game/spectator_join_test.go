@@ -79,11 +79,6 @@ func TestSpectatorJoiningLeavingDoesNotAffectCountdown(t *testing.T) {
 		}
 	}
 	name, _ := ParsePlayerName("Too late")
-	for _, at := range []time.Time{scheduled, scheduled.Add(time.Second)} {
-		if _, err := l.Join(l.Game.JoinCodes.Spectator, name, NewPlayerToken(), at); err == nil {
-			t.Fatal("spectator joined at/after start")
-		}
-	}
 	l.Game.EndedAt = scheduled.Add(time.Minute)
 	if _, err := l.Join(l.Game.JoinCodes.Spectator, name, NewPlayerToken(), l.Game.EndedAt); err == nil {
 		t.Fatal("spectator joined an ended game")

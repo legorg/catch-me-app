@@ -109,7 +109,8 @@ func TestDirectSpectatorJoinHTTPFlow(t *testing.T) {
 			t.Fatal("direct spectator did not receive real player reports")
 		}
 	}
-	decode[controller.APIError](t, send(t, handler, "POST", "/api/players", "", `{"code":"`+codes.Spectator+`","name":"Too late"}`), 409)
+	// Joining late works while running.
+	decode[controller.JoinGameResponse](t, send(t, handler, "POST", "/api/players", "", `{"code":"`+codes.Spectator+`","name":"Late viewer"}`), 201)
 	decode[controller.APIError](t, send(t, handler, "DELETE", "/api/me", viewer.PlayerToken, ""), 409)
 	decode[controller.APIError](t, send(t, handler, "GET", "/api/games/"+string(created.Game.SessionID)+"/result", "", ""), 404)
 	decode[controller.GameStateResponse](t, send(t, handler, "POST", "/api/me/caught", runner.PlayerToken, ""), 200)

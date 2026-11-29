@@ -191,13 +191,61 @@ func TestActionsRejectedOnceRunning(t *testing.T) {
 	_ = l.SetReady(runner.ID, true, start, false)
 	_ = l.SetReady(hunter.ID, true, start, false)
 	running := start.Add(CountdownDuration)
-	name, _ := ParsePlayerName("Late")
-	_, joinErr := l.Join(l.Game.JoinCodes.Runner, name, NewPlayerToken(), running)
-	for _, err := range []error{joinErr, l.SetReady(runner.ID, false, running, false), l.Leave(runner.ID, running)} {
+	for _, err := range []error{l.SetReady(runner.ID, false, running, false), l.Leave(runner.ID, running)} {
 		var rule *RuleError
 		if !errors.As(err, &rule) {
 			t.Fatalf("expected rule error, got %v", err)
 		}
+	}
+}
+
+func TestJoiningLate(t *testing.T) {
+	l := newLobby()
+	runner := join(t, &l, Runners, "Ada", start)
+	hunter := join(t, &l, Hunters, "Bob", start)
+	_ = l.SetReady(runner.ID, true, start, false)
+	_ = l.SetReady(hunter.ID, true, start, false)
+	scheduled := l.Game.StartsAt
+	running := scheduled.Add(time.Minute)
+
+	// Every code works while running, and the running game keeps its start.
+	for _, code := range []JoinCode{l.Game.JoinCodes.Runner, l.Game.JoinCodes.Hunter, l.Game.JoinCodes.Spectator} {
+		name, _ := ParsePlayerName("Late " + code.String())
+		if _, err := l.Join(code, name, NewPlayerToken(), running); err != nil {
+			t.Fatalf("late join refused: %v", err)
+		}
+		if !l.Game.StartsAt.Equal(scheduled) || l.Game.Status(running) != StatusRunning {
+			t.Fatal("a late join must not touch the running game's start")
+		}
+	}
+	lateRunner := l.Players[2]
+	if !lateRunner.active() || lateRunner.Runner.Status() != RunnerActive {
+		t.Fatalf("a late runner plays from now on: %+v", lateRunner)
+	}
+
+	// A late hunter chooses a hunter team once, an existing or a new one; then it stays.
+	lateHunter := l.Players[3]
+	pack, _ := ParseHunterTeamName("pack")
+	if err := l.SetHunterTeam(lateHunter.ID, pack, running); err != nil {
+		t.Fatalf("a late hunter must choose a team: %v", err)
+	}
+	if got, _ := l.Player(lateHunter.ID); got.HunterTeam != l.Players[1].HunterTeam {
+		t.Fatalf("a late hunter joins the existing team's spelling: %+v", got)
+	}
+	wolves, _ := ParseHunterTeamName("Wolves")
+	var rule *RuleError
+	if err := l.SetHunterTeam(lateHunter.ID, wolves, running); !errors.As(err, &rule) {
+		t.Fatalf("a hunter cannot change teams while running: %v", err)
+	}
+	if err := l.SetHunterTeam(hunter.ID, wolves, running); !errors.As(err, &rule) {
+		t.Fatalf("a hunter from the start cannot change teams while running: %v", err)
+	}
+
+	// An ended game takes nobody.
+	l.Game.EndedAt = running.Add(time.Minute)
+	name, _ := ParsePlayerName("Too late")
+	if _, err := l.Join(l.Game.JoinCodes.Runner, name, NewPlayerToken(), l.Game.EndedAt); !errors.As(err, &rule) {
+		t.Fatalf("joined an ended game: %v", err)
 	}
 }
 

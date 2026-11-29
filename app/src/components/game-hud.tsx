@@ -15,17 +15,15 @@ type GameHudProps = {
   drawing: boolean;
   runnerStatus?: RunnerStatus;
   spectator: boolean;
-  /** The runner's recent alerts about hunters, newest first. */
-  alerts: string[];
   /** The runner is told about hunters, but the system does not allow notifications. */
   notificationsOff: boolean;
 };
 
 /**
- * The top of the game screen: a bar with the time to the next reveal and how the player's run ended,
- * then urgent news as banners of their own (hunters nearby, outside the playground), then quiet hints.
+ * The top of the game screen: a bar with the time to the next reveal and how the player's run ended, then being
+ * outside the playground as a banner of its own, then quiet hints. Alerts follow below it (see AlertBanners).
  */
-export default function GameHud({ nextReveal, outside, drawing, runnerStatus, spectator, alerts, notificationsOff }: GameHudProps) {
+export default function GameHud({ nextReveal, outside, drawing, runnerStatus, spectator, notificationsOff }: GameHudProps) {
   const t = useT();
   const ended = !spectator && (runnerStatus === 'caught' || runnerStatus === 'finished');
   if (Platform.OS === 'ios') {
@@ -47,7 +45,6 @@ export default function GameHud({ nextReveal, outside, drawing, runnerStatus, sp
           <VStack spacing={space.sm}>
             {[
               <GlassHudPanel key="hud" reveal={reveal}>{lines}</GlassHudPanel>,
-              ...alerts.map(glassBanner),
               ...(outside ? [glassBanner(t('lobby.outside'))] : []),
             ]}
           </VStack>
@@ -76,9 +73,6 @@ export default function GameHud({ nextReveal, outside, drawing, runnerStatus, sp
         {notificationsOff && <Text style={styles.hint}>{t('notification.denied')}</Text>}
         {drawing && <Text style={styles.hint}>{t('sketch.hint')}</Text>}
       </View>
-      {alerts.map((alert) => <View key={alert} style={overlay.banner}>
-        <Text accessibilityLiveRegion="assertive" style={overlay.bannerText}>{alert}</Text>
-      </View>)}
       {outside && <View style={overlay.banner}>
         <Text accessibilityLiveRegion="assertive" style={overlay.bannerText}>{t('lobby.outside')}</Text>
       </View>}

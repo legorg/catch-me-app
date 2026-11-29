@@ -26,9 +26,16 @@ export function canShareLobbyLocation(state: GameStateResponse | undefined): boo
     && !isSpectator(state) && isActivePlayer(ownPlayer(state));
 }
 
+/** A hunter who joined the running game late and has not chosen a hunter team yet: they do so in the lobby. */
+export function needsLateHunterTeam(state: GameStateResponse): boolean {
+  const me = ownPlayer(state);
+  return state.status === 'running' && !isSpectator(state) && me?.team === 'hunter' && !me.hunterTeam;
+}
+
 /** The terminal state takes precedence over an already elapsed countdown. */
 export function gameDestination(state: GameStateResponse, countdown: number | null = null) {
   if (state.status === 'ended') return gameResultRoute(state.sessionId);
+  if (needsLateHunterTeam(state)) return '/lobby';
   return state.status === 'running' || (state.status === 'countdown' && countdown === 0) ? '/game' : '/lobby';
 }
 

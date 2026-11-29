@@ -2,20 +2,18 @@ import { Ionicons } from '@expo/vector-icons';
 import { MenuView, type NativeActionEvent } from '@expo/ui/community/menu';
 import { Button as SwiftUIButton, GlassEffectContainer, HStack, Image as SwiftUIImage, Menu, Text as SwiftUIText } from '@expo/ui/swift-ui';
 import {
-  accessibilityIdentifier, accessibilityLabel, animation, Animation, buttonStyle, controlSize, disabled as disabledModifier, foregroundStyle, frame, glassEffect, tint,
+  accessibilityIdentifier, accessibilityLabel, animation, Animation, buttonBorderShape, buttonStyle, controlSize, disabled as disabledModifier,
+  foregroundStyle, frame, menuStyle, tint,
 } from '@expo/ui/swift-ui/modifiers';
 import type { ComponentProps } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
 
-import IconButton, { glassIconButton, type IconButtonProps } from '@/components/icon-button';
+import IconButton, { glassIconButton, SYMBOL_SIZE, type IconButtonProps } from '@/components/icon-button';
 import NativeHost from '@/components/native-host';
 import { useT } from '@/i18n';
 import { colors, overMapScheme, overlay, space, styles } from '@/styles';
 
 type Symbol = NonNullable<ComponentProps<typeof SwiftUIImage>['systemName']>;
-
-/** iOS: the "more" button's circle, as large as the glass icon buttons beside it. */
-const MORE_SIZE = 48;
 
 type DrawingBarProps = { hasSketches: boolean; onDone: () => void; onClear: () => void };
 
@@ -83,14 +81,18 @@ type ActionBarProps = Omit<HudActionsProps, 'alerted'> & {
   alerted?: boolean;
 };
 
-/** iOS: the "more" button, a glass circle like its neighbours, opening a native menu. */
+/**
+ * iOS: the "more" button, first in the glass group, opening a native menu: styled as a button, exactly like the
+ * glass icon buttons beside it (see glassIconButton), in the label colour instead of the host's gold tint.
+ */
 function glassMoreMenu(items: MenuItem[], label: string) {
   return (
-    // The label colour, as the glass icon buttons beside it, not the host's gold tint, which a menu gives its label.
-    <Menu key="more" modifiers={[tint('primary'), accessibilityLabel(label), accessibilityIdentifier('game-more')]} label={
-      <SwiftUIImage systemName="ellipsis" size={20} modifiers={[
-        frame({ width: MORE_SIZE, height: MORE_SIZE }), foregroundStyle({ type: 'hierarchical', style: 'primary' }),
-        glassEffect({ glass: { variant: 'regular', interactive: true }, shape: 'circle' }),
+    <Menu key="more" modifiers={[
+      menuStyle('button'), buttonStyle('glass'), tint('primary'), buttonBorderShape('circle'), controlSize('large'),
+      accessibilityLabel(label), accessibilityIdentifier('game-more'),
+    ]} label={
+      <SwiftUIImage systemName="ellipsis" size={SYMBOL_SIZE} modifiers={[
+        frame({ width: SYMBOL_SIZE + 4, height: SYMBOL_SIZE + 4 }), foregroundStyle({ type: 'hierarchical', style: 'primary' }),
       ]} />
     }>
       {items.map(({ id, title, symbol, onPress, destructive, disabled }) => (
@@ -118,7 +120,7 @@ function GlassActionBar({ drawing, hasSketches, onDoneDrawing, onClearSketches, 
             </SwiftUIButton>,
             ...(hasSketches ? [<SwiftUIButton key="clear" role="destructive" label={t('sketch.clear')} onPress={onClearSketches}
               modifiers={[buttonStyle('glass'), controlSize('large')]} />] : []),
-          ] : [...buttons.map(glassIconButton), glassMoreMenu(items, t('game.more'))]}
+          ] : [glassMoreMenu(items, t('game.more')), ...buttons.map(glassIconButton)]}
         </HStack>
       </GlassEffectContainer>
     </NativeHost>
@@ -137,7 +139,7 @@ function MaterialMoreMenu({ items, onAction }: { items: MenuItem[]; onAction: (e
   );
 }
 
-/** Bottom bar: the drawing toolbar while drawing, otherwise the few buttons in view and the "more" menu. */
+/** Bottom bar: the drawing toolbar while drawing, otherwise the "more" menu first, then the few buttons in view. */
 export default function ActionBar({ drawing, hasSketches, onDoneDrawing, onClearSketches, alerted = false, ...actions }: ActionBarProps) {
   const { buttons, items, onMenuAction } = useHudActions({ ...actions, alerted });
   if (Platform.OS === 'ios') {
@@ -146,8 +148,8 @@ export default function ActionBar({ drawing, hasSketches, onDoneDrawing, onClear
   if (drawing) return <DrawingBar hasSketches={hasSketches} onDone={onDoneDrawing} onClear={onClearSketches} />;
   return (
     <View style={overlay.bar}>
-      {buttons.map((button) => <IconButton key={button.label} {...button} />)}
       <MaterialMoreMenu items={items} onAction={onMenuAction} />
+      {buttons.map((button) => <IconButton key={button.label} {...button} />)}
     </View>
   );
 }

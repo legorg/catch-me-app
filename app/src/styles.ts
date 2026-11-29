@@ -235,8 +235,9 @@ export const overlay = StyleSheet.create({
   hudTimer: { alignItems: 'flex-end' },
   timer: { color: colors.accent, ...display.timer },
   /** Urgent news below the HUD (a hunter nearby, outside the playground): the error colour, to be seen at a glance. */
-  banner: { backgroundColor: colors.error, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.sm },
-  bannerText: { color: colors.card, ...type.label },
+  /** Urgent news (an alert, outside the playground): the HUD's surface, its own card below it. */
+  banner: { ...floatingSurface, paddingHorizontal: space.md, paddingVertical: space.sm },
+  bannerText: { color: colors.text, ...type.label },
   /** A technical problem below the HUD (connection, location): quieter than a banner, an icon telling its source. */
   notice: { ...floatingSurface, flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md, paddingVertical: space.sm },
   legend: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.md },
