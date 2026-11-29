@@ -29,7 +29,7 @@ function teamPressHandler(team: string, me: PlayerResponse, onJoin: (name: strin
 function Members({ members, playerId }: { members: PlayerResponse[]; playerId: string }) {
   const t = useT();
   return (
-    <Text style={styles.hint}>
+    <Text style={styles.hint} testID={members.some((p) => p.playerId === playerId) ? 'lobby-me' : undefined}>
       {members.map((p, index) => (
         <Text key={p.playerId} style={p.ready && styles.accentText}>
           {index > 0 ? ' · ' : ''}{p.playerId === playerId ? t('common.you', { name: p.name }) : p.name}
@@ -79,6 +79,7 @@ export default function HunterSection({ players, playerId, me, busy, newTeam, on
           );
           return me && team !== null
             ? <Pressable key={team} accessibilityRole="button" accessibilityLabel={t('lobby.joinTeam', { name: team })}
+              testID={mine ? 'lobby-hunter-team-selected' : undefined}
               accessibilityState={{ selected: mine, disabled: locked }} disabled={busy}
               onPress={teamPressHandler(team, me, onJoin)} style={[formStyles.inlineRow, locked && !mine && styles.dimmed]}>
               {content}
@@ -86,6 +87,7 @@ export default function HunterSection({ players, playerId, me, busy, newTeam, on
             : <View key={team ?? ''} style={formStyles.inlineRow}>{content}</View>;
         })}
         {me && <Pressable accessibilityRole="button" disabled={busy} onPress={me.ready ? explainLocked : show}
+          testID="lobby-hunter-new-team"
           style={[formStyles.inlineRow, locked && styles.dimmed]}>
           <Ionicons name="add" size={22} color={colors.accent} />
           <Text style={[styles.text, styles.accentText, styles.flex]}>{t('lobby.newTeam')}</Text>
@@ -94,9 +96,9 @@ export default function HunterSection({ players, playerId, me, busy, newTeam, on
       {me && <BottomSheetModal ref={sheet} backgroundStyle={sheetStyles.background} enablePanDownToClose>
         <BottomSheetView style={sheetStyles.content}>
           <Text accessibilityRole="header" style={styles.heading}>{t('lobby.newTeamTitle')}</Text>
-          <TextField label={t('lobby.newTeamName')} value={newTeam} onChangeText={onNewTeamChange} editable={!locked} maxLength={MAX_NAME_LENGTH} />
+          <TextField label={t('lobby.newTeamName')} value={newTeam} onChangeText={onNewTeamChange} editable={!locked} maxLength={MAX_NAME_LENGTH} testID="lobby-hunter-team-name" />
           <Button label={t('lobby.createTeam')} disabled={locked || !newTeam.trim()}
-            disabledReason={!newTeam.trim() ? t('lobby.enterTeamName') : null} onPress={create} />
+            disabledReason={!newTeam.trim() ? t('lobby.enterTeamName') : null} onPress={create} testID="lobby-hunter-create-team" />
         </BottomSheetView>
       </BottomSheetModal>}
     </>

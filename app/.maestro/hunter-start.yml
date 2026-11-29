@@ -1,0 +1,84 @@
+# A hunter joins through the app, creates a team and starts with an API runner.
+# Hunters need no route-start position; the emulator stands in the playground's center.
+appId: de.loewenburg.catchme
+---
+- setLocation:
+    latitude: 52.52
+    longitude: 13.405
+- runScript: scripts/create-game.js
+- runScript:
+    file: scripts/join-player.js
+    env:
+      CODE: ${output.game.runnerCode}
+      NAME: API Runner
+- runFlow:
+    file: subflows/join-game.yml
+    env:
+      CODE: ${output.game.hunterCode}
+      NAME: E2E Hunter
+- assertVisible:
+    id: lobby-me
+    text: .*E2E Hunter.*
+- assertNotVisible:
+    id: lobby-hunter-team-selected
+# Scroll the content, not the map or pinned footer, to reach team creation.
+- repeat:
+    while:
+      notVisible:
+        id: lobby-hunter-new-team
+    times: 10
+    commands:
+      - swipe:
+          start: 50%, 75%
+          end: 50%, 58%
+- tapOn:
+    id: lobby-hunter-new-team
+- tapOn:
+    id: lobby-hunter-team-name
+- inputText: E2E Team
+- hideKeyboard
+- tapOn:
+    id: lobby-hunter-create-team
+- extendedWaitUntil:
+    visible:
+      id: lobby-hunter-team-selected
+      text: .*E2E Team.*
+    timeout: 10000
+- extendedWaitUntil:
+    visible:
+      id: lobby-ready
+      enabled: true
+    timeout: 30000
+# Report right before readying the runner: the start report must be at most 30 s old.
+# Keep the runner unready throughout app launch and team creation.
+- runScript:
+    file: scripts/report-position.js
+    env:
+      NAME: API Runner
+      LATITUDE: 52.475
+      LONGITUDE: 13.405
+- runScript:
+    file: scripts/set-ready.js
+    env:
+      NAME: API Runner
+- tapOn:
+    id: lobby-ready
+# The drawing action is only available to an active hunter with a team on the game screen.
+# Do not require observing the countdown: a slow emulator can miss its short display.
+- extendedWaitUntil:
+    visible:
+      id: game-draw
+    timeout: 30000
+- assertVisible:
+    id: game-jokers
+- assertNotVisible:
+    id: game-catch
+- assertNotVisible:
+    id: game-finish
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - takeScreenshot: de/05-game-hunter

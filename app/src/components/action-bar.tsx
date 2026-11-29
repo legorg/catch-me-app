@@ -38,16 +38,16 @@ function useHudButtons({ canSketch, onJokers, onInfo, onDraw, catchAction, finis
   const buttons: (IconButtonProps | false | undefined)[] = [
     { icon: 'information-circle-outline', symbol: 'info', size: 24, label: t('game.info'), onPress: onInfo },
     onTimeline && { icon: 'list-outline', symbol: 'list.bullet', label: t('timeline.open'), onPress: onTimeline },
-    onJokers && { icon: 'flash-outline', symbol: 'bolt', label: t('joker.button'), onPress: onJokers },
+    onJokers && { icon: 'flash-outline', symbol: 'bolt', label: t('joker.button'), onPress: onJokers, testID: 'game-jokers' },
     catchAction && {
       icon: 'hand-left-outline', symbol: 'hand.raised', label: t(catchAction.busy ? 'catch.sending' : 'catch.button'), testID: 'game-catch',
       disabled: catchAction.disabled, busy: catchAction.busy, attention: alerted, onPress: catchAction.onPress,
     },
     finishAction && {
-      icon: 'flag-outline', symbol: 'flag.checkered', label: t(finishAction.busy ? 'finish.sending' : 'finish.button'),
+      icon: 'flag-outline', symbol: 'flag.checkered', label: t(finishAction.busy ? 'finish.sending' : 'finish.button'), testID: 'game-finish',
       disabled: finishAction.disabled, busy: finishAction.busy, attention: true, onPress: finishAction.onPress,
     },
-    canSketch && { icon: 'brush-outline', symbol: 'pencil.tip', label: t('sketch.draw'), onPress: onDraw },
+    canSketch && { icon: 'brush-outline', symbol: 'pencil.tip', label: t('sketch.draw'), onPress: onDraw, testID: 'game-draw' },
   ];
   return buttons.filter((button): button is IconButtonProps => !!button);
 }
