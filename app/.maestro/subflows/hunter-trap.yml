@@ -1,0 +1,168 @@
+# Continues after compass, with its detail sheet still open. One default trap use.
+# Places through the real crosshair map; does not shorten or wait out the 20-minute activation.
+appId: de.loewenburg.catchme
+---
+- repeat:
+    while:
+      notVisible:
+        id: joker-back-to-list
+    times: 10
+    commands:
+      - swipe:
+          start: 50%, 60%
+          end: 50%, 90%
+- tapOn:
+    id: joker-back-to-list
+- repeat:
+    while:
+      notVisible:
+        id: joker-card-trap
+    times: 10
+    commands:
+      - swipe:
+          start: 50%, 90%
+          end: 50%, 60%
+- tapOn:
+    id: joker-card-trap
+- repeat:
+    while:
+      notVisible:
+        id: joker-back-to-list
+    times: 10
+    commands:
+      - swipe:
+          start: 50%, 60%
+          end: 50%, 90%
+- assertVisible:
+    id: joker-detail-trap
+- assertVisible:
+    id: joker-count-trap
+    text: 1/1
+- assertNotVisible:
+    id: joker-trap-waiting
+- repeat:
+    while:
+      notVisible:
+        id: joker-use-trap
+    times: 10
+    commands:
+      - swipe:
+          start: 50%, 90%
+          end: 50%, 60%
+- tapOn:
+    id: joker-use-trap
+- repeat:
+    while:
+      notVisible:
+        id: joker-point-map
+    times: 10
+    commands:
+      - swipe:
+          start: 50%, 90%
+          end: 50%, 60%
+- waitForAnimationToEnd:
+    timeout: 5000
+# A short horizontal map pan selects the point under the crosshair, staying near the grid center.
+- swipe:
+    from:
+      id: joker-point-map
+      point: 25%, 50%
+    direction: LEFT
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 5000
+# Scroll to the confirmation below the map, with swipes outside the map on the sheet's right margin.
+- repeat:
+    while:
+      notVisible:
+        id: joker-confirm-trap
+    times: 10
+    commands:
+      - swipe:
+          start: 98%, 90%
+          end: 98%, 60%
+# Match the cell label, not translated wording: an in-playground point must have a cell.
+- extendedWaitUntil:
+    visible:
+      id: joker-confirmation-trap
+      text: .*\b[A-F][1-6]\b.*
+    timeout: 10000
+- tapOn:
+    id: joker-confirm-trap
+- repeat:
+    while:
+      notVisible:
+        id: joker-trap-waiting
+    times: 10
+    commands:
+      - swipe:
+          start: 50%, 90%
+          end: 50%, 60%
+- assertVisible:
+    id: joker-trap-waiting
+- assertNotVisible:
+    id: joker-trap-active
+- assertNotVisible:
+    id: joker-trap-triggered
+- repeat:
+    while:
+      notVisible:
+        id: joker-back-to-list
+    times: 10
+    commands:
+      - swipe:
+          start: 50%, 60%
+          end: 50%, 90%
+- assertVisible:
+    id: joker-count-trap
+    text: 0/1
+- assertNotVisible:
+    id: joker-use-trap
+- assertNotVisible:
+    id: joker-confirm-trap
+- assertNotVisible:
+    id: joker-point-map
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: de/09-joker-trap
+# Reopening keeps the placed, still-inactive trap and exhausted count.
+- tapOn:
+    id: joker-back-to-list
+- repeat:
+    while:
+      notVisible:
+        id: joker-card-trap
+    times: 10
+    commands:
+      - swipe:
+          start: 50%, 90%
+          end: 50%, 60%
+- tapOn:
+    id: joker-card-trap
+- repeat:
+    while:
+      notVisible:
+        id: joker-back-to-list
+    times: 10
+    commands:
+      - swipe:
+          start: 50%, 60%
+          end: 50%, 90%
+- assertVisible:
+    id: joker-count-trap
+    text: 0/1
+- repeat:
+    while:
+      notVisible:
+        id: joker-trap-waiting
+    times: 10
+    commands:
+      - swipe:
+          start: 50%, 90%
+          end: 50%, 60%
+- assertVisible:
+    id: joker-trap-waiting
+- assertNotVisible:
+    id: joker-trap-active
+- assertNotVisible:
+    id: joker-trap-triggered

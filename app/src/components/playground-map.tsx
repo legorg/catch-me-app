@@ -88,7 +88,7 @@ export default function PlaygroundMap({ playground, editable, onSelect, highligh
   const { locationGranted, locating, locateError, locate } = useMapLocate(map, editable, select);
   const heading = useMapHeading(map, { rotatable, onRegionChangeComplete, isMuted, onHeadingChange });
   const [mapType, setMapType] = useState<MapType>('standard');  return (
-    <View style={fullscreen ? styles.fullscreen : styles.map} onLayout={onLayout}>
+    <View style={fullscreen ? styles.fullscreen : styles.map} onLayout={onLayout} testID={onPick ? 'joker-point-map' : undefined}>
       <MapView
         ref={map}
         onMapReady={onMapReady}

@@ -85,3 +85,4 @@ appId: de.loewenburg.catchme
       - runFlow: subflows/hunter-show-runners.yml
       - runFlow: subflows/hunter-query-zone.yml
       - runFlow: subflows/hunter-compass.yml
+      - runFlow: subflows/hunter-trap.yml

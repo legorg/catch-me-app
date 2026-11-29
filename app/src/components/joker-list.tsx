@@ -318,7 +318,7 @@ function usageRows(joker: JokerResponse, state: GameStateResponse, t: ReturnType
         const status = trapStatus(use, Date.parse(state.serverTime));
         return (
           <Used key={index} heading={t('joker.usedAt', { time: time(use.usedAt) })}>
-            <Text style={status === 'triggered' ? [styles.text, styles.error] : styles.hint}>
+            <Text style={status === 'triggered' ? [styles.text, styles.error] : styles.hint} testID={`joker-trap-${status}`}>
               {t(TRAP_STATUS_KEYS[status], { time: time(status === 'triggered' && use.triggeredAt ? use.triggeredAt : use.activeAt) })}
             </Text>
           </Used>
