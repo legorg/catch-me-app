@@ -56,7 +56,8 @@ export default function GameScreen() {
   const canSketch = !!hunter && !!me?.hunterTeam;
   const drawing = canSketch && sketching.drawing;
   const outside = active && !!me?.position && cellAt(state.playground, me.position) === null;
-  const nextReveal = spectator ? null : secondsUntil(state.nextRevealAt, state, snapshot.receivedAt, now);
+  // Spectators too: they see every position live, but want to know when the hunters will see the runners next.
+  const nextReveal = secondsUntil(state.nextRevealAt, state, snapshot.receivedAt, now);
   const alerts = active ? recentAlerts(state, serverNow(state, snapshot.receivedAt, now)) : [];
 
   return (
