@@ -2,85 +2,57 @@
 # Do not wait out or shorten the 30-minute reveal interval, and keep real GPS reporting active.
 appId: de.loewenburg.catchme
 ---
-- repeat:
-    while:
-      notVisible:
-        id: joker-back-to-list
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 60%
-          end: 50%, 90%
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: joker-back-to-list
+      SWIPE: down
 - tapOn:
     id: joker-back-to-list
-- repeat:
-    while:
-      notVisible:
-        id: joker-card-zoneOnly
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 90%
-          end: 50%, 60%
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: joker-card-zoneOnly
+      SWIPE: up
 - tapOn:
     id: joker-card-zoneOnly
-- repeat:
-    while:
-      notVisible:
-        id: joker-back-to-list
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 60%
-          end: 50%, 90%
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: joker-back-to-list
+      SWIPE: down
 - assertVisible:
     id: joker-count-zoneOnly
     text: 1/1
 - assertNotVisible:
     id: joker-zone-only-used
-- repeat:
-    while:
-      notVisible:
-        id: joker-use-zoneOnly
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 90%
-          end: 50%, 60%
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: joker-use-zoneOnly
+      SWIPE: up
 - tapOn:
     id: joker-use-zoneOnly
-- repeat:
-    while:
-      notVisible:
-        id: joker-confirm-zoneOnly
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 90%
-          end: 50%, 60%
+- runFlow:
+    file: scroll-to-joker-confirm.yml
+    env:
+      KIND: zoneOnly
+      SWIPE: up
 - tapOn:
     id: joker-confirm-zoneOnly
-- repeat:
-    while:
-      notVisible:
-        id: joker-zone-only-used
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 90%
-          end: 50%, 60%
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: joker-zone-only-used
+      SWIPE: up
 - assertVisible:
     id: joker-zone-only-used
     text: .*E2E Runner.*
-- repeat:
-    while:
-      notVisible:
-        id: joker-back-to-list
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 60%
-          end: 50%, 90%
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: joker-back-to-list
+      SWIPE: down
 - assertVisible:
     id: joker-count-zoneOnly
     text: 0/1
@@ -99,62 +71,42 @@ appId: de.loewenburg.catchme
 - assertVisible:
     id: joker-count-zoneOnly
     text: 0/1
-- repeat:
-    while:
-      notVisible:
-        id: joker-zone-only-used
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 90%
-          end: 50%, 60%
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: joker-zone-only-used
+      SWIPE: up
 - assertVisible:
     id: joker-zone-only-used
     text: .*E2E Runner.*
 # The other reveal joker stays unspent but cannot start until this runner's next reveal.
-- repeat:
-    while:
-      notVisible:
-        id: joker-back-to-list
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 60%
-          end: 50%, 90%
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: joker-back-to-list
+      SWIPE: down
 - tapOn:
     id: joker-back-to-list
-- repeat:
-    while:
-      notVisible:
-        id: joker-card-fakePosition
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 90%
-          end: 50%, 60%
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: joker-card-fakePosition
+      SWIPE: up
 - tapOn:
     id: joker-card-fakePosition
-- repeat:
-    while:
-      notVisible:
-        id: joker-back-to-list
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 60%
-          end: 50%, 90%
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: joker-back-to-list
+      SWIPE: down
 - assertVisible:
     id: joker-count-fakePosition
     text: 1/1
-- repeat:
-    while:
-      notVisible:
-        id: joker-pending-fakePosition
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 90%
-          end: 50%, 60%
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: joker-pending-fakePosition
+      SWIPE: up
 - assertNotVisible:
     id: joker-use-fakePosition
 - tapOn:
@@ -167,15 +119,11 @@ appId: de.loewenburg.catchme
     id: joker-confirm-fakePosition
 - assertNotVisible:
     id: joker-point-map
-- repeat:
-    while:
-      notVisible:
-        id: joker-back-to-list
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 60%
-          end: 50%, 90%
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: joker-back-to-list
+      SWIPE: down
 - assertVisible:
     id: joker-count-fakePosition
     text: 1/1

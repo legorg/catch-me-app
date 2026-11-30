@@ -1,0 +1,25 @@
+# Swipes (see swipe.yml for SWIPE) until the element with id TARGET_ID is visible, at most 10 times.
+# Checks `visible`, not `notVisible`: Maestro answers `visible` at once for a shown element, while
+# `notVisible` waits up to 7 s for a shown element to disappear, on every check.
+appId: de.loewenburg.catchme
+---
+- evalScript: ${output.swipeTargetVisible = false}
+- repeat:
+    while:
+      true: ${!output.swipeTargetVisible}
+    times: 10
+    commands:
+      - runFlow:
+          when:
+            visible:
+              id: ${TARGET_ID}
+          commands:
+            - evalScript: ${output.swipeTargetVisible = true}
+      - runFlow:
+          when:
+            true: ${!output.swipeTargetVisible}
+          file: swipe.yml
+          env:
+            SWIPE: ${SWIPE}
+- assertVisible:
+    id: ${TARGET_ID}

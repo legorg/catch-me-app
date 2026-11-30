@@ -25,50 +25,34 @@ appId: de.loewenburg.catchme
     id: joker-position
     text: .*API Hunter.*
 # Swipes stay inside the sheet, not on the game map above it.
-- repeat:
-    while:
-      notVisible:
-        id: joker-use-showHunters
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 90%
-          end: 50%, 60%
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: joker-use-showHunters
+      SWIPE: up
 - tapOn:
     id: joker-use-showHunters
-- repeat:
-    while:
-      notVisible:
-        id: joker-confirm-showHunters
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 90%
-          end: 50%, 60%
+- runFlow:
+    file: scroll-to-joker-confirm.yml
+    env:
+      KIND: showHunters
+      SWIPE: up
 - tapOn:
     id: joker-confirm-showHunters
-- repeat:
-    while:
-      notVisible:
-        id: joker-position
-        text: .*API Hunter.*
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 90%
-          end: 50%, 60%
+# The game's only position row; its text is asserted below.
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: joker-position
+      SWIPE: up
 - assertVisible:
     id: joker-position
     text: .*API Hunter.*
-- repeat:
-    while:
-      notVisible:
-        id: joker-back-to-list
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 60%
-          end: 50%, 90%
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: joker-back-to-list
+      SWIPE: down
 - assertVisible:
     id: joker-count-showHunters
     text: 0/1
@@ -87,16 +71,12 @@ appId: de.loewenburg.catchme
 - assertVisible:
     id: joker-count-showHunters
     text: 0/1
-- repeat:
-    while:
-      notVisible:
-        id: joker-position
-        text: .*API Hunter.*
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 90%
-          end: 50%, 60%
+# The game's only position row; its text is asserted below.
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: joker-position
+      SWIPE: up
 - assertVisible:
     id: joker-position
     text: .*API Hunter.*

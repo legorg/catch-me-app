@@ -22,19 +22,30 @@ appId: de.loewenburg.catchme
       TARGET_ID: lobby-status
 # Hunters are listed below the runners, so their own row may need scrolling before it is visible.
 # Keep the swipe between the square map and pinned footer, not on either of them.
+# Checked with `visible`, which Maestro answers at once (see swipe-until-visible.yml).
+- evalScript: ${output.lobbyMeVisible = false}
 - repeat:
     while:
-      notVisible:
-        id: lobby-me
+      true: ${!output.lobbyMeVisible}
     times: 10
     commands:
-      # The location-accuracy prompt can arrive after the lobby first appears.
       - runFlow:
-          file: wait-accepting-location-accuracy.yml
-          env:
-            TARGET_ID: lobby-status
-      - swipe:
-          start: 50%, 75%
-          end: 50%, 58%
+          when:
+            visible:
+              id: lobby-me
+          commands:
+            - evalScript: ${output.lobbyMeVisible = true}
+      - runFlow:
+          when:
+            true: ${!output.lobbyMeVisible}
+          commands:
+            # The location-accuracy prompt can arrive after the lobby first appears.
+            - runFlow:
+                file: wait-accepting-location-accuracy.yml
+                env:
+                  TARGET_ID: lobby-status
+            - swipe:
+                start: 50%, 75%
+                end: 50%, 58%
 - assertVisible:
     id: lobby-me

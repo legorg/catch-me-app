@@ -25,51 +25,35 @@ appId: de.loewenburg.catchme
     id: joker-position
     text: .*API Runner.*
 # Swipes stay inside the sheet, never on the map above it; they also expand it if needed.
-- repeat:
-    while:
-      notVisible:
-        id: joker-use-showRunners
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 90%
-          end: 50%, 60%
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: joker-use-showRunners
+      SWIPE: up
 - tapOn:
     id: joker-use-showRunners
-- repeat:
-    while:
-      notVisible:
-        id: joker-confirm-showRunners
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 90%
-          end: 50%, 60%
+- runFlow:
+    file: scroll-to-joker-confirm.yml
+    env:
+      KIND: showRunners
+      SWIPE: up
 - tapOn:
     id: joker-confirm-showRunners
-- repeat:
-    while:
-      notVisible:
-        id: joker-position
-        text: .*API Runner.*
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 90%
-          end: 50%, 60%
+# The game's only position row; its text is asserted below.
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: joker-position
+      SWIPE: up
 - assertVisible:
     id: joker-position
     text: .*API Runner.*
 # Return to the top so the screenshot includes the spent card and its history.
-- repeat:
-    while:
-      notVisible:
-        id: joker-back-to-list
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 60%
-          end: 50%, 90%
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: joker-back-to-list
+      SWIPE: down
 - assertVisible:
     id: joker-count-showRunners
     text: 0/1
@@ -88,16 +72,12 @@ appId: de.loewenburg.catchme
 - assertVisible:
     id: joker-count-showRunners
     text: 0/1
-- repeat:
-    while:
-      notVisible:
-        id: joker-position
-        text: .*API Runner.*
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 90%
-          end: 50%, 60%
+# The game's only position row; its text is asserted below.
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: joker-position
+      SWIPE: up
 - assertVisible:
     id: joker-position
     text: .*API Runner.*

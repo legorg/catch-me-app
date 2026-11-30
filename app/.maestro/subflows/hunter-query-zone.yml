@@ -8,15 +8,11 @@ appId: de.loewenburg.catchme
       NAME: API Runner
       LATITUDE: 52.50
       LONGITUDE: 13.42
-- repeat:
-    while:
-      notVisible:
-        id: joker-back-to-list
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 60%
-          end: 50%, 90%
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: joker-back-to-list
+      SWIPE: down
 - tapOn:
     id: joker-back-to-list
 - tapOn:
@@ -28,65 +24,45 @@ appId: de.loewenburg.catchme
     text: 1/1
 - assertNotVisible:
     id: joker-query-zone-E4-found
-- repeat:
-    while:
-      notVisible:
-        id: joker-use-queryZone
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 90%
-          end: 50%, 60%
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: joker-use-queryZone
+      SWIPE: up
 - tapOn:
     id: joker-use-queryZone
-- repeat:
-    while:
-      notVisible:
-        id: joker-cell-E4
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 90%
-          end: 50%, 60%
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: joker-cell-E4
+      SWIPE: up
 - tapOn:
     id: joker-cell-E4
-- repeat:
-    while:
-      notVisible:
-        id: joker-confirm-queryZone
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 90%
-          end: 50%, 60%
+- runFlow:
+    file: scroll-to-joker-confirm.yml
+    env:
+      KIND: queryZone
+      SWIPE: up
 - assertVisible:
     id: joker-confirmation-queryZone
     text: .*E4.*
 - tapOn:
     id: joker-confirm-queryZone
-- repeat:
-    while:
-      notVisible:
-        id: joker-query-zone-E4-found
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 90%
-          end: 50%, 60%
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: joker-query-zone-E4-found
+      SWIPE: up
 - assertVisible:
     id: joker-query-zone-E4-found
     text: E4:.*
 - assertNotVisible:
     id: joker-query-zone-E4-empty
-- repeat:
-    while:
-      notVisible:
-        id: joker-back-to-list
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 60%
-          end: 50%, 90%
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: joker-back-to-list
+      SWIPE: down
 - assertVisible:
     id: joker-count-queryZone
     text: 0/1
@@ -111,15 +87,11 @@ appId: de.loewenburg.catchme
 - assertVisible:
     id: joker-count-queryZone
     text: 0/1
-- repeat:
-    while:
-      notVisible:
-        id: joker-query-zone-E4-found
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 90%
-          end: 50%, 60%
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: joker-query-zone-E4-found
+      SWIPE: up
 - assertVisible:
     id: joker-query-zone-E4-found
     text: E4:.*

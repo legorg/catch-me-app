@@ -1,20 +1,31 @@
 # Waits until the element with id TARGET_ID is visible. Meanwhile it accepts Google Play
 # services' "Location Accuracy" dialog, which expo-location's high-accuracy tracking shows
 # once per device while that setting is off; real users see and accept it the same way.
+# Checks the target with `visible` first, which Maestro answers at once once it is shown.
 appId: de.loewenburg.catchme
 ---
+- evalScript: ${output.locationTargetVisible = false}
 - repeat:
     while:
-      notVisible:
-        id: ${TARGET_ID}
+      true: ${!output.locationTargetVisible}
     times: 30
     commands:
       - runFlow:
           when:
             visible:
-              id: com.google.android.gms:id/message
+              id: ${TARGET_ID}
           commands:
-            - tapOn:
-                id: android:id/button1
+            - evalScript: ${output.locationTargetVisible = true}
+      - runFlow:
+          when:
+            true: ${!output.locationTargetVisible}
+          commands:
+            - runFlow:
+                when:
+                  visible:
+                    id: com.google.android.gms:id/message
+                commands:
+                  - tapOn:
+                      id: android:id/button1
 - assertVisible:
     id: ${TARGET_ID}

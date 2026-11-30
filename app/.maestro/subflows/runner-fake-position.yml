@@ -4,26 +4,18 @@ appId: de.loewenburg.catchme
 ---
 - tapOn:
     id: game-jokers
-- repeat:
-    while:
-      notVisible:
-        id: joker-card-fakePosition
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 90%
-          end: 50%, 60%
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: joker-card-fakePosition
+      SWIPE: up
 - tapOn:
     id: joker-card-fakePosition
-- repeat:
-    while:
-      notVisible:
-        id: joker-back-to-list
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 60%
-          end: 50%, 90%
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: joker-back-to-list
+      SWIPE: down
 - assertVisible:
     id: joker-count-fakePosition
     text: 1/1
@@ -31,26 +23,18 @@ appId: de.loewenburg.catchme
     id: joker-fake-position-used
 - assertNotVisible:
     id: joker-pending-fakePosition
-- repeat:
-    while:
-      notVisible:
-        id: joker-use-fakePosition
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 90%
-          end: 50%, 60%
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: joker-use-fakePosition
+      SWIPE: up
 - tapOn:
     id: joker-use-fakePosition
-- repeat:
-    while:
-      notVisible:
-        id: joker-point-map
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 90%
-          end: 50%, 60%
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: joker-point-map
+      SWIPE: up
 - waitForAnimationToEnd:
     timeout: 5000
 - swipe:
@@ -62,15 +46,11 @@ appId: de.loewenburg.catchme
 - waitForAnimationToEnd:
     timeout: 5000
 # Scroll outside the embedded map so the selected point is not moved again.
-- repeat:
-    while:
-      notVisible:
-        id: joker-confirm-fakePosition
-    times: 10
-    commands:
-      - swipe:
-          start: 98%, 90%
-          end: 98%, 60%
+- runFlow:
+    file: scroll-to-joker-confirm.yml
+    env:
+      KIND: fakePosition
+      SWIPE: up-margin
 - extendedWaitUntil:
     visible:
       id: joker-confirmation-fakePosition
@@ -81,27 +61,19 @@ appId: de.loewenburg.catchme
 - evalScript: ${output.fakePositionCell = maestro.copiedText.match(/\b[A-F][1-6]\b/)[0]}
 - tapOn:
     id: joker-confirm-fakePosition
-- repeat:
-    while:
-      notVisible:
-        id: joker-fake-position-used
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 90%
-          end: 50%, 60%
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: joker-fake-position-used
+      SWIPE: up
 - assertVisible:
     id: joker-fake-position-used
     text: .*E2E Runner.*${output.fakePositionCell}.*
-- repeat:
-    while:
-      notVisible:
-        id: joker-back-to-list
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 60%
-          end: 50%, 90%
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: joker-back-to-list
+      SWIPE: down
 - assertVisible:
     id: joker-count-fakePosition
     text: 0/1
@@ -117,38 +89,26 @@ appId: de.loewenburg.catchme
 # Reopening preserves the personally spent use and the chosen cell.
 - tapOn:
     id: joker-back-to-list
-- repeat:
-    while:
-      notVisible:
-        id: joker-card-fakePosition
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 90%
-          end: 50%, 60%
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: joker-card-fakePosition
+      SWIPE: up
 - tapOn:
     id: joker-card-fakePosition
-- repeat:
-    while:
-      notVisible:
-        id: joker-back-to-list
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 60%
-          end: 50%, 90%
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: joker-back-to-list
+      SWIPE: down
 - assertVisible:
     id: joker-count-fakePosition
     text: 0/1
-- repeat:
-    while:
-      notVisible:
-        id: joker-fake-position-used
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 90%
-          end: 50%, 60%
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: joker-fake-position-used
+      SWIPE: up
 - assertVisible:
     id: joker-fake-position-used
     text: .*E2E Runner.*${output.fakePositionCell}.*

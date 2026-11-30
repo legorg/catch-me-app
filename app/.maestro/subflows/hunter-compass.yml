@@ -8,38 +8,26 @@ appId: de.loewenburg.catchme
       NAME: API Runner
       LATITUDE: 52.55
       LONGITUDE: 13.405
-- repeat:
-    while:
-      notVisible:
-        id: joker-back-to-list
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 60%
-          end: 50%, 90%
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: joker-back-to-list
+      SWIPE: down
 - tapOn:
     id: joker-back-to-list
 # Compass is on the grid's second row; scroll only inside the sheet.
-- repeat:
-    while:
-      notVisible:
-        id: joker-card-compass
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 90%
-          end: 50%, 60%
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: joker-card-compass
+      SWIPE: up
 - tapOn:
     id: joker-card-compass
-- repeat:
-    while:
-      notVisible:
-        id: joker-back-to-list
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 60%
-          end: 50%, 90%
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: joker-back-to-list
+      SWIPE: down
 - assertVisible:
     id: joker-detail-compass
 - assertVisible:
@@ -50,37 +38,25 @@ appId: de.loewenburg.catchme
 - assertNotVisible:
     id: joker-compass-empty
 # The use button only appears once the hunter's position is known to the app/server.
-- repeat:
-    while:
-      notVisible:
-        id: joker-use-compass
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 90%
-          end: 50%, 60%
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: joker-use-compass
+      SWIPE: up
 - tapOn:
     id: joker-use-compass
-- repeat:
-    while:
-      notVisible:
-        id: joker-confirm-compass
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 90%
-          end: 50%, 60%
+- runFlow:
+    file: scroll-to-joker-confirm.yml
+    env:
+      KIND: compass
+      SWIPE: up
 - tapOn:
     id: joker-confirm-compass
-- repeat:
-    while:
-      notVisible:
-        id: joker-compass-directions
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 90%
-          end: 50%, 60%
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: joker-compass-directions
+      SWIPE: up
 - assertVisible:
     id: joker-compass-directions
 - assertNotVisible:
@@ -88,15 +64,11 @@ appId: de.loewenburg.catchme
 # Compass has direction results, not the named position rows of show runners.
 - assertNotVisible:
     id: joker-position
-- repeat:
-    while:
-      notVisible:
-        id: joker-back-to-list
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 60%
-          end: 50%, 90%
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: joker-back-to-list
+      SWIPE: down
 - assertVisible:
     id: joker-count-compass
     text: 0/1
@@ -110,38 +82,26 @@ appId: de.loewenburg.catchme
 # Reopening keeps the exhausted count and the nonempty direction-result history.
 - tapOn:
     id: joker-back-to-list
-- repeat:
-    while:
-      notVisible:
-        id: joker-card-compass
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 90%
-          end: 50%, 60%
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: joker-card-compass
+      SWIPE: up
 - tapOn:
     id: joker-card-compass
-- repeat:
-    while:
-      notVisible:
-        id: joker-back-to-list
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 60%
-          end: 50%, 90%
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: joker-back-to-list
+      SWIPE: down
 - assertVisible:
     id: joker-count-compass
     text: 0/1
-- repeat:
-    while:
-      notVisible:
-        id: joker-compass-directions
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 90%
-          end: 50%, 60%
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: joker-compass-directions
+      SWIPE: up
 - assertVisible:
     id: joker-compass-directions
 - assertNotVisible:

@@ -1,0 +1,37 @@
+# One swipe, chosen by SWIPE (Maestro reads swipe coordinates when parsing, not from variables):
+# - up: inside a bottom sheet, from 90 % to 60 % of the height, revealing content further down.
+# - down: inside a bottom sheet, from 60 % to 90 %, back towards its top.
+# - up-margin: like up, on the right margin, so an embedded map is not panned.
+# - lobby-up: from 75 % to 58 %, between the lobby's map and its pinned footer (a swipe on the
+#   map pans it, one on the footer does not scroll).
+appId: de.loewenburg.catchme
+---
+- assertTrue: ${['up', 'down', 'up-margin', 'lobby-up'].includes(SWIPE)}
+- runFlow:
+    when:
+      true: ${SWIPE === 'up'}
+    commands:
+      - swipe:
+          start: 50%, 90%
+          end: 50%, 60%
+- runFlow:
+    when:
+      true: ${SWIPE === 'down'}
+    commands:
+      - swipe:
+          start: 50%, 60%
+          end: 50%, 90%
+- runFlow:
+    when:
+      true: ${SWIPE === 'up-margin'}
+    commands:
+      - swipe:
+          start: 98%, 90%
+          end: 98%, 60%
+- runFlow:
+    when:
+      true: ${SWIPE === 'lobby-up'}
+    commands:
+      - swipe:
+          start: 50%, 75%
+          end: 50%, 58%

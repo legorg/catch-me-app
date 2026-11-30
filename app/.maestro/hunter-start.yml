@@ -22,15 +22,11 @@ appId: de.loewenburg.catchme
 - assertNotVisible:
     id: lobby-hunter-team-selected
 # Scroll the content, not the map or pinned footer, to reach team creation.
-- repeat:
-    while:
-      notVisible:
-        id: lobby-hunter-new-team
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 75%
-          end: 50%, 58%
+- runFlow:
+    file: subflows/swipe-until-visible.yml
+    env:
+      TARGET_ID: lobby-hunter-new-team
+      SWIPE: lobby-up
 - tapOn:
     id: lobby-hunter-new-team
 - tapOn:

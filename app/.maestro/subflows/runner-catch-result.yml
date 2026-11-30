@@ -36,15 +36,11 @@ appId: de.loewenburg.catchme
     timeout: 30000
 # The loaded result is led by a square replay map. Scroll below it to the player outcome.
 # Do not just wait for an off-screen player row, as that would never make it visible.
-- repeat:
-    while:
-      notVisible:
-        id: result-runner-caught-name
-    times: 15
-    commands:
-      - swipe:
-          start: 50%, 90%
-          end: 50%, 60%
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: result-runner-caught-name
+      SWIPE: up
 - assertVisible:
     id: result-runner-caught-name
     text: E2E Runner
@@ -58,15 +54,11 @@ appId: de.loewenburg.catchme
     id: game-finish
 - assertNotVisible:
     id: game-jokers
-- repeat:
-    while:
-      notVisible:
-        id: result-hunter-name
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 90%
-          end: 50%, 60%
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: result-hunter-name
+      SWIPE: up
 - assertVisible:
     id: result-hunter-name
     text: API Hunter
@@ -76,50 +68,34 @@ appId: de.loewenburg.catchme
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: de/13-game-result
-- repeat:
-    while:
-      notVisible:
-        id: timeline-runnerCaught
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 90%
-          end: 50%, 60%
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: timeline-runnerCaught
+      SWIPE: up
 - assertVisible:
     id: timeline-runnerCaught
     text: .*E2E Runner.*
-- repeat:
-    while:
-      notVisible:
-        id: timeline-gameEnded
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 90%
-          end: 50%, 60%
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: timeline-gameEnded
+      SWIPE: up
 - assertVisible:
     id: timeline-gameEnded
-- repeat:
-    while:
-      notVisible:
-        id: result-game-id
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 90%
-          end: 50%, 60%
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: result-game-id
+      SWIPE: up
 - assertVisible:
     id: result-game-id
     text: ${output.game.sessionId}
-- repeat:
-    while:
-      notVisible:
-        id: result-home
-    times: 10
-    commands:
-      - swipe:
-          start: 50%, 90%
-          end: 50%, 60%
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: result-home
+      SWIPE: up
 - tapOn:
     id: result-home
 - assertVisible:
