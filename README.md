@@ -18,6 +18,7 @@ backend/                  Go standard-library HTTP + GORM + SQLite
   game/                   Parsed domain values, lobby rules, playground geometry
   db/store.go             GORM table structs and SQLite store
 docs/game-spec.md         Game rules, milestones, and API overview
+website/                  Static website (GitHub Pages), plain HTML/CSS
 ```
 
 The app lets you select a playground on a map in the Android/iOS app (Google Maps on Android, Apple Maps on iOS), preview a north-aligned **6 × 6 grid**, and create a game. Cells default to approximately **2 km × 2 km** (12 km × 12 km total). Before saving, adjust **Cell side length (km)** between **0.1 and 5 km**, in 0.1 km steps; comma and dot decimals are accepted. The map fits the selected/resized grid, but panning or zooming never changes its physical size. The Go backend stores the center, chosen cell size, and creation timestamp through GORM using the pure-Go `modernc.org/sqlite` driver. There is no separate database service; HTTP remains standard-library Go.
@@ -466,6 +467,8 @@ The workflow uses Node 24 and Go 1.26, caches npm downloads and Go modules/build
 This is validation only: it does not deploy containers, publish images, produce signed native app binaries, or submit to app stores. GitHub-hosted execution starts after the workflow is committed and pushed to GitHub. To block merges on failures, configure a branch protection/ruleset requiring **Project checks** after its first run.
 
 `.github/workflows/e2e.yml` runs the separate **Android E2E (Maestro)** job on pushes to `main` and manual runs (not on pull requests, because it takes roughly 30-40 minutes). It generates the Android project with the Maps key `GOOGLE_MAPS_KEY` pulled from the EAS `production` environment (with the `EXPO_TOKEN` secret, like the release workflow; only the prebuild step sees the key, and `EXPO_TOKEN` is removed before project code runs), builds an x86_64 release APK (`EXPO_PUBLIC_API_URL=http://10.0.2.2:8080`, `E2E_BUILD=true` to allow that plain-HTTP address), installs a pinned, checksum-verified Maestro, boots an API 35 emulator (Pixel 6 profile, 1080×2400; the default screen is too small for the lobby) with KVM and runs `app/.maestro/`. Before the emulator starts, it builds the Go server and runs it in the background with a fresh SQLite file in the runner's temp directory and without a Places key (the flows choose routes on the map). On failure it uploads the JUnit report, screenshots, logs and `backend.log` as the `maestro-results` artifact (kept 7 days). The regular test flows also capture German screenshots; after successful tests, CI checks that all thirteen expected PNGs exist and uploads them as `store-screenshots` (`de/`, kept 30 days). English screenshots are optional manual captures, not another CI test run.
+
+`.github/workflows/pages.yml` publishes `website/` (plain HTML/CSS, no build step) to GitHub Pages on pushes to `main` that change it, and on manual runs. One-time setup: in the repository's **Settings → Pages**, set **Source** to **GitHub Actions**. To preview locally, open `website/index.html` in a browser.
 
 ## Checks
 

@@ -104,7 +104,7 @@ export default function JokerList({ state, error, onUse, view, onView }: {
   const card = cards.find((c) => c.key === view);
   const joker = state.jokers.find((j) => j.kind === view);
   return (
-    <Animated.ScrollView style={transition} contentContainerStyle={[styles.content, dynamicStyles.sheetBottom(insets.bottom)]}>
+    <Animated.ScrollView nestedScrollEnabled style={transition} contentContainerStyle={[styles.content, dynamicStyles.sheetBottom(insets.bottom)]}>
       {!card && <Text accessibilityRole="header" style={styles.heading}>{t('joker.title')}</Text>}
       {!card && <JokerCardGrid cards={cards} onOpen={onView} />}
       {card && <BackRow onBack={() => onView(null)} />}
