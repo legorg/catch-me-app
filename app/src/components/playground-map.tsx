@@ -139,8 +139,8 @@ export default function PlaygroundMap({ playground, editable, onSelect, highligh
             lineDashPattern={dashed ? DASH_PATTERN : undefined} lineCap="round" lineJoin="round" />
         ))}
         {stroke.length >= 2 && <Polyline coordinates={stroke} strokeColor={SKETCH_COLOR} strokeWidth={4} lineCap="round" lineJoin="round" />}
-        {markers.map(({ id, faded, ...marker }) => (
-          <MapPin key={[id, marker.label, marker.icon, faded && 'faded'].filter(Boolean).join('-')} {...marker} opacity={faded ? FADED_OPACITY : undefined} />
+        {markers.map(({ id, faded, coordinate, ...marker }) => (
+          <MapPin key={[id, marker.label, marker.icon, faded && 'faded'].filter(Boolean).join('-')} {...marker} latitude={coordinate.latitude} longitude={coordinate.longitude} opacity={faded ? FADED_OPACITY : undefined} />
         ))}
       </MapView>
       {(editable || onPick) && <MapCrosshair anchor={anchor} />}
