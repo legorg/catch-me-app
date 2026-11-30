@@ -23,16 +23,17 @@ appId: de.loewenburg.catchme
       - assertVisible:
           id: home-create
       - waitForAnimationToEnd:
-          timeout: 5000
+          timeout: 2000
       - takeScreenshot: de/01-home
       - tapOn:
+          waitToSettleTimeoutMs: 500
           id: home-create
       - runFlow:
           file: subflows/wait-accepting-location-accuracy.yml
           env:
             TARGET_ID: create-next
       - waitForAnimationToEnd:
-          timeout: 5000
+          timeout: 2000
       - takeScreenshot: de/02-create
       - back
       - assertVisible:

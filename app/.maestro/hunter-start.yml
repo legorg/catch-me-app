@@ -28,12 +28,15 @@ appId: de.loewenburg.catchme
       TARGET_ID: lobby-hunter-new-team
       SWIPE: lobby-up
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: lobby-hunter-new-team
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: lobby-hunter-team-name
 - inputText: E2E Team
 - hideKeyboard
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: lobby-hunter-create-team
 - extendedWaitUntil:
     visible:
@@ -58,6 +61,7 @@ appId: de.loewenburg.catchme
     env:
       NAME: API Runner
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: lobby-ready
 # An active hunter's bar: the jokers and the "more" menu (with drawing), but no runner actions.
 # Do not require observing the countdown: a slow emulator can miss its short display.
@@ -76,7 +80,7 @@ appId: de.loewenburg.catchme
       platform: Android
     commands:
       - waitForAnimationToEnd:
-          timeout: 5000
+          timeout: 2000
       - takeScreenshot: de/05-game-hunter
       - runFlow: subflows/hunter-show-runners.yml
       - runFlow: subflows/hunter-query-zone.yml

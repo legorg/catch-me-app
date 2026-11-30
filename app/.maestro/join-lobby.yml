@@ -23,7 +23,7 @@ appId: de.loewenburg.catchme
       platform: Android
     commands:
       - waitForAnimationToEnd:
-          timeout: 5000
+          timeout: 2000
       - takeScreenshot: de/03-lobby
 # Swipe between the map and the pinned footer: a swipe on the map pans the map, one on the
 # footer does not scroll. Checked with `visible`, which Maestro answers at once (see
@@ -45,6 +45,7 @@ appId: de.loewenburg.catchme
             true: ${!output.apiHunterVisible}
           commands:
             - swipe:
+                waitToSettleTimeoutMs: 500
                 start: 50%, 75%
                 end: 50%, 58%
 - assertVisible:

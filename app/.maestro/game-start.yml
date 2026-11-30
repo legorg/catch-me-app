@@ -9,7 +9,7 @@ appId: de.loewenburg.catchme
       platform: Android
     commands:
       - waitForAnimationToEnd:
-          timeout: 5000
+          timeout: 2000
       - takeScreenshot: de/04-game-runner
       - runFlow: subflows/runner-show-hunters.yml
       - runFlow: subflows/runner-zone-only.yml

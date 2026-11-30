@@ -12,6 +12,7 @@ appId: de.loewenburg.catchme
       true: ${SWIPE === 'up'}
     commands:
       - swipe:
+          waitToSettleTimeoutMs: 500
           start: 50%, 90%
           end: 50%, 60%
 - runFlow:
@@ -19,6 +20,7 @@ appId: de.loewenburg.catchme
       true: ${SWIPE === 'down'}
     commands:
       - swipe:
+          waitToSettleTimeoutMs: 500
           start: 50%, 60%
           end: 50%, 90%
 - runFlow:
@@ -26,6 +28,7 @@ appId: de.loewenburg.catchme
       true: ${SWIPE === 'up-margin'}
     commands:
       - swipe:
+          waitToSettleTimeoutMs: 500
           start: 98%, 90%
           end: 98%, 60%
 - runFlow:
@@ -33,5 +36,6 @@ appId: de.loewenburg.catchme
       true: ${SWIPE === 'lobby-up'}
     commands:
       - swipe:
+          waitToSettleTimeoutMs: 500
           start: 50%, 75%
           end: 50%, 58%

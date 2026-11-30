@@ -7,8 +7,13 @@ appId: de.loewenburg.catchme
       platform: Android
     commands:
       - tapOn:
+          waitToSettleTimeoutMs: 500
           id: home-more
-      - tapOn: Language|Sprache
-      - tapOn: Deutsch
+      - tapOn:
+          text: Language|Sprache
+          waitToSettleTimeoutMs: 500
+      - tapOn:
+          text: Deutsch
+          waitToSettleTimeoutMs: 500
       - assertVisible:
           id: home-join

@@ -14,8 +14,10 @@ appId: de.loewenburg.catchme
       TARGET_ID: joker-back-to-list
       SWIPE: down
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: joker-back-to-list
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: joker-card-queryZone
 - assertVisible:
     id: joker-detail-queryZone
@@ -30,6 +32,7 @@ appId: de.loewenburg.catchme
       TARGET_ID: joker-use-queryZone
       SWIPE: up
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: joker-use-queryZone
 - runFlow:
     file: swipe-until-visible.yml
@@ -37,6 +40,7 @@ appId: de.loewenburg.catchme
       TARGET_ID: joker-cell-E4
       SWIPE: up
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: joker-cell-E4
 - runFlow:
     file: scroll-to-joker-confirm.yml
@@ -47,6 +51,7 @@ appId: de.loewenburg.catchme
     id: joker-confirmation-queryZone
     text: .*E4.*
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: joker-confirm-queryZone
 - runFlow:
     file: swipe-until-visible.yml
@@ -71,7 +76,7 @@ appId: de.loewenburg.catchme
 - assertNotVisible:
     id: joker-confirm-queryZone
 - waitForAnimationToEnd:
-    timeout: 5000
+    timeout: 2000
 - takeScreenshot: de/07-joker-query-zone
 # Move the runner out of E4. The historical answer must still describe the moment of use.
 - runScript:
@@ -81,8 +86,10 @@ appId: de.loewenburg.catchme
       LATITUDE: 52.565
       LONGITUDE: 13.42
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: joker-back-to-list
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: joker-card-queryZone
 - assertVisible:
     id: joker-count-queryZone

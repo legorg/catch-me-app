@@ -8,6 +8,7 @@ appId: de.loewenburg.catchme
       TARGET_ID: joker-back-to-list
       SWIPE: down
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: joker-back-to-list
 - runFlow:
     file: swipe-until-visible.yml
@@ -15,6 +16,7 @@ appId: de.loewenburg.catchme
       TARGET_ID: joker-card-zoneOnly
       SWIPE: up
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: joker-card-zoneOnly
 - runFlow:
     file: swipe-until-visible.yml
@@ -32,6 +34,7 @@ appId: de.loewenburg.catchme
       TARGET_ID: joker-use-zoneOnly
       SWIPE: up
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: joker-use-zoneOnly
 - runFlow:
     file: scroll-to-joker-confirm.yml
@@ -39,6 +42,7 @@ appId: de.loewenburg.catchme
       KIND: zoneOnly
       SWIPE: up
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: joker-confirm-zoneOnly
 - runFlow:
     file: swipe-until-visible.yml
@@ -61,12 +65,14 @@ appId: de.loewenburg.catchme
 - assertNotVisible:
     id: joker-confirm-zoneOnly
 - waitForAnimationToEnd:
-    timeout: 5000
+    timeout: 2000
 - takeScreenshot: de/11-joker-zone-only
 # Reopening keeps the use history and exhausted shared allowance.
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: joker-back-to-list
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: joker-card-zoneOnly
 - assertVisible:
     id: joker-count-zoneOnly
@@ -86,6 +92,7 @@ appId: de.loewenburg.catchme
       TARGET_ID: joker-back-to-list
       SWIPE: down
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: joker-back-to-list
 - runFlow:
     file: swipe-until-visible.yml
@@ -93,6 +100,7 @@ appId: de.loewenburg.catchme
       TARGET_ID: joker-card-fakePosition
       SWIPE: up
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: joker-card-fakePosition
 - runFlow:
     file: swipe-until-visible.yml
@@ -110,10 +118,12 @@ appId: de.loewenburg.catchme
 - assertNotVisible:
     id: joker-use-fakePosition
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: joker-pending-fakePosition
 - assertVisible:
     id: android:id/message
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: android:id/button1
 - assertNotVisible:
     id: joker-confirm-fakePosition

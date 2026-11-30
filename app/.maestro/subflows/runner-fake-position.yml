@@ -3,6 +3,7 @@
 appId: de.loewenburg.catchme
 ---
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: game-jokers
 - runFlow:
     file: swipe-until-visible.yml
@@ -10,6 +11,7 @@ appId: de.loewenburg.catchme
       TARGET_ID: joker-card-fakePosition
       SWIPE: up
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: joker-card-fakePosition
 - runFlow:
     file: swipe-until-visible.yml
@@ -29,6 +31,7 @@ appId: de.loewenburg.catchme
       TARGET_ID: joker-use-fakePosition
       SWIPE: up
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: joker-use-fakePosition
 - runFlow:
     file: swipe-until-visible.yml
@@ -36,15 +39,16 @@ appId: de.loewenburg.catchme
       TARGET_ID: joker-point-map
       SWIPE: up
 - waitForAnimationToEnd:
-    timeout: 5000
+    timeout: 2000
 - swipe:
+    waitToSettleTimeoutMs: 500
     from:
       id: joker-point-map
       point: 25%, 50%
     direction: LEFT
     duration: 600
 - waitForAnimationToEnd:
-    timeout: 5000
+    timeout: 2000
 # Scroll outside the embedded map so the selected point is not moved again.
 - runFlow:
     file: scroll-to-joker-confirm.yml
@@ -60,6 +64,7 @@ appId: de.loewenburg.catchme
     id: joker-confirmation-fakePosition
 - evalScript: ${output.fakePositionCell = maestro.copiedText.match(/\b[A-F][1-6]\b/)[0]}
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: joker-confirm-fakePosition
 - runFlow:
     file: swipe-until-visible.yml
@@ -84,10 +89,11 @@ appId: de.loewenburg.catchme
 - assertNotVisible:
     id: joker-point-map
 - waitForAnimationToEnd:
-    timeout: 5000
+    timeout: 2000
 - takeScreenshot: de/12-joker-fake-position
 # Reopening preserves the personally spent use and the chosen cell.
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: joker-back-to-list
 - runFlow:
     file: swipe-until-visible.yml
@@ -95,6 +101,7 @@ appId: de.loewenburg.catchme
       TARGET_ID: joker-card-fakePosition
       SWIPE: up
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: joker-card-fakePosition
 - runFlow:
     file: swipe-until-visible.yml

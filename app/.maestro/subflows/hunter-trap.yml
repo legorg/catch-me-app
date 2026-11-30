@@ -8,6 +8,7 @@ appId: de.loewenburg.catchme
       TARGET_ID: joker-back-to-list
       SWIPE: down
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: joker-back-to-list
 - runFlow:
     file: swipe-until-visible.yml
@@ -15,6 +16,7 @@ appId: de.loewenburg.catchme
       TARGET_ID: joker-card-trap
       SWIPE: up
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: joker-card-trap
 - runFlow:
     file: swipe-until-visible.yml
@@ -34,6 +36,7 @@ appId: de.loewenburg.catchme
       TARGET_ID: joker-use-trap
       SWIPE: up
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: joker-use-trap
 - runFlow:
     file: swipe-until-visible.yml
@@ -41,16 +44,17 @@ appId: de.loewenburg.catchme
       TARGET_ID: joker-point-map
       SWIPE: up
 - waitForAnimationToEnd:
-    timeout: 5000
+    timeout: 2000
 # A short horizontal map pan selects the point under the crosshair, staying near the grid center.
 - swipe:
+    waitToSettleTimeoutMs: 500
     from:
       id: joker-point-map
       point: 25%, 50%
     direction: LEFT
     duration: 600
 - waitForAnimationToEnd:
-    timeout: 5000
+    timeout: 2000
 # Scroll to the confirmation below the map, with swipes outside the map on the sheet's right margin.
 - runFlow:
     file: scroll-to-joker-confirm.yml
@@ -64,6 +68,7 @@ appId: de.loewenburg.catchme
       text: .*\b[A-F][1-6]\b.*
     timeout: 10000
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: joker-confirm-trap
 - runFlow:
     file: swipe-until-visible.yml
@@ -91,10 +96,11 @@ appId: de.loewenburg.catchme
 - assertNotVisible:
     id: joker-point-map
 - waitForAnimationToEnd:
-    timeout: 5000
+    timeout: 2000
 - takeScreenshot: de/09-joker-trap
 # Reopening keeps the placed, still-inactive trap and exhausted count.
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: joker-back-to-list
 - runFlow:
     file: swipe-until-visible.yml
@@ -102,6 +108,7 @@ appId: de.loewenburg.catchme
       TARGET_ID: joker-card-trap
       SWIPE: up
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: joker-card-trap
 - runFlow:
     file: swipe-until-visible.yml

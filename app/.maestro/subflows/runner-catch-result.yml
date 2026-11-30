@@ -15,20 +15,24 @@ appId: de.loewenburg.catchme
 - assertNotVisible:
     id: joker-detail-fakePosition
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: game-catch
 - assertVisible:
     id: android:id/message
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: android:id/button2
 - assertVisible:
     id: game-catch
 - assertVisible:
     id: game-jokers
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: game-catch
 - assertVisible:
     id: android:id/message
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: android:id/button1
 - extendedWaitUntil:
     notVisible:
@@ -66,7 +70,7 @@ appId: de.loewenburg.catchme
     id: result-hunter-value
     text: API Team
 - waitForAnimationToEnd:
-    timeout: 5000
+    timeout: 2000
 - takeScreenshot: de/13-game-result
 - runFlow:
     file: swipe-until-visible.yml
@@ -97,6 +101,7 @@ appId: de.loewenburg.catchme
       TARGET_ID: result-home
       SWIPE: up
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: result-home
 - assertVisible:
     id: home-join

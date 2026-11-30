@@ -9,12 +9,14 @@ appId: de.loewenburg.catchme
       LATITUDE: 52.52
       LONGITUDE: 13.42
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: game-jokers
 - extendedWaitUntil:
     visible:
       id: joker-card-showHunters
     timeout: 10000
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: joker-card-showHunters
 - assertVisible:
     id: joker-detail-showHunters
@@ -31,6 +33,7 @@ appId: de.loewenburg.catchme
       TARGET_ID: joker-use-showHunters
       SWIPE: up
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: joker-use-showHunters
 - runFlow:
     file: scroll-to-joker-confirm.yml
@@ -38,6 +41,7 @@ appId: de.loewenburg.catchme
       KIND: showHunters
       SWIPE: up
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: joker-confirm-showHunters
 # The game's only position row; its text is asserted below.
 - runFlow:
@@ -61,12 +65,14 @@ appId: de.loewenburg.catchme
 - assertNotVisible:
     id: joker-confirm-showHunters
 - waitForAnimationToEnd:
-    timeout: 5000
+    timeout: 2000
 - takeScreenshot: de/10-joker-show-hunters
 # Reopening must retain the hunter snapshot and the exhausted runner-team allowance.
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: joker-back-to-list
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: joker-card-showHunters
 - assertVisible:
     id: joker-count-showHunters

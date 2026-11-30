@@ -7,13 +7,16 @@ appId: de.loewenburg.catchme
       all: allow
 - runFlow: select-german.yml
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: home-join-code
 - inputText: ${CODE}
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: home-name
 - inputText: ${NAME}
 - hideKeyboard
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: home-join
 - runFlow:
     file: wait-accepting-location-accuracy.yml
@@ -45,6 +48,7 @@ appId: de.loewenburg.catchme
                 env:
                   TARGET_ID: lobby-status
             - swipe:
+                waitToSettleTimeoutMs: 500
                 start: 50%, 75%
                 end: 50%, 58%
 - assertVisible:

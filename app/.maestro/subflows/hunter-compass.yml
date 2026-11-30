@@ -14,6 +14,7 @@ appId: de.loewenburg.catchme
       TARGET_ID: joker-back-to-list
       SWIPE: down
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: joker-back-to-list
 # Compass is on the grid's second row; scroll only inside the sheet.
 - runFlow:
@@ -22,6 +23,7 @@ appId: de.loewenburg.catchme
       TARGET_ID: joker-card-compass
       SWIPE: up
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: joker-card-compass
 - runFlow:
     file: swipe-until-visible.yml
@@ -44,6 +46,7 @@ appId: de.loewenburg.catchme
       TARGET_ID: joker-use-compass
       SWIPE: up
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: joker-use-compass
 - runFlow:
     file: scroll-to-joker-confirm.yml
@@ -51,6 +54,7 @@ appId: de.loewenburg.catchme
       KIND: compass
       SWIPE: up
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: joker-confirm-compass
 - runFlow:
     file: swipe-until-visible.yml
@@ -77,10 +81,11 @@ appId: de.loewenburg.catchme
 - assertNotVisible:
     id: joker-confirm-compass
 - waitForAnimationToEnd:
-    timeout: 5000
+    timeout: 2000
 - takeScreenshot: de/08-joker-compass
 # Reopening keeps the exhausted count and the nonempty direction-result history.
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: joker-back-to-list
 - runFlow:
     file: swipe-until-visible.yml
@@ -88,6 +93,7 @@ appId: de.loewenburg.catchme
       TARGET_ID: joker-card-compass
       SWIPE: up
 - tapOn:
+    waitToSettleTimeoutMs: 500
     id: joker-card-compass
 - runFlow:
     file: swipe-until-visible.yml
