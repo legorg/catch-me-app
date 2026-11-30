@@ -16,7 +16,7 @@ import MapDrawingOverlay from './map-drawing-overlay';
 import MapGrid from './map-grid';
 import MapPin from './map-pin';
 
-export type CellHighlight = { cell: string; title: string; color: string };
+export type CellHighlight = { cell: string; title: string; color: string; faded?: boolean };
 
 export type MapMarker = {
   id: string;
@@ -30,11 +30,21 @@ export type MapMarker = {
   dot?: boolean;
   /** A symbol in the pin's head instead of a number, telling kinds of joker results apart. */
   icon?: MarkerIcon;
+  /** Drawn pale, e.g. a replayed joker result that is over and about to disappear. */
+  faded?: boolean;
 };
 
-type MapLine = { id: string; coordinates: Coordinates[]; color: string };
+export type MapLine = { id: string; coordinates: Coordinates[]; color: string; dashed?: boolean; faded?: boolean };
 
-type MapCircle = { id: string; center: Coordinates; radius: number; color: string };
+export type MapCircle = { id: string; center: Coordinates; radius: number; color: string; faded?: boolean };
+
+/** Hex alpha of faded map objects' outlines and fills. */
+const FADED_ALPHA = '66';
+const FADED_FILL_ALPHA = '1a';
+/** Opacity of faded markers. */
+const FADED_OPACITY = 0.45;
+/** Dash and gap lengths of dashed lines, in points. */
+const DASH_PATTERN = [8, 6];
 
 export type PlaygroundMapProps = {
   playground: Playground | null;
@@ -119,16 +129,18 @@ export default function PlaygroundMap({ playground, editable, onSelect, highligh
         onPress={onTap ? (event) => onTap(event.nativeEvent.coordinate) : onPress}
       >
         {playground && <MapGrid playground={playground} highlights={highlights} onSelect={onTap ?? select} />}
-        {circles.map(({ id, center: circleCenter, radius, color }) => (
+        {circles.map(({ id, center: circleCenter, radius, color, faded }) => (
           // The key includes the color so a status change redraws the native circle.
-          <Circle key={`${id}-${color}`} center={circleCenter} radius={radius} strokeColor={color} strokeWidth={3} fillColor={`${color}40`} />
+          <Circle key={`${id}-${color}-${faded ? 'faded' : ''}`} center={circleCenter} radius={radius} strokeColor={faded ? `${color}${FADED_ALPHA}` : color}
+            strokeWidth={3} fillColor={`${color}${faded ? FADED_FILL_ALPHA : '40'}`} />
         ))}
-        {lines.map(({ id, coordinates, color }) => (
-          <Polyline key={id} coordinates={coordinates} strokeColor={color} strokeWidth={4} lineCap="round" lineJoin="round" />
+        {lines.map(({ id, coordinates, color, dashed, faded }) => (
+          <Polyline key={`${id}-${faded ? 'faded' : ''}`} coordinates={coordinates} strokeColor={faded ? `${color}${FADED_ALPHA}` : color} strokeWidth={dashed ? 3 : 4}
+            lineDashPattern={dashed ? DASH_PATTERN : undefined} lineCap="round" lineJoin="round" />
         ))}
         {stroke.length >= 2 && <Polyline coordinates={stroke} strokeColor={SKETCH_COLOR} strokeWidth={4} lineCap="round" lineJoin="round" />}
-        {markers.map(({ id, ...marker }) => (
-          <MapPin key={[id, marker.label, marker.icon].filter(Boolean).join('-')} {...marker} />
+        {markers.map(({ id, faded, ...marker }) => (
+          <MapPin key={[id, marker.label, marker.icon, faded && 'faded'].filter(Boolean).join('-')} {...marker} opacity={faded ? FADED_OPACITY : undefined} />
         ))}
       </MapView>
       {(editable || onPick) && <MapCrosshair anchor={anchor} />}

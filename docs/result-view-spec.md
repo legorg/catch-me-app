@@ -29,24 +29,24 @@ Ziel: Die Ergebnisansicht wird zu einem "Match-Replay" wie in League of Legends:
 Zeit `t` = Replay-Zeit. "Sichtbar ab/bis" bezieht sich auf `t`. Farben: Läufer blau, Jäger-Team-Farben wie heute (`palette.json`), Route cyan. Ein Objekt eines Jäger-Teams trägt dessen Farbe; Läufer-Joker blau.
 
 Damit die Karte bei langem Spiel nicht vollläuft, gibt es zwei Darstellungen:
-- **aktiv** (volle Deckkraft) während des Lebenszyklus,
+- **aktiv** (volle Deckkraft) während des Lebenszyklus; Ergebnisse, die einen Moment zeigen (Läufer/Jäger zeigen, Zone abfragen, Kompass, Fallen-Auslösung, Reveal-Wirkung), sind **5 min Spielzeit** aktiv,
 - **Nachleuchten**: nach Ende des Lebenszyklus noch eine Weile abgeschwächt sichtbar, dann ausgeblendet. Nachleuchtdauer (Entscheidung Q2): **10 min Spielzeit** für Joker und Reveals, **2 min** für Zonenalarme (Option "Vergangene Ereignisse dauerhaft zeigen" im Filter, siehe 4).
 
 | Objekt | Erscheint | Zustände / Lebenszyklus | Verschwindet | Darstellung |
 |---|---|---|---|---|
-| **Falle** (trap) | `usedAt` | wartend (grau) bis `activeAt` = +20 min → scharf (orange) → ausgelöst bei `triggeredAt` (rot, kurzer Puls) | Spielende (ausgelöst: nach Nachleuchten) | 100-m-Kreis wie im Spiel, Team-Farbe als Rand; bei Auslösung gestrichelte Linie zum auslösenden Läufer |
-| **Läufer zeigen** (showRunners) | `usedAt` | Snapshot der Läuferpositionen | nach Nachleuchten | Kleine Ring-Marker in Team-Farbe mit Läufer-Initial + Linie Snapshot→echte Position zum Zeitpunkt `t` (optional) |
-| **Jäger zeigen** (showHunters) | `usedAt` | Snapshot aller Jäger | nach Nachleuchten | Ring-Marker blau mit Jäger-Initial |
-| **Zone abfragen** (queryZone) | `usedAt` | Ergebnis ja/nein | nach Nachleuchten | Zelle in Team-Farbe schraffiert/halbtransparent, Label "✓"/"✗" |
-| **Kompass** | `usedAt` | Ursprung + Pfeile | nach Nachleuchten | Pfeile wie im Spiel (eine Zellbreite); mit Läufernamen beschriftet |
-| **Nur Zone** (zoneOnly) | `usedAt` (Nutzung) | wartet bis zum nächsten Reveal, dort wirkt er | nach Nachleuchten nach dem Reveal | Bis Reveal: kleines Symbol am Läufer; beim Reveal: Zelle hervorgehoben, wie Jäger sie sahen |
-| **Fake-Position** | `usedAt` | wartet → wirkt beim nächsten Reveal | nach Nachleuchten nach dem Reveal | Gestrichelter Pin am Fake-Punkt; beim Reveal gestrichelte Linie Fake↔echte Position ("Jäger sahen hier, war aber dort") |
+| **Falle** (trap) | `usedAt` | wartend (grau) bis `activeAt` = +20 min → scharf (orange) → ausgelöst bei `triggeredAt` (rot, 5 min aktiv) | Spielende (ausgelöst: nach Nachleuchten) | 100-m-Kreis in Status-Farbe wie im Spiel; Punkt mit "!" in Team-Farbe in der Mitte; bei Auslösung gestrichelte Linie zum auslösenden Läufer **[implementiert]** |
+| **Läufer zeigen** (showRunners) | `usedAt` | Snapshot der Läuferpositionen | nach Nachleuchten | Augen-Pins in Team-Farbe, Titel = Läufername **[implementiert]** |
+| **Jäger zeigen** (showHunters) | `usedAt` | Snapshot aller Jäger | nach Nachleuchten | Augen-Pins blau, Titel = Jägername **[implementiert]** |
+| **Zone abfragen** (queryZone) | `usedAt` | Ergebnis ja/nein | nach Nachleuchten | Zelle grün/rot wie im Spiel, Pin ✓/✗ in Team-Farbe **[implementiert]** |
+| **Kompass** | `usedAt` | Ursprung + Pfeile | nach Nachleuchten | Pfeile in Team-Farbe (eine Zellbreite); an der Pfeilspitze ein Punkt mit Läufer-Initial **[implementiert]** |
+| **Nur Zone** (zoneOnly) | `revealAt` | wirkt beim nächsten Reveal | nach Nachleuchten nach dem Reveal | Erst beim Reveal: Zelle gelb hervorgehoben, in der der Läufer laut Track war, Pin in Läuferfarbe; vor dem Reveal kein Kartenobjekt (steht in der Timeline) **[implementiert]** |
+| **Fake-Position** | `usedAt` | wartet → wirkt beim nächsten Reveal | nach Nachleuchten nach dem Reveal (ohne Reveal: ab Fang/Ziel des Läufers) | Pin am Fake-Punkt; beim Reveal gestrichelte Linie Fake↔echte Position ("Jäger sahen hier, war aber dort") **[implementiert]** |
 | **Reveal** (periodisch) | Reveal-Zeit | – | nächster Reveal desselben Läufers (dann Nachleuchten) | Nummerierter Marker wie im Spiel der Jäger, Läuferfarbe hohl; Puls über allen Läufern zur Reveal-Zeit |
 | **Zonenalarm** | `at` | – | nach Nachleuchten (2 min) | Zelle kurz aufblinken + Linie Läufer↔Jäger |
-| **Fang** | `runner.endedAt` | – | Spielende | Schwarzes × an der letzten Position (bisher bleibt dort nur der Punkt stehen) |
-| **Ziel erreicht** | `runner.endedAt` | – | Spielende | Blaues ✓ am Zielpin |
+| **Fang** | `runner.endedAt` | – | Spielende | Schwarzer ×-Pin an der letzten Position statt des Punkts **[implementiert]** |
+| **Ziel erreicht** | `runner.endedAt` | – | Spielende | ✓-Pin in Läuferfarbe an der letzten Position statt des Punkts **[implementiert]** |
 
-Tippen auf ein Kartenobjekt zeigt (nativer Marker-Callout) Art, Team/Spieler, Uhrzeit und Zustand, z. B. "Falle von Wölfe · gesetzt 10:08 · scharf 10:28 · ausgelöst 11:02 durch Ada".
+Tippen auf ein Kartenobjekt zeigt (nativer Marker-Callout) Art, Team/Spieler, Uhrzeit und Zustand, z. B. "Falle · Wölfe · 10:08:00 · scharf ab 10:28:00 · ausgelöst um 11:02:13 durch Ada". Abgeschwächte Objekte: Pins mit geringerer Deckkraft, Linien/Kreise/Zellen mit transparenter Farbe.
 
 ## 4. Filter
 
@@ -125,7 +125,7 @@ Alle Erweiterungen nur in `GET /api/games/{sessionId}/result` (neue Felder, requ
 ## 9. Vorgeschlagene Schritte (je ein Review)
 
 1. **Backend: Joker-Details im Ergebnis** (5.1) inkl. `triggeredBy` und `revealAt`, Tests, OpenAPI/Client neu generiert, `game-spec.md` angepasst. **[implementiert]**
-2. **App: Joker-Ebenen im Replay** mit Lebenszyklen aus Abschnitt 3 (reine Funktionen in `replay.ts` + Tests, dann Karte), Fang-×/Ziel-✓.
+2. **App: Joker-Ebenen im Replay** mit Lebenszyklen aus Abschnitt 3 (reine Funktionen in `replay.ts` + Tests, dann Karte), Fang-×/Ziel-✓. **[implementiert; nicht auf Gerät getestet]**
 3. **App: Filter** (Team-Chips + Filter-Sheet für Teams/Spieler/Ebenen/Schweif).
 4. **Backend + App: Reveals** (5.2) inkl. Fake/Nur-Zone-Darstellung.
 5. **Backend + App: Zonenalarm-Zellen** (5.3).

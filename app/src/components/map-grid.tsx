@@ -17,8 +17,9 @@ export default function MapGrid({ playground, highlights, onSelect }: Props) {
   return (
     <>
       <Polygon coordinates={playgroundCorners(playground)} strokeColor={colors.background} strokeWidth={3} fillColor={colors.playgroundFill} />
-      {highlights.map(({ cell, color }, index) => (
-        <Polygon key={`${index}-${cell}`} coordinates={cellCorners(playground, cell)} strokeColor={color} strokeWidth={3} fillColor={`${color}55`} tappable={false} />
+      {highlights.map(({ cell, color, faded }, index) => (
+        <Polygon key={`${index}-${cell}-${faded ? 'faded' : ''}`} coordinates={cellCorners(playground, cell)} strokeColor={faded ? `${color}66` : color} strokeWidth={3}
+          fillColor={`${color}${faded ? '1a' : '55'}`} tappable={false} />
       ))}
       {gridLines(playground).map((coordinates, index) => (
         <Polyline key={index} coordinates={coordinates} strokeColor={colors.background} strokeWidth={1} />

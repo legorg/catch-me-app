@@ -82,7 +82,8 @@ function ReplayFooter({ replay, startsAt }: { replay: Replay; startsAt: string }
 /** The result screen's map: the playground with every player where they were at the replay's time, and their trails. */
 export function replayMap(result: GameResultResponse, replay: Replay): FullscreenMapProps {
   return {
-    playground: result.playground, editable: false, onSelect: noop, markers: replay.markers, lines: replay.lines, locationEnabled: false, rotatable: true,
+    playground: result.playground, editable: false, onSelect: noop, markers: replay.markers, lines: replay.lines, circles: replay.circles,
+    highlights: replay.highlights, locationEnabled: false, rotatable: true,
     fullscreenFooter: <ReplayFooter replay={replay} startsAt={result.startsAt} />,
   };
 }

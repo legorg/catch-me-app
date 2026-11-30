@@ -1,4 +1,4 @@
-import { isGameStateHunterResponse, isGameStateRunnerResponse, isGameStateSpectatorResponse,type GameRoute, type GameStateHunterResponse, type GameStateResponse, type GameStateRunnerResponse, type JoinCodes, type PlayerResponse, type Playground, type RevealResponse } from './api/types';
+import { isGameStateHunterResponse, isGameStateRunnerResponse, isGameStateSpectatorResponse,type Coordinates, type GameRoute, type GameStateHunterResponse, type GameStateResponse, type GameStateRunnerResponse, type JoinCodes, type PlayerResponse, type Playground, type RevealResponse } from './api/types';
 import { getLanguage, translate } from './i18n';
 import { canShareGameLocation, isActivePlayer, isSpectator } from './game-state';
 import { cellAt, cellCenter, offsetPoint, START_RADIUS_METERS } from './playground';
@@ -299,11 +299,16 @@ const ARROWHEAD_SHARE = 0.25;
  */
 export function compassLines(state: GameStateHunterResponse): { id: string; coordinates: { latitude: number; longitude: number }[]; color: string }[] {
   const length = state.playground.cellSizeMeters;
-  return jokerUses(state.jokers, 'compass').flatMap(({ origin, bearings }, use) => bearings.map((bearing, index) => {
-    const tip = offsetPoint(origin, bearing, length);
-    const barb = (side: number) => offsetPoint(tip, bearing + 180 + side * ARROWHEAD_DEGREES, length * ARROWHEAD_SHARE);
-    return { id: `joker-compass-${use}-${index}`, coordinates: [origin, tip, barb(-1), tip, barb(1)], color: MARKER_COLORS.joker };
-  }));
+  return jokerUses(state.jokers, 'compass').flatMap(({ origin, bearings }, use) => bearings.map((bearing, index) => (
+    { id: `joker-compass-${use}-${index}`, coordinates: compassArrow(origin, bearing, length), color: MARKER_COLORS.joker }
+  )));
+}
+
+/** One compass arrow from origin: the shaft to the tip, then both barbs, as one line. */
+export function compassArrow(origin: Coordinates, bearing: number, length: number): Coordinates[] {
+  const tip = offsetPoint(origin, bearing, length);
+  const barb = (side: number) => offsetPoint(tip, bearing + 180 + side * ARROWHEAD_DEGREES, length * ARROWHEAD_SHARE);
+  return [origin, tip, barb(-1), tip, barb(1)];
 }
 
 /** Where the hunter stood at each compass use, the start of that use's arrows: a dot, never a pin, so it does not read as a sighting. */

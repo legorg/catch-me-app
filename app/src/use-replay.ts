@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import type { GameResultResponse } from './api/types';
-import type { MapMarker } from './components/playground-map';
 import { routeMarkers } from './lobby';
-import { positionAt, REPLAY_SPEEDS, replayLegend, replayTracks, tailAt } from './replay';
+import { REPLAY_SPEEDS, replayLegend, replayPlayerMarkers, replayTracks, tailAt } from './replay';
+import { replayJokerOverlays } from './replay-jokers';
 
 /** How often the playing replay moves on, in real milliseconds. */
 const TICK_MS = 100;
@@ -12,6 +12,7 @@ const TICK_MS = 100;
 export function useReplay(result: GameResultResponse) {
   const duration = Date.parse(result.endedAt) - Date.parse(result.startsAt);
   const tracks = useMemo(() => replayTracks(result), [result]);
+  const legend = useMemo(() => replayLegend(result), [result]);
   const [at, setAt] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState<number>(REPLAY_SPEEDS[1]);
@@ -34,17 +35,13 @@ export function useReplay(result: GameResultResponse) {
   };
   const seek = (time: number) => setAt(Math.min(Math.max(time, 0), duration));
 
-  const markers: MapMarker[] = [
-    ...routeMarkers(result.route),
-    ...tracks.flatMap((track) => {
-      const coordinate = positionAt(track.points, at);
-      return coordinate ? [{ id: track.playerId, coordinate, title: track.name, description: '', color: track.color, label: [...track.name][0].toUpperCase(), dot: true }] : [];
-    }),
+  const jokers = replayJokerOverlays({ result, start: Date.parse(result.startsAt), legend, tracks }, at);
+  // Joker results below the players, so a dot is never hidden behind a pin.
+  const markers = [...routeMarkers(result.route), ...jokers.markers, ...replayPlayerMarkers(tracks, at)];
+  const lines = [
+    ...jokers.lines,
+    ...tracks.map((track) => ({ id: track.playerId, coordinates: tailAt(track.points, at), color: track.color })).filter((line) => line.coordinates.length >= 2),
   ];
-  const lines = tracks
-    .map((track) => ({ id: track.playerId, coordinates: tailAt(track.points, at), color: track.color }))
-    .filter((line) => line.coordinates.length >= 2);
-  const legend = useMemo(() => replayLegend(result), [result]);
 
-  return { at, duration, running, speed, setSpeed, toggle, seek, markers, lines, legend };
+  return { at, duration, running, speed, setSpeed, toggle, seek, markers, lines, circles: jokers.circles, highlights: jokers.highlights, legend };
 }

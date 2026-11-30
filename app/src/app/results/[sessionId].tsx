@@ -21,7 +21,7 @@ function GameIdSection({ sessionId }: { sessionId: string }) {
   const t = useT();
   return (
     <FormSection title={t('result.gameId')} footer={t('result.keepIdPrivate')}>
-      <Text selectable style={styles.text}>{sessionId}</Text>
+      <Text selectable style={styles.text} testID="result-game-id">{sessionId}</Text>
     </FormSection>
   );
 }
@@ -35,7 +35,7 @@ function LoadedResult({ result, sessionId }: { result: GameResultResponse; sessi
       <ReplaySection replay={replay} startsAt={result.startsAt} />
       <GameResultSummary result={result} />
       <GameIdSection sessionId={sessionId} />
-      <Button label={t('result.home')} variant="secondary" onPress={returnFromResult} />
+      <Button label={t('result.home')} variant="secondary" onPress={returnFromResult} testID="result-home" />
     </MapScrollView>
   );
 }
@@ -59,7 +59,7 @@ function ResultContent({ sessionId }: { sessionId: string }) {
         {valid && <Button label={t('result.retry')} onPress={retry} />}
       </Card>}
       <GameIdSection sessionId={sessionId} />
-      <Button label={t('result.home')} variant="secondary" onPress={returnFromResult} />
+      <Button label={t('result.home')} variant="secondary" onPress={returnFromResult} testID="result-home" />
     </KeyboardScrollView>
   );
 }

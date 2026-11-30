@@ -17,15 +17,17 @@ const NUMBERED_PIN_OFFSET = Platform.OS === 'ios' ? { x: 0, y: -20 } : undefined
 // A dot's middle is the coordinate: Apple Maps centers custom views already, Google Maps needs the anchor.
 const DOT_ANCHOR = Platform.OS === 'ios' ? undefined : { x: 0.5, y: 0.5 };
 
+type Props = Omit<MapMarker, 'id' | 'faded'> & { opacity?: number };
+
 /**
  * The native pin cannot hold text, so a marker with a number or a symbol is drawn: a round head with it and a
  * pointed tail. Without either it is the native pin; a dot is centered on the coordinate.
  */
-export default function MapPin({ coordinate, title, description, color, label, dot, icon }: Omit<MapMarker, 'id'>) {
+export default function MapPin({ coordinate, title, description, color, label, dot, icon, opacity }: Props) {
   const { tracking, onLayout } = useMarkerSnapshot();
   if (dot) {
     return (
-      <Marker coordinate={coordinate} title={title} description={description} anchor={DOT_ANCHOR} tracksViewChanges={tracking}>
+      <Marker coordinate={coordinate} title={title} description={description} anchor={DOT_ANCHOR} tracksViewChanges={tracking} opacity={opacity}>
         <View onLayout={onLayout} style={[styles.dot, dynamicStyles.pinHead(color)]}>
           {label !== undefined && <Text style={styles.dotLabel}>{label}</Text>}
         </View>
@@ -33,10 +35,10 @@ export default function MapPin({ coordinate, title, description, color, label, d
     );
   }
   if (label === undefined && icon === undefined) {
-    return <Marker coordinate={coordinate} title={title} description={description} pinColor={color} centerOffset={PIN_OFFSET} />;
+    return <Marker coordinate={coordinate} title={title} description={description} pinColor={color} centerOffset={PIN_OFFSET} opacity={opacity} />;
   }
   return (
-    <Marker coordinate={coordinate} title={title} description={description} anchor={NUMBERED_PIN_ANCHOR} centerOffset={NUMBERED_PIN_OFFSET} tracksViewChanges={tracking}>
+    <Marker coordinate={coordinate} title={title} description={description} anchor={NUMBERED_PIN_ANCHOR} centerOffset={NUMBERED_PIN_OFFSET} tracksViewChanges={tracking} opacity={opacity}>
       {/* Not collapsable: Android would flatten this background-less view away, and the head and tail laid out
           in it would land outside the marker's bitmap (only the tail's triangles showed). */}
       <View collapsable={false} onLayout={onLayout} style={styles.numberedPin}>

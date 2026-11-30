@@ -10,11 +10,11 @@ import { timelineKey } from '@/timeline';
 import { formStyles, styles } from '@/styles';
 
 /** A row of facts: what, and its value at the end, like a native form's value row. */
-function ValueRow({ label, value }: { label: string; value: string }) {
+function ValueRow({ label, value, testID }: { label: string; value: string; testID?: string }) {
   return (
     <View style={formStyles.inlineRow}>
-      <Text style={[styles.text, styles.flex]}>{label}</Text>
-      <Text style={styles.hint}>{value}</Text>
+      <Text style={[styles.text, styles.flex]} testID={testID && `${testID}-name`}>{label}</Text>
+      <Text style={styles.hint} testID={testID && `${testID}-value`}>{value}</Text>
     </View>
   );
 }
@@ -25,7 +25,7 @@ function PlayerRow({ player }: { player: ResultPlayerResponse }) {
   const value = player.runner
     ? t(player.runner.status === 'caught' ? 'result.caughtAt' : 'result.finishedAt', { time: clockTime(player.runner.endedAt) })
     : player.hunterTeam ?? (player.team === 'hunter' ? t('result.noHunterTeam') : '');
-  return <ValueRow label={player.name} value={value} />;
+  return <ValueRow label={player.name} value={value} testID={`result-${player.team}${player.runner ? `-${player.runner.status}` : ''}`} />;
 }
 
 /** One team's players, a row each; nothing for a team nobody was in. */
