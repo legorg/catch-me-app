@@ -13,3 +13,4 @@ appId: de.loewenburg.catchme
       - takeScreenshot: de/04-game-runner
       - runFlow: subflows/runner-show-hunters.yml
       - runFlow: subflows/runner-zone-only.yml
+      - runFlow: subflows/runner-catch-result.yml

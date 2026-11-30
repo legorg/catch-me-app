@@ -1,0 +1,141 @@
+# Continues the single-runner game after the joker tests. Catching its last runner ends it.
+# Cancel once, then confirm through the app; do not declare the app player caught via the API.
+appId: de.loewenburg.catchme
+---
+# Android Back dismisses the native joker sheet; an expanded sheet may first collapse.
+- repeat:
+    while:
+      notVisible:
+        id: game-catch
+    times: 3
+    commands:
+      - back
+- assertVisible:
+    id: game-catch
+- assertNotVisible:
+    id: joker-detail-fakePosition
+- tapOn:
+    id: game-catch
+- assertVisible:
+    id: android:id/message
+- tapOn:
+    id: android:id/button2
+- assertVisible:
+    id: game-catch
+- assertVisible:
+    id: game-jokers
+- tapOn:
+    id: game-catch
+- assertVisible:
+    id: android:id/message
+- tapOn:
+    id: android:id/button1
+- extendedWaitUntil:
+    notVisible:
+      id: game-catch
+    timeout: 30000
+# The loaded result is led by a square replay map. Scroll below it to the player outcome.
+# Do not just wait for an off-screen player row, as that would never make it visible.
+- repeat:
+    while:
+      notVisible:
+        id: result-runner-caught-name
+    times: 15
+    commands:
+      - swipe:
+          start: 50%, 90%
+          end: 50%, 60%
+- assertVisible:
+    id: result-runner-caught-name
+    text: E2E Runner
+- assertVisible:
+    id: result-runner-caught-value
+- assertNotVisible:
+    id: result-runner-finished-name
+- assertNotVisible:
+    id: game-catch
+- assertNotVisible:
+    id: game-finish
+- assertNotVisible:
+    id: game-jokers
+- repeat:
+    while:
+      notVisible:
+        id: result-hunter-name
+    times: 10
+    commands:
+      - swipe:
+          start: 50%, 90%
+          end: 50%, 60%
+- assertVisible:
+    id: result-hunter-name
+    text: API Hunter
+- assertVisible:
+    id: result-hunter-value
+    text: API Team
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: de/13-game-result
+- repeat:
+    while:
+      notVisible:
+        id: timeline-runnerCaught
+    times: 10
+    commands:
+      - swipe:
+          start: 50%, 90%
+          end: 50%, 60%
+- assertVisible:
+    id: timeline-runnerCaught
+    text: .*E2E Runner.*
+- repeat:
+    while:
+      notVisible:
+        id: timeline-gameEnded
+    times: 10
+    commands:
+      - swipe:
+          start: 50%, 90%
+          end: 50%, 60%
+- assertVisible:
+    id: timeline-gameEnded
+- repeat:
+    while:
+      notVisible:
+        id: result-game-id
+    times: 10
+    commands:
+      - swipe:
+          start: 50%, 90%
+          end: 50%, 60%
+- assertVisible:
+    id: result-game-id
+    text: ${output.game.sessionId}
+- repeat:
+    while:
+      notVisible:
+        id: result-home
+    times: 10
+    commands:
+      - swipe:
+          start: 50%, 90%
+          end: 50%, 60%
+- tapOn:
+    id: result-home
+- assertVisible:
+    id: home-join
+- assertNotVisible:
+    id: home-resume
+# Keep app data: clearing it here would conceal a failure to clear the completed player session.
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible:
+      id: home-join
+    timeout: 30000
+- assertNotVisible:
+    id: game-catch
+- assertNotVisible:
+    id: lobby-me
+- assertNotVisible:
+    id: home-resume

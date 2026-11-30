@@ -227,7 +227,7 @@ jobs:
             mkdir -p "store-screenshots-out/$language"
             cp "$file" "store-screenshots-out/$language/"
           done
-          for name in 01-home 02-create 03-lobby 04-game-runner 05-game-hunter 06-joker-show-runners 07-joker-query-zone 08-joker-compass 09-joker-trap 10-joker-show-hunters 11-joker-zone-only 12-joker-fake-position; do
+          for name in 01-home 02-create 03-lobby 04-game-runner 05-game-hunter 06-joker-show-runners 07-joker-query-zone 08-joker-compass 09-joker-trap 10-joker-show-hunters 11-joker-zone-only 12-joker-fake-position 13-game-result; do
             test -s "store-screenshots-out/de/$name.png"
           done
           ls -R store-screenshots-out
