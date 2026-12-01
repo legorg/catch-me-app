@@ -194,9 +194,9 @@ jobs:
           avd-name: test
           force-avd-creation: false
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot-load -no-snapshot-save -change-locale de-DE
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot-load -no-snapshot-save
           script: |
-            timeout 90s bash -c 'until adb -s emulator-5554 shell am get-config | grep -Eq "^config: ([^- ]+-)*de-rDE-"; do sleep 1; done'
+            timeout 120s bash "$GITHUB_WORKSPACE/scripts/set-emulator-locale.sh"
             adb -s emulator-5554 emu avd snapshot save default_boot
 
       - name: Wait for snapshot emulator to stop
