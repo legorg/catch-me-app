@@ -33,7 +33,7 @@ appId: de.loewenburg.catchme
       TARGET_ID: joker-use-showRunners
       SWIPE: up
 - tapOn:
-    waitToSettleTimeoutMs: 500
+    waitToSettleTimeoutMs: 100
     id: joker-use-showRunners
 - runFlow:
     file: scroll-to-joker-confirm.yml

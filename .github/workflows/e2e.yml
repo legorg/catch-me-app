@@ -248,11 +248,13 @@ jobs:
         working-directory: app
         run: |
           mkdir -p store-screenshots-out
-          find maestro-results/debug -path '*/takeScreenshot/de/*' -name '*.png' | while read -r file; do
-            language="$(basename "$(dirname "$file")")"
-            mkdir -p "store-screenshots-out/$language"
-            cp "$file" "store-screenshots-out/$language/"
-          done
+          if [ -d maestro-results/debug ]; then
+            find maestro-results/debug -path '*/takeScreenshot/de/*' -name '*.png' | while read -r file; do
+              language="$(basename "$(dirname "$file")")"
+              mkdir -p "store-screenshots-out/$language"
+              cp "$file" "store-screenshots-out/$language/"
+            done
+          fi
           if [ -d .maestro/de ]; then
             mkdir -p store-screenshots-out/de
             cp .maestro/de/*.png store-screenshots-out/de/
