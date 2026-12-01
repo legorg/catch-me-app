@@ -9,6 +9,7 @@ appId: de.loewenburg.catchme
       LATITUDE: 52.50
       LONGITUDE: 13.405
 - tapOn:
+    point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: game-jokers
 - extendedWaitUntil:
@@ -16,6 +17,7 @@ appId: de.loewenburg.catchme
       id: joker-card-showRunners
     timeout: 10000
 - tapOn:
+    point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: joker-card-showRunners
 - assertVisible:
@@ -33,14 +35,15 @@ appId: de.loewenburg.catchme
       TARGET_ID: joker-use-showRunners
       SWIPE: up
 - tapOn:
+    point: "50%, 50%"
     waitToSettleTimeoutMs: 100
     id: joker-use-showRunners
 - runFlow:
     file: scroll-to-joker-confirm.yml
     env:
       KIND: showRunners
-      SWIPE: up
 - tapOn:
+    point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: joker-confirm-showRunners
 # The game's only position row; its text is asserted below.
@@ -70,9 +73,11 @@ appId: de.loewenburg.catchme
 - takeScreenshot: de/06-joker-show-runners
 # Reopening must keep the exhausted allowance and the same runner result.
 - tapOn:
+    point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: joker-back-to-list
 - tapOn:
+    point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: joker-card-showRunners
 - assertVisible:

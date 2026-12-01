@@ -1,17 +1,9 @@
-# Scrolls the open joker's confirm button (KIND) into view with swipes (see swipe.yml for SWIPE),
-# then swipes once more. Just scrolled in, it can sit at the screen's bottom edge, under the
-# gesture navigation handle, where a tap starts the launcher's gesture instead (seen in CI). The
-# button is near the end of the sheet's content, so the extra swipe cannot push it off the top.
+# Scroll only if needed. Map pickers use scroll-to-map-joker-confirm.yml instead.
 appId: de.loewenburg.catchme
 ---
-- runFlow:
-    file: swipe-until-visible.yml
-    env:
-      TARGET_ID: joker-confirm-${KIND}
-      SWIPE: ${SWIPE}
-- runFlow:
-    file: swipe.yml
-    env:
-      SWIPE: ${SWIPE}
-- assertVisible:
-    id: joker-confirm-${KIND}
+- scrollUntilVisible:
+    element:
+      id: joker-confirm-${KIND}
+    direction: DOWN
+    visibilityPercentage: 100
+    timeout: 10000

@@ -26,6 +26,7 @@ appId: de.loewenburg.catchme
                     id: com.google.android.gms:id/message
                 commands:
                   - tapOn:
+                      point: "50%, 50%"
                       waitToSettleTimeoutMs: 500
                       id: android:id/button1
 - assertVisible:

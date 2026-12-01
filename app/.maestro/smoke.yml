@@ -26,6 +26,7 @@ appId: de.loewenburg.catchme
           timeout: 2000
       - takeScreenshot: de/01-home
       - tapOn:
+          point: "50%, 50%"
           waitToSettleTimeoutMs: 500
           id: home-create
       - runFlow:

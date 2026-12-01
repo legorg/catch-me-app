@@ -28,14 +28,17 @@ appId: de.loewenburg.catchme
       TARGET_ID: lobby-hunter-new-team
       SWIPE: lobby-up
 - tapOn:
+    point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: lobby-hunter-new-team
 - tapOn:
+    point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: lobby-hunter-team-name
 - inputText: E2E Team
 - hideKeyboard
 - tapOn:
+    point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: lobby-hunter-create-team
 - extendedWaitUntil:
@@ -61,6 +64,7 @@ appId: de.loewenburg.catchme
     env:
       NAME: API Runner
 - tapOn:
+    point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: lobby-ready
 # An active hunter's bar: the jokers and the "more" menu (with drawing), but no runner actions.

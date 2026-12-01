@@ -7,15 +7,18 @@ appId: de.loewenburg.catchme
       all: allow
 - runFlow: select-german.yml
 - tapOn:
+    point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: home-join-code
 - inputText: ${CODE}
 - tapOn:
+    point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: home-name
 - inputText: ${NAME}
 - hideKeyboard
 - tapOn:
+    point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: home-join
 - runFlow:

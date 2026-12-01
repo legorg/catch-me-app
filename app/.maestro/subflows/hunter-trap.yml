@@ -8,6 +8,7 @@ appId: de.loewenburg.catchme
       TARGET_ID: joker-back-to-list
       SWIPE: down
 - tapOn:
+    point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: joker-back-to-list
 - runFlow:
@@ -16,6 +17,7 @@ appId: de.loewenburg.catchme
       TARGET_ID: joker-card-trap
       SWIPE: up
 - tapOn:
+    point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: joker-card-trap
 - runFlow:
@@ -36,6 +38,7 @@ appId: de.loewenburg.catchme
       TARGET_ID: joker-use-trap
       SWIPE: up
 - tapOn:
+    point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: joker-use-trap
 - runFlow:
@@ -57,10 +60,9 @@ appId: de.loewenburg.catchme
     timeout: 2000
 # Scroll to the confirmation below the map, with swipes outside the map on the sheet's right margin.
 - runFlow:
-    file: scroll-to-joker-confirm.yml
+    file: scroll-to-map-joker-confirm.yml
     env:
       KIND: trap
-      SWIPE: up-margin
 # Match the cell label, not translated wording: an in-playground point must have a cell.
 - extendedWaitUntil:
     visible:
@@ -68,6 +70,7 @@ appId: de.loewenburg.catchme
       text: .*\b[A-F][1-6]\b.*
     timeout: 10000
 - tapOn:
+    point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: joker-confirm-trap
 - runFlow:
@@ -100,6 +103,7 @@ appId: de.loewenburg.catchme
 - takeScreenshot: de/09-joker-trap
 # Reopening keeps the placed, still-inactive trap and exhausted count.
 - tapOn:
+    point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: joker-back-to-list
 - runFlow:
@@ -108,6 +112,7 @@ appId: de.loewenburg.catchme
       TARGET_ID: joker-card-trap
       SWIPE: up
 - tapOn:
+    point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: joker-card-trap
 - runFlow:

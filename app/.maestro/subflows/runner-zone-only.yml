@@ -8,6 +8,7 @@ appId: de.loewenburg.catchme
       TARGET_ID: joker-back-to-list
       SWIPE: down
 - tapOn:
+    point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: joker-back-to-list
 - runFlow:
@@ -16,6 +17,7 @@ appId: de.loewenburg.catchme
       TARGET_ID: joker-card-zoneOnly
       SWIPE: up
 - tapOn:
+    point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: joker-card-zoneOnly
 - runFlow:
@@ -34,14 +36,15 @@ appId: de.loewenburg.catchme
       TARGET_ID: joker-use-zoneOnly
       SWIPE: up
 - tapOn:
+    point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: joker-use-zoneOnly
 - runFlow:
     file: scroll-to-joker-confirm.yml
     env:
       KIND: zoneOnly
-      SWIPE: up
 - tapOn:
+    point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: joker-confirm-zoneOnly
 - runFlow:
@@ -69,9 +72,11 @@ appId: de.loewenburg.catchme
 - takeScreenshot: de/11-joker-zone-only
 # Reopening keeps the use history and exhausted shared allowance.
 - tapOn:
+    point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: joker-back-to-list
 - tapOn:
+    point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: joker-card-zoneOnly
 - assertVisible:
@@ -92,6 +97,7 @@ appId: de.loewenburg.catchme
       TARGET_ID: joker-back-to-list
       SWIPE: down
 - tapOn:
+    point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: joker-back-to-list
 - runFlow:
@@ -100,6 +106,7 @@ appId: de.loewenburg.catchme
       TARGET_ID: joker-card-fakePosition
       SWIPE: up
 - tapOn:
+    point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: joker-card-fakePosition
 - runFlow:
@@ -118,11 +125,13 @@ appId: de.loewenburg.catchme
 - assertNotVisible:
     id: joker-use-fakePosition
 - tapOn:
+    point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: joker-pending-fakePosition
 - assertVisible:
     id: android:id/message
 - tapOn:
+    point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: android:id/button1
 - assertNotVisible:

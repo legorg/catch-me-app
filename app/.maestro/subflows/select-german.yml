@@ -7,12 +7,15 @@ appId: de.loewenburg.catchme
       platform: Android
     commands:
       - tapOn:
+          point: "50%, 50%"
           waitToSettleTimeoutMs: 500
           id: home-more
       - tapOn:
+          point: "50%, 50%"
           text: Language|Sprache
           waitToSettleTimeoutMs: 500
       - tapOn:
+          point: "50%, 50%"
           text: Deutsch
           waitToSettleTimeoutMs: 500
       - assertVisible:

@@ -15,11 +15,13 @@ appId: de.loewenburg.catchme
 - assertNotVisible:
     id: joker-detail-fakePosition
 - tapOn:
+    point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: game-catch
 - assertVisible:
     id: android:id/message
 - tapOn:
+    point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: android:id/button2
 - assertVisible:
@@ -27,11 +29,13 @@ appId: de.loewenburg.catchme
 - assertVisible:
     id: game-jokers
 - tapOn:
+    point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: game-catch
 - assertVisible:
     id: android:id/message
 - tapOn:
+    point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: android:id/button1
 - extendedWaitUntil:
@@ -101,6 +105,7 @@ appId: de.loewenburg.catchme
       TARGET_ID: result-home
       SWIPE: up
 - tapOn:
+    point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: result-home
 - assertVisible:

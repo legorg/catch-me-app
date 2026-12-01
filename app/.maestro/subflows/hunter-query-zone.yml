@@ -14,9 +14,11 @@ appId: de.loewenburg.catchme
       TARGET_ID: joker-back-to-list
       SWIPE: down
 - tapOn:
+    point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: joker-back-to-list
 - tapOn:
+    point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: joker-card-queryZone
 - assertVisible:
@@ -32,6 +34,7 @@ appId: de.loewenburg.catchme
       TARGET_ID: joker-use-queryZone
       SWIPE: up
 - tapOn:
+    point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: joker-use-queryZone
 - runFlow:
@@ -40,17 +43,18 @@ appId: de.loewenburg.catchme
       TARGET_ID: joker-cell-E4
       SWIPE: up
 - tapOn:
+    point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: joker-cell-E4
 - runFlow:
     file: scroll-to-joker-confirm.yml
     env:
       KIND: queryZone
-      SWIPE: up
 - assertVisible:
     id: joker-confirmation-queryZone
     text: .*E4.*
 - tapOn:
+    point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: joker-confirm-queryZone
 - runFlow:
@@ -86,9 +90,11 @@ appId: de.loewenburg.catchme
       LATITUDE: 52.565
       LONGITUDE: 13.42
 - tapOn:
+    point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: joker-back-to-list
 - tapOn:
+    point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: joker-card-queryZone
 - assertVisible:

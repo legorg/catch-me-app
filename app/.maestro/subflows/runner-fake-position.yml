@@ -3,6 +3,7 @@
 appId: de.loewenburg.catchme
 ---
 - tapOn:
+    point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: game-jokers
 - runFlow:
@@ -11,6 +12,7 @@ appId: de.loewenburg.catchme
       TARGET_ID: joker-card-fakePosition
       SWIPE: up
 - tapOn:
+    point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: joker-card-fakePosition
 - runFlow:
@@ -31,6 +33,7 @@ appId: de.loewenburg.catchme
       TARGET_ID: joker-use-fakePosition
       SWIPE: up
 - tapOn:
+    point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: joker-use-fakePosition
 - runFlow:
@@ -51,10 +54,9 @@ appId: de.loewenburg.catchme
     timeout: 2000
 # Scroll outside the embedded map so the selected point is not moved again.
 - runFlow:
-    file: scroll-to-joker-confirm.yml
+    file: scroll-to-map-joker-confirm.yml
     env:
       KIND: fakePosition
-      SWIPE: up-margin
 - extendedWaitUntil:
     visible:
       id: joker-confirmation-fakePosition
@@ -64,6 +66,7 @@ appId: de.loewenburg.catchme
     id: joker-confirmation-fakePosition
 - evalScript: ${output.fakePositionCell = maestro.copiedText.match(/\b[A-F][1-6]\b/)[0]}
 - tapOn:
+    point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: joker-confirm-fakePosition
 - runFlow:
@@ -93,6 +96,7 @@ appId: de.loewenburg.catchme
 - takeScreenshot: de/12-joker-fake-position
 # Reopening preserves the personally spent use and the chosen cell.
 - tapOn:
+    point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: joker-back-to-list
 - runFlow:
@@ -101,6 +105,7 @@ appId: de.loewenburg.catchme
       TARGET_ID: joker-card-fakePosition
       SWIPE: up
 - tapOn:
+    point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: joker-card-fakePosition
 - runFlow:

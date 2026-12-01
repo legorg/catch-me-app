@@ -13,10 +13,15 @@ appId: de.loewenburg.catchme
     permissions:
       all: allow
 - tapOn:
+    point: "50%, 50%"
     id: home-more
 # The native menu's entries have no IDs: "Language" in either language, then the language's own name.
-- tapOn: Language|Sprache
-- tapOn: ${LANGUAGE_NAME}
+- tapOn:
+    text: Language|Sprache
+    point: "50%, 50%"
+- tapOn:
+    text: ${LANGUAGE_NAME}
+    point: "50%, 50%"
 - extendedWaitUntil:
     visible:
       id: home-join
@@ -24,6 +29,7 @@ appId: de.loewenburg.catchme
 - takeScreenshot: ${LANGUAGE}/01-home
 
 - tapOn:
+    point: "50%, 50%"
     id: home-create
 - runFlow:
     file: ../../subflows/wait-accepting-location-accuracy.yml
@@ -102,13 +108,16 @@ appId: de.loewenburg.catchme
       NAME: Emil
 
 - tapOn:
+    point: "50%, 50%"
     id: home-join-code
 - inputText: ${output.game.runnerCode}
 - tapOn:
+    point: "50%, 50%"
     id: home-name
 - inputText: Mia
 - hideKeyboard
 - tapOn:
+    point: "50%, 50%"
     id: home-join
 - runFlow:
     file: ../../subflows/wait-accepting-location-accuracy.yml

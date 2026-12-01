@@ -41,6 +41,7 @@ appId: de.loewenburg.catchme
       enabled: true
     timeout: 30000
 - tapOn:
+    point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: lobby-ready
 # On slow emulators the tap itself can outlast the 10-second countdown, so only the
