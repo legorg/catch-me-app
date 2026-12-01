@@ -1,0 +1,15 @@
+# Scroll outside the map to preserve the picked point. Android can report a clipped
+# button as fully visible, so move it clear of the gesture bar before tapping.
+appId: de.loewenburg.catchme
+---
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: joker-confirm-${KIND}
+      SWIPE: up-margin
+- runFlow:
+    file: swipe.yml
+    env:
+      SWIPE: up-margin
+- assertVisible:
+    id: joker-confirm-${KIND}
