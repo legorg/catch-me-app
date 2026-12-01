@@ -172,7 +172,7 @@ jobs:
           revision="$(sha256sum "$ANDROID_HOME/emulator/source.properties" "$ANDROID_HOME/system-images/android-35/google_apis/x86_64/source.properties" | sha256sum | cut -d ' ' -f1)"
           echo "revision=$revision" >> "$GITHUB_OUTPUT"
 
-      # Bump v1 when changing AVD settings. Do not fall back to incompatible snapshots.
+      # The cached device must already be in German when the gameplay flows launch.
       - name: Restore clean emulator snapshot
         id: avd-cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -181,7 +181,7 @@ jobs:
             ~/.android/avd/test.avd/
             ~/.android/avd/test.ini
             ~/.android/adb*
-          key: avd-v1-${{ runner.os }}-${{ runner.arch }}-api35-google_apis-x86_64-pixel_6-${{ steps.emulator-sdk.outputs.revision }}
+          key: avd-v2-de-DE-${{ runner.os }}-${{ runner.arch }}-api35-google_apis-x86_64-pixel_6-${{ steps.emulator-sdk.outputs.revision }}
 
       - name: Generate clean emulator snapshot
         if: steps.avd-cache.outputs.cache-hit != 'true'
@@ -194,8 +194,10 @@ jobs:
           avd-name: test
           force-avd-creation: false
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot-load -no-snapshot-save
-          script: adb -s emulator-5554 emu avd snapshot save default_boot
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot-load -no-snapshot-save -change-locale de-DE
+          script: |
+            timeout 90s bash -c 'until adb -s emulator-5554 shell am get-config | grep -Eq "^config: ([^- ]+-)*de-rDE-"; do sleep 1; done'
+            adb -s emulator-5554 emu avd snapshot save default_boot
 
       - name: Wait for snapshot emulator to stop
         if: steps.avd-cache.outputs.cache-hit != 'true'
@@ -238,6 +240,7 @@ jobs:
           # The action runs each line on its own, so every command fits on one line.
           # maestro-runner writes report.json (per-step timings), junit-report.xml and its log to maestro-results/runner.
           script: |
+            adb -s emulator-5554 shell am get-config | grep -E '^config: ([^- ]+-)*de-rDE-'
             adb install android/app/build/outputs/apk/release/app-release.apk
             if [ "$E2E_RUNNER" = maestro ]; then maestro test .maestro/ --format junit --output maestro-results/report.xml --debug-output maestro-results/debug --test-output-dir maestro-results/debug --flatten-debug-output; else maestro-runner --device emulator-5554 --driver "${E2E_RUNNER#maestro-runner-}" --no-ansi test --output maestro-results/runner --flatten .maestro/; fi
 

@@ -53,6 +53,11 @@ appId: de.loewenburg.catchme
 - assertVisible:
     id: joker-confirmation-queryZone
     text: .*E4.*
+# Android may report the button as fully visible while its center is in the gesture bar.
+- runFlow:
+    file: swipe.yml
+    env:
+      SWIPE: up
 - tapOn:
     point: "50%, 50%"
     waitToSettleTimeoutMs: 500

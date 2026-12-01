@@ -1,22 +1,26 @@
-# The language is kept only while the app runs. Select it after each clean launch.
-# Native menu entries have no test IDs, so their language labels are matched by text.
+# CI starts in German; local Android devices may start in English. Reading the heading
+# avoids waiting for an absent language label and also waits for the home screen to load.
 appId: de.loewenburg.catchme
 ---
 - runFlow:
     when:
       platform: Android
     commands:
-      - tapOn:
-          point: "50%, 50%"
-          waitToSettleTimeoutMs: 500
-          id: home-more
-      - tapOn:
-          point: "50%, 50%"
-          text: Language|Sprache
-          waitToSettleTimeoutMs: 500
-      - tapOn:
-          point: "50%, 50%"
-          text: Deutsch
-          waitToSettleTimeoutMs: 500
-      - assertVisible:
-          id: home-join
+      - copyTextFrom: "Join a game|Einem Spiel beitreten"
+      - runFlow:
+          when:
+            true: ${maestro.copiedText !== 'Einem Spiel beitreten'}
+          commands:
+            - tapOn:
+                point: "50%, 50%"
+                waitToSettleTimeoutMs: 500
+                id: home-more
+            - tapOn:
+                point: "50%, 50%"
+                text: Language|Sprache
+                waitToSettleTimeoutMs: 500
+            - tapOn:
+                point: "50%, 50%"
+                text: Deutsch
+                waitToSettleTimeoutMs: 500
+            - assertVisible: "Einem Spiel beitreten"
