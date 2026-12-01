@@ -4,17 +4,28 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      # Trial: the same flows with maestro-runner (no JVM, no fixed Maestro waits per tap).
+      runner:
+        description: Test runner
+        type: choice
+        default: maestro
+        options:
+          - maestro
+          - maestro-runner-uiautomator2
+          - maestro-runner-devicelab
 
 permissions:
   contents: read
 
+# Per runner, so trial runs with different runners do not cancel each other.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.runner || 'maestro' }}
   cancel-in-progress: true
 
 jobs:
   android:
-    name: Android E2E (Maestro)
+    name: Android E2E (${{ inputs.runner || 'maestro' }})
     runs-on: ubuntu-latest
     timeout-minutes: 60
     defaults:
@@ -28,6 +39,11 @@ jobs:
       MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED: "true"
       MAESTRO_VERSION: "2.13.0"
       MAESTRO_SHA256: ccc536679ed35e3a84b7e9e5c364f2371204c291fb331fec8c00e3e496dda5ff
+      E2E_RUNNER: ${{ inputs.runner || 'maestro' }}
+      MAESTRO_RUNNER_VERSION: "1.1.31"
+      MAESTRO_RUNNER_SHA256: a5c19b6eeea0b520a82d58a77a2d6355e4373871bdf7c2489decdbdb2dd08b0e
+      MAESTRO_RUNNER_NO_TELEMETRY: "1"
+      MAESTRO_RUNNER_NO_UPDATE_CHECK: "1"
       # The emulator reaches the runner's localhost at 10.0.2.2.
       EXPO_PUBLIC_API_URL: http://10.0.2.2:8080
       # Allows that plain-HTTP address in the release APK (app/app.config.js).
@@ -95,10 +111,18 @@ jobs:
 
           (
             cd "$RUNNER_TEMP"
-            curl -fsSL -o maestro.zip "https://github.com/mobile-dev-inc/Maestro/releases/download/cli-${MAESTRO_VERSION}/maestro.zip"
-            echo "${MAESTRO_SHA256}  maestro.zip" | sha256sum -c -
-            unzip -q maestro.zip
-            echo "${RUNNER_TEMP}/maestro/bin" >> "$GITHUB_PATH"
+            if [ "$E2E_RUNNER" = maestro ]; then
+              curl -fsSL -o maestro.zip "https://github.com/mobile-dev-inc/Maestro/releases/download/cli-${MAESTRO_VERSION}/maestro.zip"
+              echo "${MAESTRO_SHA256}  maestro.zip" | sha256sum -c -
+              unzip -q maestro.zip
+              echo "${RUNNER_TEMP}/maestro/bin" >> "$GITHUB_PATH"
+            else
+              archive="maestro-runner-${MAESTRO_RUNNER_VERSION}-linux-amd64.tar.gz"
+              curl -fsSL -o "$archive" "https://github.com/devicelab-dev/maestro-runner/releases/download/v${MAESTRO_RUNNER_VERSION}/${archive}"
+              echo "${MAESTRO_RUNNER_SHA256}  ${archive}" | sha256sum -c -
+              tar -xzf "$archive"
+              echo "${RUNNER_TEMP}/maestro-runner/bin" >> "$GITHUB_PATH"
+            fi
           ) > "$RUNNER_TEMP/maestro-install.log" 2>&1 &
           maestro_pid=$!
 
@@ -212,12 +236,14 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot-save
           working-directory: app
           # The action runs each line on its own, so every command fits on one line.
+          # maestro-runner writes report.json (per-step timings), junit-report.xml and its log to maestro-results/runner.
           script: |
             adb install android/app/build/outputs/apk/release/app-release.apk
-            maestro test .maestro/ --format junit --output maestro-results/report.xml --debug-output maestro-results/debug --test-output-dir maestro-results/debug --flatten-debug-output
+            if [ "$E2E_RUNNER" = maestro ]; then maestro test .maestro/ --format junit --output maestro-results/report.xml --debug-output maestro-results/debug --test-output-dir maestro-results/debug --flatten-debug-output; else maestro-runner --device emulator-5554 --driver "${E2E_RUNNER#maestro-runner-}" --no-ansi test --output maestro-results/runner --flatten .maestro/; fi
 
       # Explicit screenshots are in the regular test run's debug artifacts, not a second run.
-      # Flatten <flow>/takeScreenshot/de/<name>.png into de/<name>.png.
+      # Flatten <flow>/takeScreenshot/de/<name>.png into de/<name>.png. maestro-runner instead
+      # writes them relative to the flow file, into .maestro/de/.
       - name: Collect store screenshots
         working-directory: app
         run: |
@@ -227,6 +253,10 @@ jobs:
             mkdir -p "store-screenshots-out/$language"
             cp "$file" "store-screenshots-out/$language/"
           done
+          if [ -d .maestro/de ]; then
+            mkdir -p store-screenshots-out/de
+            cp .maestro/de/*.png store-screenshots-out/de/
+          fi
           for name in 01-home 02-create 03-lobby 04-game-runner 05-game-hunter 06-joker-show-runners 07-joker-query-zone 08-joker-compass 09-joker-trap 10-joker-show-hunters 11-joker-zone-only 12-joker-fake-position 13-game-result; do
             test -s "store-screenshots-out/de/$name.png"
           done
