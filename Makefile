@@ -20,6 +20,10 @@ android-prod::
 ios-prod::
 	EXPO_PUBLIC_API_URL=$(PROD_API_URL) nix develop --command npm --prefix app run ios:prod
 
+# Maestro flows on a visible iOS simulator. Reruns without app changes: make e2e E2E_BUILD_APP=0.
+e2e::
+	nix develop --command bash scripts/e2e-ios.sh
+
 clean::
 	nix develop --command npm --prefix app run clean
 
