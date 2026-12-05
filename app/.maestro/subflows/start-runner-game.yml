@@ -26,14 +26,7 @@ appId: de.loewenburg.catchme
     env:
       CODE: ${output.game.runnerCode}
       NAME: E2E Runner
-# Swipe between the map and the pinned footer: a swipe on the map pans the map, one on the
-# footer does not scroll.
-- runFlow:
-    file: swipe-until-visible.yml
-    env:
-      TARGET_ID: lobby-ready
-      SWIPE: lobby-up
-# Ready stays blocked (shown as disabled) until the app has reported its position at the
+# Ready is in the pinned footer, always in view. It stays blocked (shown as disabled) until the app has reported its position at the
 # start; tap it once it is enabled, since tapping again would make the runner not ready.
 - extendedWaitUntil:
     visible:
@@ -51,6 +44,7 @@ appId: de.loewenburg.catchme
       id: lobby-countdown
     timeout: 10000
     optional: true
+- runFlow: accept-notifications.yml
 - extendedWaitUntil:
     visible:
       id: game-catch

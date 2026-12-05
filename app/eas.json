@@ -21,7 +21,8 @@
         "ascAppId": "6836268484"
       },
       "android": {
-        "track": "beta"
+        "track": "alpha",
+        "releaseStatus": "draft"
       }
     }
   }

@@ -36,7 +36,12 @@ appId: de.loewenburg.catchme
     waitToSettleTimeoutMs: 500
     id: lobby-hunter-team-name
 - inputText: E2E Team
-- hideKeyboard
+# iOS: the button stays above the keyboard, and hideKeyboard costs about 5 s there.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
 - tapOn:
     point: "50%, 50%"
     waitToSettleTimeoutMs: 500
@@ -67,6 +72,7 @@ appId: de.loewenburg.catchme
     point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: lobby-ready
+- runFlow: subflows/accept-notifications.yml
 # An active hunter's bar: the jokers and the "more" menu (with drawing), but no runner actions.
 # Do not require observing the countdown: a slow emulator can miss its short display.
 - extendedWaitUntil:

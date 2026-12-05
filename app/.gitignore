@@ -17,6 +17,9 @@ expo-env.d.ts
 *.key
 *.mobileprovision
 
+# Local EAS store builds
+/build/
+
 # Metro
 .metro-health-check*
 

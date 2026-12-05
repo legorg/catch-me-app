@@ -25,9 +25,7 @@ appId: de.loewenburg.catchme
       - waitForAnimationToEnd:
           timeout: 2000
       - takeScreenshot: de/03-lobby
-# Swipe between the map and the pinned footer: a swipe on the map pans the map, one on the
-# footer does not scroll. Checked with `visible`, which Maestro answers at once (see
-# subflows/swipe-until-visible.yml; the row has no id of its own, so it is matched by text here).
+# Like subflows/swipe-until-visible.yml, but the row has no id of its own, so it is matched by text.
 - evalScript: ${output.apiHunterVisible = false}
 - repeat:
     while:
@@ -35,18 +33,18 @@ appId: de.loewenburg.catchme
     times: 10
     commands:
       - runFlow:
-          when:
-            visible:
-              text: .*API Hunter.*
+          optional: true
           commands:
+            - extendedWaitUntil:
+                visible:
+                  text: .*API Hunter.*
+                timeout: 300
             - evalScript: ${output.apiHunterVisible = true}
       - runFlow:
           when:
             true: ${!output.apiHunterVisible}
-          commands:
-            - swipe:
-                waitToSettleTimeoutMs: 500
-                start: 50%, 75%
-                end: 50%, 58%
+          file: subflows/swipe.yml
+          env:
+            SWIPE: lobby-up
 - assertVisible:
     text: .*API Hunter.*

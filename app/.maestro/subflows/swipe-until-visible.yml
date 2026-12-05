@@ -1,6 +1,9 @@
 # Swipes (see swipe.yml for SWIPE) until the element with id TARGET_ID is visible, at most 10 times.
-# Checks `visible`, not `notVisible`: Maestro answers `visible` at once for a shown element, while
-# `notVisible` waits up to 7 s for a shown element to disappear, on every check.
+# Checks with a 300 ms extendedWaitUntil in an optional runFlow (~1 s when absent): a `when: visible`
+# condition waits up to 7 s for an absent element, and `notVisible` up to 7 s for a shown one.
+# lobby-up: on iOS the lobby's content scrolls under the frosted footer, where Maestro still counts it
+# as visible (a tap there hits the footer's buttons). So the target must start above the footer's
+# status, and one more swipe moves its whole row clear of the footer.
 appId: de.loewenburg.catchme
 ---
 - evalScript: ${output.swipeTargetVisible = false}
@@ -11,13 +14,29 @@ appId: de.loewenburg.catchme
     commands:
       - runFlow:
           when:
-            visible:
-              id: ${TARGET_ID}
+            true: ${SWIPE !== 'lobby-up'}
+          optional: true
           commands:
+            - extendedWaitUntil:
+                visible:
+                  id: ${TARGET_ID}
+                timeout: 300
             - evalScript: ${output.swipeTargetVisible = true}
       - runFlow:
           when:
-            true: ${!output.swipeTargetVisible}
+            true: ${SWIPE === 'lobby-up'}
+          optional: true
+          commands:
+            - extendedWaitUntil:
+                visible:
+                  id: ${TARGET_ID}
+                  above:
+                    id: lobby-status
+                timeout: 300
+            - evalScript: ${output.swipeTargetVisible = true}
+      - runFlow:
+          when:
+            true: ${!output.swipeTargetVisible || SWIPE === 'lobby-up'}
           file: swipe.yml
           env:
             SWIPE: ${SWIPE}

@@ -20,6 +20,20 @@ android-prod::
 ios-prod::
 	EXPO_PUBLIC_API_URL=$(PROD_API_URL) nix develop --command npm --prefix app run ios:prod
 
+
+release: android-release ios-release
+
+# Store builds on this machine instead of the EAS servers, so they don't use up the build quota.
+# Submitted to closed testing: the Play "alpha" track and TestFlight (see app/eas.json).
+# The API URL and Maps key come from the "production" environment on EAS, not PROD_API_URL.
+android-release::
+	nix develop --command bash -c 'cd app && npx eas build -p android --profile production --local --output build/catch-me.aab'
+	nix develop --command bash -c 'cd app && npx eas submit -p android --profile production --path build/catch-me.aab'
+
+ios-release::
+	nix develop --command bash -c 'cd app && npx eas build -p ios --profile production --local --output build/catch-me.ipa'
+	nix develop --command bash -c 'cd app && npx eas submit -p ios --profile production --path build/catch-me.ipa'
+
 # Maestro flows on a visible iOS simulator. Reruns without app changes: make e2e E2E_BUILD_APP=0.
 e2e::
 	nix develop --command bash scripts/e2e-ios.sh

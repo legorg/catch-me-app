@@ -1,0 +1,16 @@
+# iOS: accepts the notification prompt the game screen shows on its first start (after clearState).
+# Maestro's iOS driver accepts it on its own (permissions all: allow) only by the English text
+# "Would Like to Send You Notifications", so in a German simulator it stays up, covers the game and
+# even outlives the next flow's reinstall. Android grants the permission at launch.
+appId: de.loewenburg.catchme
+---
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - extendedWaitUntil:
+          visible:
+            text: .*(Mitteilungen senden|Send You Notifications).*
+          timeout: 30000
+      - tapOn:
+          text: Erlauben|Allow

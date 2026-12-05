@@ -2,8 +2,9 @@
 # - up: inside a bottom sheet, from 90 % to 60 % of the height, revealing content further down.
 # - down: inside a bottom sheet, from 60 % to 90 %, back towards its top.
 # - up-margin: like up, on the right margin, so an embedded map is not panned.
-# - lobby-up: from 75 % to 58 %, between the lobby's map and its pinned footer (a swipe on the
-#   map pans it, one on the footer does not scroll).
+# - lobby-up: from 70 % to 45 %, starting between the lobby's map and its pinned footer (a swipe on
+#   the map pans it, one on the footer does not scroll). Not lower: a hunter's two-line status
+#   raises the iOS footer's top to about 75 %.
 appId: de.loewenburg.catchme
 ---
 - assertTrue: ${['up', 'down', 'up-margin', 'lobby-up'].includes(SWIPE)}
@@ -37,5 +38,5 @@ appId: de.loewenburg.catchme
     commands:
       - swipe:
           waitToSettleTimeoutMs: 500
-          start: 50%, 75%
-          end: 50%, 58%
+          start: 50%, 70%
+          end: 50%, 45%

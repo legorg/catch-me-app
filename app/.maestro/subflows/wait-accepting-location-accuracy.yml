@@ -1,32 +1,47 @@
 # Waits until the element with id TARGET_ID is visible. Meanwhile it accepts Google Play
 # services' "Location Accuracy" dialog, which expo-location's high-accuracy tracking shows
 # once per device while that setting is off; real users see and accept it the same way.
-# Checks the target with `visible` first, which Maestro answers at once once it is shown.
+# iOS has no such dialog, so there it only waits.
+# Checks with bounded waits, not `when: visible` (see swipe-until-visible.yml).
 appId: de.loewenburg.catchme
 ---
-- evalScript: ${output.locationTargetVisible = false}
-- repeat:
-    while:
-      true: ${!output.locationTargetVisible}
-    times: 30
+- runFlow:
+    when:
+      platform: iOS
     commands:
-      - runFlow:
-          when:
-            visible:
-              id: ${TARGET_ID}
-          commands:
-            - evalScript: ${output.locationTargetVisible = true}
-      - runFlow:
-          when:
+      - extendedWaitUntil:
+          visible:
+            id: ${TARGET_ID}
+          timeout: 30000
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - evalScript: ${output.locationTargetVisible = false}
+      - repeat:
+          while:
             true: ${!output.locationTargetVisible}
+          times: 30
           commands:
             - runFlow:
-                when:
-                  visible:
-                    id: com.google.android.gms:id/message
+                optional: true
                 commands:
+                  # Returns as soon as the target shows; the long wait keeps the loop's total patience.
+                  - extendedWaitUntil:
+                      visible:
+                        id: ${TARGET_ID}
+                      timeout: 5000
+                  - evalScript: ${output.locationTargetVisible = true}
+            - runFlow:
+                when:
+                  true: ${!output.locationTargetVisible}
+                optional: true
+                commands:
+                  - extendedWaitUntil:
+                      visible:
+                        id: com.google.android.gms:id/message
+                      timeout: 300
                   - tapOn:
-                      point: "50%, 50%"
                       waitToSettleTimeoutMs: 500
                       id: android:id/button1
 - assertVisible:

@@ -4,8 +4,10 @@ appId: de.loewenburg.catchme
 - setLocation:
     latitude: 52.475
     longitude: 13.405
+# clearKeychain: see subflows/join-game.yml.
 - launchApp:
     clearState: true
+    clearKeychain: true
     permissions:
       all: allow
 - extendedWaitUntil:

@@ -1,8 +1,11 @@
 # Starts the app with a clean state and joins the game with CODE as NAME, up to the lobby.
 appId: de.loewenburg.catchme
 ---
+# iOS keeps the player session (expo-secure-store, in the Keychain) across clearState's
+# reinstall; without clearKeychain the app resumes the previous run's lobby.
 - launchApp:
     clearState: true
+    clearKeychain: true
     permissions:
       all: allow
 - runFlow: select-german.yml
@@ -16,7 +19,12 @@ appId: de.loewenburg.catchme
     waitToSettleTimeoutMs: 500
     id: home-name
 - inputText: ${NAME}
-- hideKeyboard
+# iOS: the join button stays above the keyboard, and hideKeyboard costs about 5 s there.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
 - tapOn:
     point: "50%, 50%"
     waitToSettleTimeoutMs: 500
@@ -27,8 +35,7 @@ appId: de.loewenburg.catchme
       # The status is pinned and visible even if the player's roster row is below the footer.
       TARGET_ID: lobby-status
 # Hunters are listed below the runners, so their own row may need scrolling before it is visible.
-# Keep the swipe between the square map and pinned footer, not on either of them.
-# Checked with `visible`, which Maestro answers at once (see swipe-until-visible.yml).
+# Checked with a short wait, not `when: visible` (see swipe-until-visible.yml).
 - evalScript: ${output.lobbyMeVisible = false}
 - repeat:
     while:
@@ -36,10 +43,12 @@ appId: de.loewenburg.catchme
     times: 10
     commands:
       - runFlow:
-          when:
-            visible:
-              id: lobby-me
+          optional: true
           commands:
+            - extendedWaitUntil:
+                visible:
+                  id: lobby-me
+                timeout: 300
             - evalScript: ${output.lobbyMeVisible = true}
       - runFlow:
           when:
@@ -50,9 +59,9 @@ appId: de.loewenburg.catchme
                 file: wait-accepting-location-accuracy.yml
                 env:
                   TARGET_ID: lobby-status
-            - swipe:
-                waitToSettleTimeoutMs: 500
-                start: 50%, 75%
-                end: 50%, 58%
+            - runFlow:
+                file: swipe.yml
+                env:
+                  SWIPE: lobby-up
 - assertVisible:
     id: lobby-me
