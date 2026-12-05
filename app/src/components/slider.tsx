@@ -21,6 +21,7 @@ type Props = {
   disabled?: boolean;
   /** Android: no tick marks, for many steps (e.g. every second of a game), which Material would draw one by one. */
   continuous?: boolean;
+  testID?: string;
 };
 
 /**
@@ -33,11 +34,11 @@ const snapTo = (value: number, min: number, step: number, onChange: (value: numb
 };
 
 /** A titled native slider (Material 3 on Android, SwiftUI on iOS); the value snaps to whole steps. */
-export default function Slider({ title, label, valueText, value, min, max, step, onChange, disabled = false, continuous = false }: Props) {
+export default function Slider({ title, label, valueText, value, min, max, step, onChange, disabled = false, continuous = false, testID }: Props) {
   const onValueChange = snapTo(value, min, step, onChange);
   return (
     // Labelled like the other form fields (e.g. the joker allowances): plain text above the control.
-    <View style={shared.gapTiny}>
+    <View style={shared.gapTiny} testID={testID}>
       <View style={styles.header}>
         <Text style={shared.text}>{title}</Text>
         <Text style={[shared.text, shared.accentText]}>{valueText}</Text>

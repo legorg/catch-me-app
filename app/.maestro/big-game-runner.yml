@@ -1,6 +1,7 @@
-# A big game from a runner's view: 3 more runners and 12 hunters in 3 teams play through the API.
-# The per-game test clock skips the countdown and the 30 minutes to the first reveal, which must
-# show the hunters where the app's real location tracking put its runner.
+# A big game from a runner's view, played to its end: 3 more runners and 12 hunters in 3 teams play
+# through the API, simulated on the game's test clock (see simulate in players.js), with a reveal
+# every 10 minutes. The hunters must see where the app's real location tracking put its runner;
+# the app's runner then walks to the stop, finishes last, and the result shows the game.
 appId: de.loewenburg.catchme
 ---
 # The route's start (see players.js): Ready needs a recent report from there.
@@ -11,6 +12,7 @@ appId: de.loewenburg.catchme
     file: scripts/players.js
     env:
       ACTION: create
+      REVEAL_MINUTES: 10
 - runScript:
     file: scripts/players.js
     env:
@@ -49,16 +51,12 @@ appId: de.loewenburg.catchme
     visible:
       id: game-catch
     timeout: 30000
+# 45 minutes of the crowd's game in a few seconds; every crowd runner finishes or is caught.
 - runScript:
     file: scripts/players.js
     env:
-      ACTION: spread
-- runScript:
-    file: scripts/players.js
-    env:
-      ACTION: clock
-      NAME: Jonas
-      SECONDS: 1800
+      ACTION: simulate
+      MINUTES: 45
 # The crowd's runners are Jonas, Lea and Mia; Noah is its first hunter.
 - runScript:
     file: scripts/players.js
@@ -66,6 +64,106 @@ appId: de.loewenburg.catchme
       ACTION: expect
       NAME: Noah
       EXPECT: state.players.some((p) => p.name === 'Tim' && p.reveals && p.reveals.some((r) => r.kind === 'position'))
+- runScript:
+    file: scripts/players.js
+    env:
+      ACTION: expect
+      NAME: Noah
+      EXPECT: state.players.filter((p) => p.team === 'runner' && p.name !== 'Tim').every((p) => p.runner.status !== 'active')
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: ${maestro.platform}/de/16-big-game-runner
+
+# The app's runner, the last one still running, walks to the stop (see players.js): finishing
+# needs a fresh report from within 50 m of it.
+- travel:
+    points:
+      - "52.475, 13.405"
+      - "52.49, 13.395"
+      - "52.51, 13.412"
+      - "52.53, 13.398"
+      - "52.55, 13.41"
+      - "52.565, 13.405"
+    # Meters per second: about 11 s, inside travel's fixed 15 s wait.
+    speed: 1000
+- extendedWaitUntil:
+    visible:
+      id: game-finish
+      enabled: true
+    timeout: 30000
+- tapOn:
+    point: "50%, 50%"
+    waitToSettleTimeoutMs: 500
+    id: game-finish
+# The native confirmation's buttons have no IDs.
+- tapOn:
+    text: Ja, Ziel erreicht|Yes, target reached
+- extendedWaitUntil:
+    visible:
+      id: result-replay-clock
+    timeout: 30000
+- runScript:
+    file: scripts/players.js
+    env:
+      ACTION: expect
+      NAME: Noah
+      EXPECT: state.status === 'ended'
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: ${maestro.platform}/de/17-big-game-result
+
+# The app's runner's outcome below the replay map. The crowd's outcomes come from the simulation
+# and were checked above; rows share their ID, so this one is found by its name.
+- evalScript: ${output.timRowVisible = false}
+- repeat:
+    while:
+      true: ${!output.timRowVisible}
+    times: 10
+    commands:
+      - runFlow:
+          optional: true
+          commands:
+            - extendedWaitUntil:
+                visible:
+                  id: result-runner-finished-name
+                  text: Tim
+                timeout: 300
+            - evalScript: ${output.timRowVisible = true}
+      - runFlow:
+          when:
+            true: ${!output.timRowVisible}
+          file: subflows/swipe.yml
+          env:
+            SWIPE: up
+- assertVisible:
+    id: result-runner-finished-name
+    text: Tim
+- runFlow:
+    file: subflows/swipe-until-visible.yml
+    env:
+      TARGET_ID: result-hunter-name
+      SWIPE: up
+- assertVisible:
+    id: result-hunter-name
+    text: Noah
+- assertVisible:
+    id: result-hunter-value
+    text: Alpha
+- runFlow:
+    file: subflows/swipe-until-visible.yml
+    env:
+      TARGET_ID: timeline-gameEnded
+      SWIPE: up
+- assertVisible:
+    id: timeline-runnerFinished
+    text: .*Tim.*
+- assertVisible:
+    id: timeline-gameEnded
+- runFlow:
+    file: subflows/swipe-until-visible.yml
+    env:
+      TARGET_ID: result-game-id
+      SWIPE: up
+- assertVisible:
+    id: result-game-id
+    text: ${output.game.sessionId}

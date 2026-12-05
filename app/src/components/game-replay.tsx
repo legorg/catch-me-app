@@ -39,7 +39,7 @@ function ReplayClock({ replay, startsAt }: { replay: Replay; startsAt: string })
   return (
     <Slider title={t('replay.clockTime', { time: formatReplayTime(startsAt, at) })} label={t('replay.scrubber')}
       valueText={t('replay.time', { at: formatDuration(Math.floor(at / SECOND)), total: formatDuration(Math.floor(duration / SECOND)) })}
-      value={at} min={0} max={duration} step={SECOND} continuous onChange={seek} />
+      value={at} min={0} max={duration} step={SECOND} continuous onChange={seek} testID="result-replay-clock" />
   );
 }
 
