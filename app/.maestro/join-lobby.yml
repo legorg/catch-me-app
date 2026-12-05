@@ -4,20 +4,24 @@ appId: de.loewenburg.catchme
 - setLocation:
     latitude: 52.475
     longitude: 13.405
-- runScript: scripts/create-game.js
 - runScript:
-    file: scripts/join-player.js
+    file: scripts/players.js
     env:
-      CODE: ${output.game.hunterCode}
+      ACTION: create
+- runScript:
+    file: scripts/players.js
+    env:
+      ACTION: join
       NAME: API Hunter
+      TEAM: hunter
 - runFlow:
     file: subflows/join-game.yml
     env:
       CODE: ${output.game.runnerCode}
-      NAME: E2E Runner
+      NAME: Tim
 - assertVisible:
     id: lobby-me
-    text: .*E2E Runner.*
+    text: .*Tim.*
 - runFlow:
     when:
       platform: Android

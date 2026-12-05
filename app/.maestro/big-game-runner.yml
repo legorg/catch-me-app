@@ -1,0 +1,71 @@
+# A big game from a runner's view: 3 more runners and 12 hunters in 3 teams play through the API.
+# The per-game test clock skips the countdown and the 30 minutes to the first reveal, which must
+# show the hunters where the app's real location tracking put its runner.
+appId: de.loewenburg.catchme
+---
+# The route's start (see players.js): Ready needs a recent report from there.
+- setLocation:
+    latitude: 52.475
+    longitude: 13.405
+- runScript:
+    file: scripts/players.js
+    env:
+      ACTION: create
+- runScript:
+    file: scripts/players.js
+    env:
+      ACTION: crowd
+      RUNNERS: 3
+      HUNTERS: 12
+      TEAMS: 3
+- runFlow:
+    file: subflows/join-game.yml
+    env:
+      CODE: ${output.game.runnerCode}
+      NAME: Tim
+- extendedWaitUntil:
+    visible:
+      id: lobby-ready
+      enabled: true
+    timeout: 30000
+# The crowd only now: once everybody is ready, the countdown starts.
+- runScript:
+    file: scripts/players.js
+    env:
+      ACTION: ready-crowd
+- tapOn:
+    point: "50%, 50%"
+    waitToSettleTimeoutMs: 500
+    id: lobby-ready
+# Everybody is ready now; skip the countdown.
+- runScript:
+    file: scripts/players.js
+    env:
+      ACTION: clock
+      NAME: Jonas
+      SECONDS: 11
+- runFlow: subflows/accept-notifications.yml
+- extendedWaitUntil:
+    visible:
+      id: game-catch
+    timeout: 30000
+- runScript:
+    file: scripts/players.js
+    env:
+      ACTION: spread
+- runScript:
+    file: scripts/players.js
+    env:
+      ACTION: clock
+      NAME: Jonas
+      SECONDS: 1800
+# The crowd's runners are Jonas, Lea and Mia; Noah is its first hunter.
+- runScript:
+    file: scripts/players.js
+    env:
+      ACTION: expect
+      NAME: Noah
+      EXPECT: state.players.some((p) => p.name === 'Tim' && p.reveals && p.reveals.some((r) => r.kind === 'position'))
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: ${maestro.platform}/de/16-big-game-runner

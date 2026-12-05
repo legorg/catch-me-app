@@ -1,0 +1,130 @@
+# A big game from a hunter's view: 4 runners and 12 hunters in 3 teams play through the API, the
+# app's hunter joins team Alpha. The per-game test clock skips the countdown and the 30 minutes to
+# the first reveal. The app's show-runners joker must reach its own team, and only that team.
+appId: de.loewenburg.catchme
+---
+# Team Alpha's corner, north of the center (see spread in players.js).
+- setLocation:
+    latitude: 52.546
+    longitude: 13.407
+- runScript:
+    file: scripts/players.js
+    env:
+      ACTION: create
+- runScript:
+    file: scripts/players.js
+    env:
+      ACTION: crowd
+      RUNNERS: 4
+      HUNTERS: 12
+      TEAMS: 3
+- runFlow:
+    file: subflows/join-game.yml
+    env:
+      CODE: ${output.game.hunterCode}
+      NAME: Lennard
+- runFlow:
+    file: subflows/create-hunter-team.yml
+    env:
+      TEAM: Alpha
+- extendedWaitUntil:
+    visible:
+      id: lobby-ready
+      enabled: true
+    timeout: 30000
+# The crowd only now: once everybody is ready, the countdown starts.
+- runScript:
+    file: scripts/players.js
+    env:
+      ACTION: ready-crowd
+- tapOn:
+    point: "50%, 50%"
+    waitToSettleTimeoutMs: 500
+    id: lobby-ready
+# Everybody is ready now; skip the countdown.
+- runScript:
+    file: scripts/players.js
+    env:
+      ACTION: clock
+      NAME: Jonas
+      SECONDS: 11
+- runFlow: subflows/accept-notifications.yml
+- extendedWaitUntil:
+    visible:
+      id: game-jokers
+    timeout: 30000
+- runScript:
+    file: scripts/players.js
+    env:
+      ACTION: spread
+- runScript:
+    file: scripts/players.js
+    env:
+      ACTION: clock
+      NAME: Jonas
+      SECONDS: 1800
+# Emma and Paul are crowd hunters in Alpha, Ben in Bravo (teams are dealt in turn).
+- runScript:
+    file: scripts/players.js
+    env:
+      ACTION: expect
+      NAME: Emma
+      EXPECT: state.players.filter((p) => p.team === 'runner' && p.reveals && p.reveals.length > 0).length === 4
+# The app picks up the reveal with its next poll.
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: ${maestro.platform}/de/14-big-game-hunter
+
+- tapOn:
+    point: "50%, 50%"
+    waitToSettleTimeoutMs: 500
+    id: game-jokers
+- tapOn:
+    point: "50%, 50%"
+    waitToSettleTimeoutMs: 500
+    id: joker-card-showRunners
+# Expand the sheet first: iOS counts buttons clipped by the half-height sheet as visible, and a
+# tap on them misses. Swipes stay inside the sheet, never on the map above it.
+- runFlow:
+    file: subflows/swipe.yml
+    env:
+      SWIPE: up
+- runFlow:
+    file: subflows/swipe-until-visible.yml
+    env:
+      TARGET_ID: joker-use-showRunners
+      SWIPE: up
+- tapOn:
+    point: "50%, 50%"
+    waitToSettleTimeoutMs: 500
+    id: joker-use-showRunners
+# Inside the sheet: scrollUntilVisible would swipe from the screen's center, on iOS the map above it.
+- runFlow:
+    file: subflows/swipe-until-visible.yml
+    env:
+      TARGET_ID: joker-confirm-showRunners
+      SWIPE: up
+- tapOn:
+    point: "50%, 50%"
+    waitToSettleTimeoutMs: 500
+    id: joker-confirm-showRunners
+- runFlow:
+    file: subflows/swipe-until-visible.yml
+    env:
+      TARGET_ID: joker-position
+      SWIPE: up
+- runScript:
+    file: scripts/players.js
+    env:
+      ACTION: expect
+      NAME: Paul
+      EXPECT: state.jokers.find((j) => j.kind === 'showRunners').uses.length === 1
+- runScript:
+    file: scripts/players.js
+    env:
+      ACTION: expect
+      NAME: Ben
+      EXPECT: state.jokers.find((j) => j.kind === 'showRunners').uses.length === 0
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: ${maestro.platform}/de/15-big-game-show-runners

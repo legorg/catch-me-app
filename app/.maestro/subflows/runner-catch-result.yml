@@ -51,7 +51,7 @@ appId: de.loewenburg.catchme
       SWIPE: up
 - assertVisible:
     id: result-runner-caught-name
-    text: E2E Runner
+    text: Tim
 - assertVisible:
     id: result-runner-caught-value
 - assertNotVisible:
@@ -83,7 +83,7 @@ appId: de.loewenburg.catchme
       SWIPE: up
 - assertVisible:
     id: timeline-runnerCaught
-    text: .*E2E Runner.*
+    text: .*Tim.*
 - runFlow:
     file: swipe-until-visible.yml
     env:

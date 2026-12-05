@@ -54,7 +54,7 @@ appId: de.loewenburg.catchme
       SWIPE: up
 - assertVisible:
     id: joker-zone-only-used
-    text: .*E2E Runner.*
+    text: .*Tim.*
 - runFlow:
     file: swipe-until-visible.yml
     env:
@@ -89,7 +89,7 @@ appId: de.loewenburg.catchme
       SWIPE: up
 - assertVisible:
     id: joker-zone-only-used
-    text: .*E2E Runner.*
+    text: .*Tim.*
 # The other reveal joker stays unspent but cannot start until this runner's next reveal.
 - runFlow:
     file: swipe-until-visible.yml

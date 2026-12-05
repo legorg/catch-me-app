@@ -2,22 +2,28 @@
 # GPS is set at the route start and reported by the app's real tracking.
 appId: de.loewenburg.catchme
 ---
-- runScript: ../scripts/create-game.js
 - runScript:
-    file: ../scripts/join-player.js
+    file: ../scripts/players.js
     env:
-      CODE: ${output.game.hunterCode}
+      ACTION: create
+- runScript:
+    file: ../scripts/players.js
+    env:
+      ACTION: join
       NAME: API Hunter
+      TEAM: hunter
 - runScript:
-    file: ../scripts/set-hunter-team.js
+    file: ../scripts/players.js
     env:
+      ACTION: team
       NAME: API Hunter
       TEAM: API Team
 - runScript:
-    file: ../scripts/set-ready.js
+    file: ../scripts/players.js
     env:
+      ACTION: ready
       NAME: API Hunter
-# The route's start from create-game.js.
+# The route's start from players.js.
 - setLocation:
     latitude: 52.475
     longitude: 13.405
@@ -25,7 +31,7 @@ appId: de.loewenburg.catchme
     file: join-game.yml
     env:
       CODE: ${output.game.runnerCode}
-      NAME: E2E Runner
+      NAME: Tim
 # Ready is in the pinned footer, always in view. It stays blocked (shown as disabled) until the app has reported its position at the
 # start; tap it once it is enabled, since tapping again would make the runner not ready.
 - extendedWaitUntil:

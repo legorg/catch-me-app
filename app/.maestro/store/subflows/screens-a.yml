@@ -4,7 +4,7 @@
 # and the language picked before every screen.
 appId: de.loewenburg.catchme
 ---
-# The route's start from create-game.js; the map and the lobby open there.
+# The route's start from players.js; the map and the lobby open there.
 - setLocation:
     latitude: 52.4751
     longitude: 13.4049
@@ -43,70 +43,77 @@ appId: de.loewenburg.catchme
 - back
 
 # A lobby with two ready runners at the start and two hunter teams.
-- runScript: ../../scripts/create-game.js
 - runScript:
-    file: ../../scripts/join-player.js
+    file: ../../scripts/players.js
     env:
-      CODE: ${output.game.runnerCode}
+      ACTION: create
+- runScript:
+    file: ../../scripts/players.js
+    env:
+      ACTION: join
       NAME: Jonas
+      TEAM: runner
 - runScript:
-    file: ../../scripts/join-player.js
+    file: ../../scripts/players.js
     env:
-      CODE: ${output.game.runnerCode}
+      ACTION: join
       NAME: Lea
+      TEAM: runner
+# Ready a few meters apart, so both markers show.
 - runScript:
-    file: ../../scripts/report-position.js
+    file: ../../scripts/players.js
     env:
+      ACTION: ready
       NAME: Jonas
       LATITUDE: 52.4753
       LONGITUDE: 13.4054
 - runScript:
-    file: ../../scripts/report-position.js
+    file: ../../scripts/players.js
     env:
+      ACTION: ready
       NAME: Lea
       LATITUDE: 52.4747
       LONGITUDE: 13.4045
 - runScript:
-    file: ../../scripts/set-ready.js
+    file: ../../scripts/players.js
     env:
-      NAME: Jonas
-- runScript:
-    file: ../../scripts/set-ready.js
-    env:
-      NAME: Lea
-- runScript:
-    file: ../../scripts/join-player.js
-    env:
-      CODE: ${output.game.hunterCode}
+      ACTION: join
       NAME: Paul
+      TEAM: hunter
 - runScript:
-    file: ../../scripts/set-hunter-team.js
+    file: ../../scripts/players.js
     env:
+      ACTION: team
       NAME: Paul
       TEAM: Alpha
 - runScript:
-    file: ../../scripts/join-player.js
+    file: ../../scripts/players.js
     env:
-      CODE: ${output.game.hunterCode}
+      ACTION: join
       NAME: Sophie
+      TEAM: hunter
 - runScript:
-    file: ../../scripts/set-hunter-team.js
+    file: ../../scripts/players.js
     env:
+      ACTION: team
       NAME: Sophie
       TEAM: Alpha
 - runScript:
-    file: ../../scripts/join-player.js
+    file: ../../scripts/players.js
     env:
-      CODE: ${output.game.hunterCode}
+      ACTION: join
       NAME: Emil
+      TEAM: hunter
 - runScript:
-    file: ../../scripts/set-hunter-team.js
+    file: ../../scripts/players.js
     env:
+      ACTION: team
       NAME: Emil
       TEAM: Bravo
 - runScript:
-    file: ../../scripts/set-ready.js
+    file: ../../scripts/players.js
     env:
+      ACTION: ready
       NAME: Emil
 
 - tapOn:

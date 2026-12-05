@@ -76,7 +76,7 @@ appId: de.loewenburg.catchme
       SWIPE: up
 - assertVisible:
     id: joker-fake-position-used
-    text: .*E2E Runner.*${output.fakePositionCell}.*
+    text: .*Tim.*${output.fakePositionCell}.*
 - runFlow:
     file: swipe-until-visible.yml
     env:
@@ -123,4 +123,4 @@ appId: de.loewenburg.catchme
       SWIPE: up
 - assertVisible:
     id: joker-fake-position-used
-    text: .*E2E Runner.*${output.fakePositionCell}.*
+    text: .*Tim.*${output.fakePositionCell}.*

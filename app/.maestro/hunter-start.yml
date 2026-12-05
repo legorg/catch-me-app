@@ -5,68 +5,40 @@ appId: de.loewenburg.catchme
 - setLocation:
     latitude: 52.52
     longitude: 13.405
-- runScript: scripts/create-game.js
 - runScript:
-    file: scripts/join-player.js
+    file: scripts/players.js
     env:
-      CODE: ${output.game.runnerCode}
+      ACTION: create
+- runScript:
+    file: scripts/players.js
+    env:
+      ACTION: join
       NAME: API Runner
+      TEAM: runner
 - runFlow:
     file: subflows/join-game.yml
     env:
       CODE: ${output.game.hunterCode}
-      NAME: E2E Hunter
+      NAME: Lennard
 - assertVisible:
     id: lobby-me
-    text: .*E2E Hunter.*
+    text: .*Lennard.*
 - assertNotVisible:
     id: lobby-hunter-team-selected
-# Scroll the content, not the map or pinned footer, to reach team creation.
 - runFlow:
-    file: subflows/swipe-until-visible.yml
+    file: subflows/create-hunter-team.yml
     env:
-      TARGET_ID: lobby-hunter-new-team
-      SWIPE: lobby-up
-- tapOn:
-    point: "50%, 50%"
-    waitToSettleTimeoutMs: 500
-    id: lobby-hunter-new-team
-- tapOn:
-    point: "50%, 50%"
-    waitToSettleTimeoutMs: 500
-    id: lobby-hunter-team-name
-- inputText: E2E Team
-# iOS: the button stays above the keyboard, and hideKeyboard costs about 5 s there.
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - hideKeyboard
-- tapOn:
-    point: "50%, 50%"
-    waitToSettleTimeoutMs: 500
-    id: lobby-hunter-create-team
-- extendedWaitUntil:
-    visible:
-      id: lobby-hunter-team-selected
-      text: .*E2E Team.*
-    timeout: 10000
+      TEAM: E2E Team
 - extendedWaitUntil:
     visible:
       id: lobby-ready
       enabled: true
     timeout: 30000
-# Report right before readying the runner: the start report must be at most 30 s old.
-# Keep the runner unready throughout app launch and team creation.
+# Ready the runner only now: its start report must be at most 30 s old when the game starts.
 - runScript:
-    file: scripts/report-position.js
+    file: scripts/players.js
     env:
-      NAME: API Runner
-      LATITUDE: 52.475
-      LONGITUDE: 13.405
-- runScript:
-    file: scripts/set-ready.js
-    env:
+      ACTION: ready
       NAME: API Runner
 - tapOn:
     point: "50%, 50%"

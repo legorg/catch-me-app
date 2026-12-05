@@ -1,10 +1,11 @@
 # Continues after show runners, with its detail sheet still open. One default queryZone use.
-# The synthetic report lies safely inside E4 of create-game.js's unrotated 6x6 playground.
+# The synthetic report lies safely inside E4 of players.js's unrotated 6x6 playground.
 appId: de.loewenburg.catchme
 ---
 - runScript:
-    file: ../scripts/report-position.js
+    file: ../scripts/players.js
     env:
+      ACTION: position
       NAME: API Runner
       LATITUDE: 52.50
       LONGITUDE: 13.42
@@ -89,8 +90,9 @@ appId: de.loewenburg.catchme
 - takeScreenshot: de/07-joker-query-zone
 # Move the runner out of E4. The historical answer must still describe the moment of use.
 - runScript:
-    file: ../scripts/report-position.js
+    file: ../scripts/players.js
     env:
+      ACTION: position
       NAME: API Runner
       LATITUDE: 52.565
       LONGITUDE: 13.42

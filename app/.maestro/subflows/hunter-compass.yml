@@ -3,8 +3,9 @@
 appId: de.loewenburg.catchme
 ---
 - runScript:
-    file: ../scripts/report-position.js
+    file: ../scripts/players.js
     env:
+      ACTION: position
       NAME: API Runner
       LATITUDE: 52.55
       LONGITUDE: 13.405
