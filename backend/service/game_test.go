@@ -63,6 +63,23 @@ func (r *memoryRepository) UpdateLobbyByToken(ctx context.Context, hash game.Tok
 	return r.update(func(l game.Lobby) bool { _, ok := l.PlayerByToken(hash); return ok }, change)
 }
 
+func (r *memoryRepository) SessionIDByJoinCode(ctx context.Context, code game.JoinCode) (game.SessionID, error) {
+	return r.sessionID(func(l game.Lobby) bool { _, ok := l.Game.JoinCodes.TeamFor(code); return ok })
+}
+
+func (r *memoryRepository) SessionIDByToken(ctx context.Context, hash game.TokenHash) (game.SessionID, error) {
+	return r.sessionID(func(l game.Lobby) bool { _, ok := l.PlayerByToken(hash); return ok })
+}
+
+func (r *memoryRepository) sessionID(match func(game.Lobby) bool) (game.SessionID, error) {
+	for id, stored := range r.lobbies {
+		if match(stored) {
+			return id, nil
+		}
+	}
+	return game.SessionID{}, game.ErrNotFound
+}
+
 func (r *memoryRepository) update(match func(game.Lobby) bool, change func(*game.Lobby) error) (game.Lobby, error) {
 	r.calls++
 	if r.err != nil {

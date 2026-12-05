@@ -28,6 +28,15 @@ func NewHandler(games *controller.GameController) http.Handler {
 	})
 }
 
+// WithTestClock adds POST /api/test/clock in front of handler. It stays out of
+// operations, so neither the OpenAPI document nor the app's client know it.
+func WithTestClock(handler http.Handler, clock *controller.ClockController) http.Handler {
+	mux := http.NewServeMux()
+	mux.HandleFunc("/api/test/clock", clock.Advance)
+	mux.Handle("/", handler)
+	return mux
+}
+
 // statusRecorder remembers the status code written by a handler for request logging.
 type statusRecorder struct {
 	http.ResponseWriter

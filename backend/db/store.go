@@ -264,6 +264,25 @@ func (s *Store) UpdateLobbyByToken(ctx context.Context, hash game.TokenHash, now
 	return s.updateLobby(ctx, now, change, "id = (SELECT game_id FROM players WHERE token_hash = ?)", hash.String())
 }
 
+func (s *Store) SessionIDByJoinCode(ctx context.Context, code game.JoinCode) (game.SessionID, error) {
+	return sessionID(s.db.WithContext(ctx).Model(&gameRow{}).Where("runner_code = ? OR hunter_code = ? OR spectator_code = ?", code.String(), code.String(), code.String()), "id")
+}
+
+func (s *Store) SessionIDByToken(ctx context.Context, hash game.TokenHash) (game.SessionID, error) {
+	return sessionID(s.db.WithContext(ctx).Model(&playerRow{}).Where("token_hash = ?", hash.String()), "game_id")
+}
+
+func sessionID(query *gorm.DB, column string) (game.SessionID, error) {
+	var ids []string
+	if err := query.Limit(1).Pluck(column, &ids).Error; err != nil {
+		return game.SessionID{}, fmt.Errorf("select game: %w", err)
+	}
+	if len(ids) == 0 {
+		return game.SessionID{}, game.ErrNotFound
+	}
+	return game.ParseSessionID(ids[0])
+}
+
 func (s *Store) updateLobby(ctx context.Context, now time.Time, change func(*game.Lobby) error, where string, args ...any) (game.Lobby, error) {
 	var lobby game.Lobby
 	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {

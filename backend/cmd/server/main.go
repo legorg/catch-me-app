@@ -32,6 +32,8 @@ func main() {
 	googlePlacesAPIKey := flag.String("google-places-api-key", os.Getenv("GOOGLE_MAPS_KEY"), "Google Places API (New) key used to find landmarks for generated game routes (env GOOGLE_MAPS_KEY); without it, only routes chosen on the map work")
 	skipDefault, _ := strconv.ParseBool(os.Getenv("TEST_SKIP_START_POSITION_CHECK"))
 	skipStartPositionCheck := flag.Bool("test-skip-start-position-check", skipDefault, "Development only: bypass runner Ready and finish position checks; keep real location updates (env TEST_SKIP_START_POSITION_CHECK)")
+	testClockDefault, _ := strconv.ParseBool(os.Getenv("TEST_CLOCK"))
+	testClock := flag.Bool("test-clock", testClockDefault, "Development only: serve POST /api/test/clock, which moves the time of the caller's game forward (env TEST_CLOCK)")
 	healthcheck := flag.Bool("healthcheck", false, "Probe GET /health on -addr and exit 0 if healthy (container HEALTHCHECK; the runtime image has no shell or curl)")
 	flag.Parse()
 
@@ -45,7 +47,7 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	if err := run(ctx, *addr, *dbPath, *googlePlacesAPIKey, *skipStartPositionCheck); err != nil {
+	if err := run(ctx, *addr, *dbPath, *googlePlacesAPIKey, *skipStartPositionCheck, *testClock); err != nil {
 		slog.Error("server failed", "err", err)
 		os.Exit(1)
 	}
@@ -69,7 +71,7 @@ func probeHealth(addr string) int {
 	return 0
 }
 
-func run(ctx context.Context, addr, dbPath, googlePlacesAPIKey string, skipStartPositionCheck bool) error {
+func run(ctx context.Context, addr, dbPath, googlePlacesAPIKey string, skipStartPositionCheck, testClock bool) error {
 	if googlePlacesAPIKey == "" {
 		slog.Warn("no Google Places API key: generated routes are unavailable; only routes chosen on the map work")
 	}
@@ -88,8 +90,13 @@ func run(ctx context.Context, addr, dbPath, googlePlacesAPIKey string, skipStart
 	games := service.NewGameService(store, googleplaces.NewClient(googleplaces.DefaultBaseURL, googlePlacesAPIKey, ""), skipStartPositionCheck)
 	go deleteExpiredGames(ctx, games)
 
+	handler := api.NewHandler(controller.NewGameController(games))
+	if testClock {
+		slog.Warn("TEST MODE: POST /api/test/clock moves a game's time")
+		handler = api.WithTestClock(handler, controller.NewClockController(games))
+	}
 	server := &http.Server{
-		Handler:           api.NewHandler(controller.NewGameController(games)),
+		Handler:           handler,
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		// Above the service's 8-second budget for landmark lookups, below the app's 15-second wait.

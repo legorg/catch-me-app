@@ -828,3 +828,25 @@ func boundsCenter(b game.Bounds) game.Coordinates {
 	c, _ := game.ParseCoordinates((b.North+b.South)/2, (b.East+b.West)/2)
 	return c
 }
+
+func TestSessionIDLookups(t *testing.T) {
+	store := open(t, ":memory:")
+	saved := create(t, store)
+	_, token := join(t, store, saved.JoinCodes.Hunter, "Ada", saved.CreatedAt)
+	ctx := context.Background()
+	for name, lookup := range map[string]func() (game.SessionID, error){
+		"spectator code": func() (game.SessionID, error) { return store.SessionIDByJoinCode(ctx, saved.JoinCodes.Spectator) },
+		"token":          func() (game.SessionID, error) { return store.SessionIDByToken(ctx, token.Hash()) },
+	} {
+		if id, err := lookup(); err != nil || id != saved.SessionID {
+			t.Errorf("by %s: %v, %v; want %v", name, id, err, saved.SessionID)
+		}
+	}
+	unknownCode, _ := game.ParseJoinCode("000000")
+	if _, err := store.SessionIDByJoinCode(ctx, unknownCode); !errors.Is(err, game.ErrNotFound) {
+		t.Errorf("unknown code: %v, want ErrNotFound", err)
+	}
+	if _, err := store.SessionIDByToken(ctx, game.NewPlayerToken().Hash()); !errors.Is(err, game.ErrNotFound) {
+		t.Errorf("unknown token: %v, want ErrNotFound", err)
+	}
+}

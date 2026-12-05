@@ -33,6 +33,10 @@ type GameRepository interface {
 	// save atomically. A nil change only loads.
 	UpdateLobbyByJoinCode(context.Context, game.JoinCode, time.Time, func(*game.Lobby) error) (game.Lobby, error)
 	UpdateLobbyByToken(context.Context, game.TokenHash, time.Time, func(*game.Lobby) error) (game.Lobby, error)
+	// SessionIDBy* find the game of a join code or player token, for the test
+	// clocks (see AdvanceClock); unknown ones return game.ErrNotFound.
+	SessionIDByJoinCode(context.Context, game.JoinCode) (game.SessionID, error)
+	SessionIDByToken(context.Context, game.TokenHash) (game.SessionID, error)
 	// DeleteGamesBefore deletes games that ended before cutoff, or, if they
 	// never ended, started (or, if never started, were created) before cutoff,
 	// with all their data, plus orphaned rows.
@@ -51,6 +55,7 @@ type GameService struct {
 	skipStartPositionCheck bool
 	// Tests shorten these.
 	edgeTimeout, routeTimeout time.Duration
+	clocks                    testClocks
 }
 
 // NewGameService creates the service. skipStartPositionCheck is the
@@ -184,7 +189,7 @@ func (s *GameService) Create(ctx context.Context, center game.Coordinates, cellS
 // Join adds a player to the team of the join code. The returned token is
 // shown to the player once; only its hash is stored.
 func (s *GameService) Join(ctx context.Context, code game.JoinCode, name game.PlayerName) (PlayerView, game.PlayerToken, error) {
-	now, token := s.now(), game.NewPlayerToken()
+	now, token := s.nowForJoinCode(ctx, code), game.NewPlayerToken()
 	var me game.Player
 	lobby, err := s.repository.UpdateLobbyByJoinCode(ctx, code, now, func(l *game.Lobby) error {
 		var err error
@@ -301,7 +306,8 @@ func (s *GameService) DeleteExpiredGames(ctx context.Context) error {
 }
 
 func (s *GameService) updateAsPlayer(ctx context.Context, token game.PlayerToken, change func(*game.Lobby, game.Player, time.Time) error) (PlayerView, error) {
-	now, hash := s.now(), token.Hash()
+	hash := token.Hash()
+	now := s.nowForToken(ctx, hash)
 	lobby, err := s.repository.UpdateLobbyByToken(ctx, hash, now, func(l *game.Lobby) error {
 		if change == nil {
 			return nil
