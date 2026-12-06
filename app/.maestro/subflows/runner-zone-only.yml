@@ -20,14 +20,17 @@ appId: de.loewenburg.catchme
     point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: joker-card-zoneOnly
+- runFlow: expand-sheet.yml
 - runFlow:
     file: swipe-until-visible.yml
     env:
       TARGET_ID: joker-back-to-list
       SWIPE: down
-- assertVisible:
-    id: joker-count-zoneOnly
-    text: 1/1
+- runFlow:
+    file: joker-count.yml
+    env:
+      KIND: zoneOnly
+      COUNT: 1/1
 - assertNotVisible:
     id: joker-zone-only-used
 - runFlow:
@@ -60,16 +63,19 @@ appId: de.loewenburg.catchme
     env:
       TARGET_ID: joker-back-to-list
       SWIPE: down
-- assertVisible:
-    id: joker-count-zoneOnly
-    text: 0/1
+- runFlow:
+    file: joker-count.yml
+    env:
+      KIND: zoneOnly
+      COUNT: 0/1
 - assertNotVisible:
     id: joker-use-zoneOnly
 - assertNotVisible:
     id: joker-confirm-zoneOnly
-- waitForAnimationToEnd:
-    timeout: 2000
-- takeScreenshot: de/11-joker-zone-only
+- runFlow:
+    file: screenshot.yml
+    env:
+      NAME: 11-joker-zone-only
 # Reopening keeps the use history and exhausted shared allowance.
 - tapOn:
     point: "50%, 50%"
@@ -79,9 +85,12 @@ appId: de.loewenburg.catchme
     point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: joker-card-zoneOnly
-- assertVisible:
-    id: joker-count-zoneOnly
-    text: 0/1
+- runFlow: expand-sheet.yml
+- runFlow:
+    file: joker-count.yml
+    env:
+      KIND: zoneOnly
+      COUNT: 0/1
 - runFlow:
     file: swipe-until-visible.yml
     env:
@@ -109,14 +118,17 @@ appId: de.loewenburg.catchme
     point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: joker-card-fakePosition
+- runFlow: expand-sheet.yml
 - runFlow:
     file: swipe-until-visible.yml
     env:
       TARGET_ID: joker-back-to-list
       SWIPE: down
-- assertVisible:
-    id: joker-count-fakePosition
-    text: 1/1
+- runFlow:
+    file: joker-count.yml
+    env:
+      KIND: fakePosition
+      COUNT: 1/1
 - runFlow:
     file: swipe-until-visible.yml
     env:
@@ -128,12 +140,10 @@ appId: de.loewenburg.catchme
     point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: joker-pending-fakePosition
-- assertVisible:
-    id: android:id/message
-- tapOn:
-    point: "50%, 50%"
-    waitToSettleTimeoutMs: 500
-    id: android:id/button1
+- runFlow:
+    file: alert.yml
+    env:
+      TEXT: OK
 - assertNotVisible:
     id: joker-confirm-fakePosition
 - assertNotVisible:
@@ -143,6 +153,8 @@ appId: de.loewenburg.catchme
     env:
       TARGET_ID: joker-back-to-list
       SWIPE: down
-- assertVisible:
-    id: joker-count-fakePosition
-    text: 1/1
+- runFlow:
+    file: joker-count.yml
+    env:
+      KIND: fakePosition
+      COUNT: 1/1

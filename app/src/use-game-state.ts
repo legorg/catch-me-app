@@ -17,10 +17,12 @@ export function goHome() {
   router.replace('/');
 }
 
-/** Replace the entire gameplay stack, including an open joker modal. */
+/**
+ * Replace the entire gameplay stack, including an open joker modal. The session stays, so the app
+ * reopens this result until the player goes home from it (returnFromResult).
+ */
 export function goToGameResult(sessionId: string) {
   void stopBackgroundSharing();
-  playerSession.clear(); // Do not resume the ended game when returning home.
   // Joining replaces the lobby/game screen, so the stack may already be at its root.
   if (router.canDismiss()) router.dismissAll();
   router.replace(gameResultRoute(sessionId));

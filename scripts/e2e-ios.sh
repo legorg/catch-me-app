@@ -60,12 +60,18 @@ if [[ "${E2E_BUILD_APP:-1}" != 0 ]]; then
     --configuration Release --device "$udid" --no-bundler
 fi
 
-echo "==> Running Maestro (results: app/maestro-results/)"
-rm -rf maestro-results
+# A folder of its own, so an Android run at the same time keeps its results.
+results=maestro-results/ios
+echo "==> Running Maestro (results: app/$results/)"
+rm -rf "$results"
 status=0
 MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED=true \
   maestro --device "$udid" test ${E2E_FLOWS:-.maestro/} -e API_URL="$api_url" \
-  --format junit --output maestro-results/report.xml \
-  --debug-output maestro-results/debug --test-output-dir maestro-results/debug --flatten-debug-output || status=$?
-cp "$work/backend.log" maestro-results/backend.log
+  --format junit --output "$results/report.xml" \
+  --debug-output "$results/debug" --test-output-dir "$results/debug" --flatten-debug-output || status=$?
+cp "$work/backend.log" "$results/backend.log"
+# Overwrites only what this run took, so running a few flows keeps the other screenshots.
+mkdir -p maestro-screenshots/ios
+find "$results/debug" -path '*/takeScreenshot/ios/*' -name '*.png' -exec cp {} maestro-screenshots/ios/ \;
+echo "Screenshots: app/maestro-screenshots/ios/"
 exit "$status"

@@ -7,8 +7,8 @@ appId: de.loewenburg.catchme
     env:
       ACTION: position
       NAME: API Runner
-      LATITUDE: 52.50
-      LONGITUDE: 13.405
+      LATITUDE: 50.715
+      LONGITUDE: 7.063
 - tapOn:
     point: "50%, 50%"
     waitToSettleTimeoutMs: 500
@@ -21,11 +21,14 @@ appId: de.loewenburg.catchme
     point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: joker-card-showRunners
+- runFlow: expand-sheet.yml
 - assertVisible:
     id: joker-detail-showRunners
-- assertVisible:
-    id: joker-count-showRunners
-    text: 1/1
+- runFlow:
+    file: joker-count.yml
+    env:
+      KIND: showRunners
+      COUNT: 1/1
 - assertNotVisible:
     id: joker-position
     text: .*API Runner.*
@@ -62,16 +65,19 @@ appId: de.loewenburg.catchme
     env:
       TARGET_ID: joker-back-to-list
       SWIPE: down
-- assertVisible:
-    id: joker-count-showRunners
-    text: 0/1
+- runFlow:
+    file: joker-count.yml
+    env:
+      KIND: showRunners
+      COUNT: 0/1
 - assertNotVisible:
     id: joker-use-showRunners
 - assertNotVisible:
     id: joker-confirm-showRunners
-- waitForAnimationToEnd:
-    timeout: 2000
-- takeScreenshot: de/06-joker-show-runners
+- runFlow:
+    file: screenshot.yml
+    env:
+      NAME: 06-joker-show-runners
 # Reopening must keep the exhausted allowance and the same runner result.
 - tapOn:
     point: "50%, 50%"
@@ -81,9 +87,12 @@ appId: de.loewenburg.catchme
     point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: joker-card-showRunners
-- assertVisible:
-    id: joker-count-showRunners
-    text: 0/1
+- runFlow: expand-sheet.yml
+- runFlow:
+    file: joker-count.yml
+    env:
+      KIND: showRunners
+      COUNT: 0/1
 # The game's only position row; its text is asserted below.
 - runFlow:
     file: swipe-until-visible.yml

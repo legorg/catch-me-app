@@ -5,8 +5,8 @@ appId: de.loewenburg.catchme
 ---
 # Team Alpha's corner, north of the center (see spread in players.js).
 - setLocation:
-    latitude: 52.546
-    longitude: 13.407
+    latitude: 50.763
+    longitude: 7.1
 - runScript:
     file: scripts/players.js
     env:
@@ -73,7 +73,7 @@ appId: de.loewenburg.catchme
 # The app picks up the reveal with its next poll.
 - waitForAnimationToEnd:
     timeout: 5000
-- takeScreenshot: ${maestro.platform}/de/14-big-game-hunter
+- takeScreenshot: ${maestro.platform}/14-big-game-hunter
 
 - tapOn:
     point: "50%, 50%"
@@ -127,4 +127,4 @@ appId: de.loewenburg.catchme
       EXPECT: state.jokers.find((j) => j.kind === 'showRunners').uses.length === 0
 - waitForAnimationToEnd:
     timeout: 2000
-- takeScreenshot: ${maestro.platform}/de/15-big-game-show-runners
+- takeScreenshot: ${maestro.platform}/15-big-game-show-runners

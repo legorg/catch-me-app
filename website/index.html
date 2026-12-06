@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" data-platform="ios">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,6 +8,10 @@
   <meta name="theme-color" content="#293022">
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="stylesheet" href="styles.css">
+  <script>
+    // Before the first paint, so the screenshots do not switch while the page shows.
+    if (/Android/i.test(navigator.userAgent)) document.documentElement.dataset.platform = 'android';
+  </script>
 </head>
 <body>
   <header class="hero">
@@ -20,18 +24,24 @@
         <h1>Kommst du ins Ziel, <span class="highlight">bevor sie dich kriegen?</span></h1>
         <p class="lead">
           Das Outdoor-Spiel für dein Smartphone: Läufer schlagen sich quer durchs Gelände zum Ziel durch,
-          Jäger-Teams versuchen sie unterwegs abzufangen.
+          Jäger-Teams versuchen sie unterwegs abzufangen. Danach spielt das Replay das ganze Spiel noch einmal ab.
         </p>
         <div class="badges">
           <span class="badge"><span class="badge-dot"></span>Bald für Android und iOS</span>
         </div>
+        <div class="platform-switch" role="group" aria-label="Screenshots zeigen von">
+          <button type="button" data-set-platform="ios">iPhone</button>
+          <button type="button" data-set-platform="android">Android</button>
+        </div>
       </div>
       <div class="hero-phones reveal reveal-delay">
         <figure class="phone">
-          <img src="assets/screenshots/hunter.jpg" alt="Spielkarte aus Sicht eines Jägers">
+          <img class="shot-ios" src="assets/screenshots/ios/hunter.jpg" alt="Spielkarte aus Sicht eines Jägers">
+          <img class="shot-android" src="assets/screenshots/android/hunter.jpg" alt="Spielkarte aus Sicht eines Jägers">
         </figure>
         <figure class="phone">
-          <img src="assets/screenshots/runner.jpg" alt="Spielkarte aus Sicht eines Läufers">
+          <img class="shot-ios" src="assets/screenshots/ios/result.jpg" alt="Replay eines Spiels mit den Wegen aller Spieler">
+          <img class="shot-android" src="assets/screenshots/android/result.jpg" alt="Replay eines Spiels mit den Wegen aller Spieler">
         </figure>
       </div>
     </div>
@@ -92,7 +102,8 @@
       <div class="container">
         <div class="feature">
           <figure class="phone">
-            <img src="assets/screenshots/create.jpg" alt="Spielfeld auf der Karte festlegen" loading="lazy">
+            <img class="shot-ios" src="assets/screenshots/ios/create.jpg" alt="Spielfeld auf der Karte festlegen" loading="lazy">
+            <img class="shot-android" src="assets/screenshots/android/create.jpg" alt="Spielfeld auf der Karte festlegen" loading="lazy">
           </figure>
           <div>
             <p class="eyebrow">Spielfeld</p>
@@ -112,7 +123,8 @@
 
         <div class="feature">
           <figure class="phone">
-            <img src="assets/screenshots/lobby.jpg" alt="Lobby mit Beitrittscodes und Mitspielern" loading="lazy">
+            <img class="shot-ios" src="assets/screenshots/ios/lobby.jpg" alt="Lobby mit Beitrittscodes und Mitspielern" loading="lazy">
+            <img class="shot-android" src="assets/screenshots/android/lobby.jpg" alt="Lobby mit Beitrittscodes und Mitspielern" loading="lazy">
           </figure>
           <div>
             <p class="eyebrow">Lobby</p>
@@ -126,7 +138,8 @@
 
         <div class="feature">
           <figure class="phone">
-            <img src="assets/screenshots/joker-show-runners.jpg" alt="Joker: Läufer zeigen" loading="lazy">
+            <img class="shot-ios" src="assets/screenshots/ios/joker-show-runners.jpg" alt="Joker: Läufer zeigen" loading="lazy">
+            <img class="shot-android" src="assets/screenshots/android/joker-show-runners.jpg" alt="Joker: Läufer zeigen" loading="lazy">
           </figure>
           <div>
             <p class="eyebrow">Joker</p>
@@ -150,7 +163,8 @@
 
         <div class="feature">
           <figure class="phone">
-            <img src="assets/screenshots/result.jpg" alt="Spielergebnis mit Zeitleiste" loading="lazy">
+            <img class="shot-ios" src="assets/screenshots/ios/result.jpg" alt="Replay mit den Wegen aller Spieler" loading="lazy">
+            <img class="shot-android" src="assets/screenshots/android/result.jpg" alt="Replay mit den Wegen aller Spieler" loading="lazy">
           </figure>
           <div>
             <p class="eyebrow">Nach dem Spiel</p>
@@ -168,35 +182,60 @@
       <div class="container section-head">
         <p class="eyebrow">Galerie</p>
         <h2>So sieht die App aus</h2>
+        <div class="platform-switch" role="group" aria-label="Screenshots zeigen von">
+          <button type="button" data-set-platform="ios">iPhone</button>
+          <button type="button" data-set-platform="android">Android</button>
+        </div>
       </div>
       <div class="gallery">
         <figure>
-          <div class="phone"><img src="assets/screenshots/home.jpg" alt="" loading="lazy"></div>
+          <div class="phone">
+            <img class="shot-ios" src="assets/screenshots/ios/home.jpg" alt="" loading="lazy">
+            <img class="shot-android" src="assets/screenshots/android/home.jpg" alt="" loading="lazy">
+          </div>
           <figcaption>Startbildschirm</figcaption>
         </figure>
         <figure>
-          <div class="phone"><img src="assets/screenshots/runner.jpg" alt="" loading="lazy"></div>
+          <div class="phone">
+            <img class="shot-ios" src="assets/screenshots/ios/runner.jpg" alt="" loading="lazy">
+            <img class="shot-android" src="assets/screenshots/android/runner.jpg" alt="" loading="lazy">
+          </div>
           <figcaption>Läufer im Spiel</figcaption>
         </figure>
         <figure>
-          <div class="phone"><img src="assets/screenshots/hunter.jpg" alt="" loading="lazy"></div>
+          <div class="phone">
+            <img class="shot-ios" src="assets/screenshots/ios/hunter.jpg" alt="" loading="lazy">
+            <img class="shot-android" src="assets/screenshots/android/hunter.jpg" alt="" loading="lazy">
+          </div>
           <figcaption>Jäger im Spiel</figcaption>
         </figure>
         <figure>
-          <div class="phone"><img src="assets/screenshots/joker-query-zone.jpg" alt="" loading="lazy"></div>
+          <div class="phone">
+            <img class="shot-ios" src="assets/screenshots/ios/joker-query-zone.jpg" alt="" loading="lazy">
+            <img class="shot-android" src="assets/screenshots/android/joker-query-zone.jpg" alt="" loading="lazy">
+          </div>
           <figcaption>Joker: Zone abfragen</figcaption>
         </figure>
         <figure>
-          <div class="phone"><img src="assets/screenshots/joker-compass.jpg" alt="" loading="lazy"></div>
-          <figcaption>Joker: Kompass</figcaption>
+          <div class="phone">
+            <img class="shot-ios" src="assets/screenshots/ios/joker-trap.jpg" alt="" loading="lazy">
+            <img class="shot-android" src="assets/screenshots/android/joker-trap.jpg" alt="" loading="lazy">
+          </div>
+          <figcaption>Joker: Falle</figcaption>
         </figure>
         <figure>
-          <div class="phone"><img src="assets/screenshots/joker-show-hunters.jpg" alt="" loading="lazy"></div>
+          <div class="phone">
+            <img class="shot-ios" src="assets/screenshots/ios/joker-show-hunters.jpg" alt="" loading="lazy">
+            <img class="shot-android" src="assets/screenshots/android/joker-show-hunters.jpg" alt="" loading="lazy">
+          </div>
           <figcaption>Joker: Jäger zeigen</figcaption>
         </figure>
         <figure>
-          <div class="phone"><img src="assets/screenshots/joker-zone-only.jpg" alt="" loading="lazy"></div>
-          <figcaption>Joker: Nur die Zone zeigen</figcaption>
+          <div class="phone">
+            <img class="shot-ios" src="assets/screenshots/ios/joker-fake-position.jpg" alt="" loading="lazy">
+            <img class="shot-android" src="assets/screenshots/android/joker-fake-position.jpg" alt="" loading="lazy">
+          </div>
+          <figcaption>Joker: Falsche Position</figcaption>
         </figure>
       </div>
     </section>
@@ -218,5 +257,18 @@
       <p>Catch me! ist ein privates Hobbyprojekt. · <a href="datenschutz.html">Datenschutz</a></p>
     </div>
   </footer>
+  <script>
+    const root = document.documentElement;
+    const show = (platform) => {
+      root.dataset.platform = platform;
+      for (const button of document.querySelectorAll('[data-set-platform]')) {
+        button.setAttribute('aria-pressed', String(button.dataset.setPlatform === platform));
+      }
+    };
+    for (const button of document.querySelectorAll('[data-set-platform]')) {
+      button.addEventListener('click', () => show(button.dataset.setPlatform));
+    }
+    show(root.dataset.platform);
+  </script>
 </body>
 </html>

@@ -6,8 +6,8 @@ appId: de.loewenburg.catchme
 ---
 # The route's start from players.js; the map and the lobby open there.
 - setLocation:
-    latitude: 52.4751
-    longitude: 13.4049
+    latitude: 50.6925
+    longitude: 7.0271
 # clearKeychain: see ../../subflows/join-game.yml.
 - launchApp:
     clearState: true
@@ -65,15 +65,15 @@ appId: de.loewenburg.catchme
     env:
       ACTION: ready
       NAME: Jonas
-      LATITUDE: 52.4753
-      LONGITUDE: 13.4054
+      LATITUDE: 50.6927
+      LONGITUDE: 7.0276
 - runScript:
     file: ../../scripts/players.js
     env:
       ACTION: ready
       NAME: Lea
-      LATITUDE: 52.4747
-      LONGITUDE: 13.4045
+      LATITUDE: 50.6921
+      LONGITUDE: 7.0268
 - runScript:
     file: ../../scripts/players.js
     env:

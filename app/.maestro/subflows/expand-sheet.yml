@@ -1,0 +1,10 @@
+# iOS: expands the half-height joker sheet. Its clipped buttons still count as visible there, and a
+# tap on them misses. Android's sheet needs no expanding.
+appId: de.loewenburg.catchme
+---
+- runFlow:
+    when:
+      platform: iOS
+    file: swipe.yml
+    env:
+      SWIPE: up

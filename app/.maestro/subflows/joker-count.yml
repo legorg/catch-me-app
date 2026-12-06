@@ -1,0 +1,18 @@
+# Checks the uses left on the open card of joker KIND, COUNT like 1/1. Android shows the count as a
+# text of its own; iOS only as part of the card's label ("title, status, count").
+appId: de.loewenburg.catchme
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertVisible:
+          id: joker-count-${KIND}
+          text: ${COUNT}
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - assertVisible:
+          id: joker-detail-${KIND}
+          text: .*${COUNT}

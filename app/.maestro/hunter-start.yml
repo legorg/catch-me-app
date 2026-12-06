@@ -3,8 +3,8 @@
 appId: de.loewenburg.catchme
 ---
 - setLocation:
-    latitude: 52.52
-    longitude: 13.405
+    latitude: 50.7374
+    longitude: 7.0982
 - runScript:
     file: scripts/players.js
     env:
@@ -58,13 +58,10 @@ appId: de.loewenburg.catchme
 - assertNotVisible:
     id: game-finish
 - runFlow:
-    when:
-      platform: Android
-    commands:
-      - waitForAnimationToEnd:
-          timeout: 2000
-      - takeScreenshot: de/05-game-hunter
-      - runFlow: subflows/hunter-show-runners.yml
-      - runFlow: subflows/hunter-query-zone.yml
-      - runFlow: subflows/hunter-compass.yml
-      - runFlow: subflows/hunter-trap.yml
+    file: subflows/screenshot.yml
+    env:
+      NAME: 05-game-hunter
+- runFlow: subflows/hunter-show-runners.yml
+- runFlow: subflows/hunter-query-zone.yml
+- runFlow: subflows/hunter-compass.yml
+- runFlow: subflows/hunter-trap.yml

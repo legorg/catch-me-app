@@ -6,8 +6,8 @@ appId: de.loewenburg.catchme
 ---
 # The route's start (see players.js): Ready needs a recent report from there.
 - setLocation:
-    latitude: 52.475
-    longitude: 13.405
+    latitude: 50.6924
+    longitude: 7.0272
 - runScript:
     file: scripts/players.js
     env:
@@ -72,20 +72,20 @@ appId: de.loewenburg.catchme
       EXPECT: state.players.filter((p) => p.team === 'runner' && p.name !== 'Tim').every((p) => p.runner.status !== 'active')
 - waitForAnimationToEnd:
     timeout: 5000
-- takeScreenshot: ${maestro.platform}/de/16-big-game-runner
+- takeScreenshot: ${maestro.platform}/16-big-game-runner
 
 # The app's runner, the last one still running, walks to the stop (see players.js): finishing
 # needs a fresh report from within 50 m of it.
 - travel:
     points:
-      - "52.475, 13.405"
-      - "52.49, 13.395"
-      - "52.51, 13.412"
-      - "52.53, 13.398"
-      - "52.55, 13.41"
-      - "52.565, 13.405"
+      - "50.6924, 7.0272"
+      - "50.7121, 7.0443"
+      - "50.7243, 7.0876"
+      - "50.7505, 7.1088"
+      - "50.7649, 7.1486"
+      - "50.7824, 7.1692"
     # Meters per second: about 11 s, inside travel's fixed 15 s wait.
-    speed: 1000
+    speed: 1350
 - extendedWaitUntil:
     visible:
       id: game-finish
@@ -108,9 +108,21 @@ appId: de.loewenburg.catchme
       ACTION: expect
       NAME: Noah
       EXPECT: state.status === 'ended'
+# The replay around minute 20 for the screenshot: play at 60x and pause from minute 17 on, as the
+# tap itself takes a few seconds while the map moves.
+- tapOn:
+    point: "50%, 50%"
+    text: Abspielen|Play
+- extendedWaitUntil:
+    visible:
+      text: "1[7-9]:\\d\\d / .*"
+    timeout: 60000
+- tapOn:
+    point: "50%, 50%"
+    text: Pause
 - waitForAnimationToEnd:
     timeout: 5000
-- takeScreenshot: ${maestro.platform}/de/17-big-game-result
+- takeScreenshot: ${maestro.platform}/17-big-game-result
 
 # The app's runner's outcome below the replay map. The crowd's outcomes come from the simulation
 # and were checked above; rows share their ID, so this one is found by its name.

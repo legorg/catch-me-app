@@ -33,14 +33,14 @@ const env = (name, fallback) => {
   throw new Error(ACTION + ' needs ' + name);
 };
 
-// Synthetic playground around Berlin's center: a 6x6 grid of 2000 m cells, from 52.466 to 52.574.
-const CENTER = { latitude: 52.52, longitude: 13.405 };
-// Start in the southern edge row, stop in the northern edge row.
-const ROUTE = { start: { latitude: 52.475, longitude: 13.405 }, stop: { latitude: 52.565, longitude: 13.405 } };
-// ASCII, so flows can type them: Maestro's inputText cannot type umlauts on Android.
+// Synthetic playground around Bonn's center: a 6x6 grid of 2000 m cells, from 50.683 to 50.791.
+const CENTER = { latitude: 50.7374, longitude: 7.0982 };
+// Diagonally from F1 to A6: the start must be in the southern edge row, the stop in the northern one.
+const ROUTE = { start: { latitude: 50.6924, longitude: 7.0272 }, stop: { latitude: 50.7824, longitude: 7.1692 } };
 // Hunters in meters per second: a jog or a bike when they chase, faster than any runner walks.
 const CHASE_SPEED = 3.5;
 const PATROL_SPEED = 2.2;
+// ASCII, so flows can type them: Maestro's inputText cannot type umlauts on Android.
 const TEAM_NAMES = ['Alpha', 'Bravo', 'Charlie', 'Delta', 'Echo', 'Foxtrot'];
 const NAMES = ['Jonas', 'Lea', 'Mia', 'Noah', 'Emma', 'Ben', 'Hanna', 'Paul', 'Lina', 'Finn', 'Clara', 'Elias',
   'Ida', 'Luis', 'Marie', 'Felix', 'Sophie', 'Anton', 'Nele', 'Oskar', 'Greta', 'Theo', 'Frieda', 'Karl'];
@@ -50,7 +50,9 @@ function call(method, path, token, body) {
   if (token) options.headers.Authorization = 'Bearer ' + token;
   // Maestro's HTTP client refuses a POST without a body, even where the API reads none, and a GET with one.
   if (method !== 'GET') options.body = body === undefined ? '' : JSON.stringify(body);
-  const response = http.request(api + path, Object.assign({ method }, options));
+  // Not http.request: maestro-runner takes its arguments in another order than Maestro.
+  const send = { GET: http.get, POST: http.post, PUT: http.put }[method];
+  const response = send(api + path, options);
   if (!response.ok) throw new Error(method + ' ' + path + ' failed: ' + response.status + ' ' + response.body);
   return response.body ? json(response.body) : null;
 }
@@ -90,6 +92,19 @@ function distance(a, b) {
   const north = (b.latitude - a.latitude) * PER_DEGREE;
   const east = (b.longitude - a.longitude) * PER_DEGREE * Math.cos(a.latitude * Math.PI / 180);
   return Math.hypot(north, east);
+}
+
+// The point at progress (0 to 1) along the route, meters to its right as walked (negative: left).
+function besideRoute(route, progress, meters) {
+  const { start, stop } = route;
+  const onRoute = {
+    latitude: start.latitude + (stop.latitude - start.latitude) * progress,
+    longitude: start.longitude + (stop.longitude - start.longitude) * progress,
+  };
+  const north = (stop.latitude - start.latitude) * PER_DEGREE;
+  const east = (stop.longitude - start.longitude) * PER_DEGREE * Math.cos(start.latitude * Math.PI / 180);
+  const length = Math.hypot(north, east);
+  return offset(onRoute, meters * north / length, -meters * east / length);
 }
 
 // At most meters from a toward b.
@@ -153,12 +168,9 @@ const actions = {
   },
   spread() {
     const { runners, hunters, teams } = output.crowd;
-    const { start, stop } = output.game.route;
-    // Runners along the route, alternately east and west of it; each hunter team in its own corner.
+    // Runners along the route, alternately on either side of it; each hunter team in its own corner.
     runners.forEach((name, i) => {
-      const progress = (i + 1) / (runners.length + 1);
-      const onRoute = { latitude: start.latitude + (stop.latitude - start.latitude) * progress, longitude: start.longitude };
-      report(name, offset(onRoute, (i % 2 ? 1 : -1) * 700, 0));
+      report(name, besideRoute(output.game.route, (i + 1) / (runners.length + 1), (i % 2 ? 1 : -1) * 700));
     });
     hunters.forEach((name, i) => {
       const team = i % teams;
@@ -175,9 +187,8 @@ const actions = {
     const random = seeded(7);
     // Each runner takes a few detours on the way and arrives before the end, unless caught.
     const walkers = runners.map((name) => {
-      const waypoints = [0.25, 0.5, 0.75].map((progress) => offset(
-        { latitude: start.latitude + (stop.latitude - start.latitude) * progress, longitude: start.longitude },
-        (random() * 2 - 1) * 1500, 0)).concat([stop]);
+      const waypoints = [0.25, 0.5, 0.75].map((progress) => besideRoute(
+        output.game.route, progress, (random() * 2 - 1) * 1500)).concat([stop]);
       const length = waypoints.reduce((sum, point, i) => sum + distance(i === 0 ? start : waypoints[i - 1], point), 0);
       return { name, at: start, waypoints, speed: length / (minutes * 60 * (0.6 + random() * 0.3)), done: false };
     });

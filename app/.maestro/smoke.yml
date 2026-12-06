@@ -2,8 +2,8 @@
 appId: de.loewenburg.catchme
 ---
 - setLocation:
-    latitude: 52.475
-    longitude: 13.405
+    latitude: 50.6924
+    longitude: 7.0272
 # clearKeychain: see subflows/join-game.yml.
 - launchApp:
     clearState: true
@@ -19,31 +19,35 @@ appId: de.loewenburg.catchme
 - runFlow: subflows/select-german.yml
 # Android: the floating button. iOS: the header's "+", a native bar item without an ID, found by its label.
 - runFlow:
+    file: subflows/screenshot.yml
+    env:
+      NAME: 01-home
+- runFlow:
     when:
       platform: Android
     commands:
-      - assertVisible:
-          id: home-create
-      - waitForAnimationToEnd:
-          timeout: 2000
-      - takeScreenshot: de/01-home
       - tapOn:
           point: "50%, 50%"
           waitToSettleTimeoutMs: 500
           id: home-create
-      - runFlow:
-          file: subflows/wait-accepting-location-accuracy.yml
-          env:
-            TARGET_ID: create-next
-      - waitForAnimationToEnd:
-          timeout: 2000
-      - takeScreenshot: de/02-create
-      - back
-      - assertVisible:
-          id: home-join
 - runFlow:
     when:
       platform: iOS
     commands:
-      - assertVisible:
+      - tapOn:
           text: "Create a game|Spiel erstellen"
+- runFlow:
+    file: subflows/wait-accepting-location-accuracy.yml
+    env:
+      TARGET_ID: create-next
+- runFlow:
+    file: subflows/screenshot.yml
+    env:
+      NAME: 02-create
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+      - assertVisible:
+          id: home-join

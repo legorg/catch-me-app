@@ -7,8 +7,8 @@ appId: de.loewenburg.catchme
     env:
       ACTION: position
       NAME: API Runner
-      LATITUDE: 52.55
-      LONGITUDE: 13.405
+      LATITUDE: 50.764
+      LONGITUDE: 7.141
 - runFlow:
     file: swipe-until-visible.yml
     env:
@@ -28,6 +28,7 @@ appId: de.loewenburg.catchme
     point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: joker-card-compass
+- runFlow: expand-sheet.yml
 - runFlow:
     file: swipe-until-visible.yml
     env:
@@ -35,9 +36,11 @@ appId: de.loewenburg.catchme
       SWIPE: down
 - assertVisible:
     id: joker-detail-compass
-- assertVisible:
-    id: joker-count-compass
-    text: 1/1
+- runFlow:
+    file: joker-count.yml
+    env:
+      KIND: compass
+      COUNT: 1/1
 - assertNotVisible:
     id: joker-compass-directions
 - assertNotVisible:
@@ -77,16 +80,19 @@ appId: de.loewenburg.catchme
     env:
       TARGET_ID: joker-back-to-list
       SWIPE: down
-- assertVisible:
-    id: joker-count-compass
-    text: 0/1
+- runFlow:
+    file: joker-count.yml
+    env:
+      KIND: compass
+      COUNT: 0/1
 - assertNotVisible:
     id: joker-use-compass
 - assertNotVisible:
     id: joker-confirm-compass
-- waitForAnimationToEnd:
-    timeout: 2000
-- takeScreenshot: de/08-joker-compass
+- runFlow:
+    file: screenshot.yml
+    env:
+      NAME: 08-joker-compass
 # Reopening keeps the exhausted count and the nonempty direction-result history.
 - tapOn:
     point: "50%, 50%"
@@ -101,14 +107,17 @@ appId: de.loewenburg.catchme
     point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: joker-card-compass
+- runFlow: expand-sheet.yml
 - runFlow:
     file: swipe-until-visible.yml
     env:
       TARGET_ID: joker-back-to-list
       SWIPE: down
-- assertVisible:
-    id: joker-count-compass
-    text: 0/1
+- runFlow:
+    file: joker-count.yml
+    env:
+      KIND: compass
+      COUNT: 0/1
 - runFlow:
     file: swipe-until-visible.yml
     env:

@@ -1,0 +1,6 @@
+# Saves a screenshot as <platform>/NAME (ios/… or android/…) in the test output directory.
+appId: de.loewenburg.catchme
+---
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: ${maestro.platform}/${NAME}

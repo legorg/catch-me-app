@@ -1,0 +1,20 @@
+# Answers the native alert with its positive button (BUTTON: positive, the default) or its cancel
+# button (BUTTON: negative). Android finds them by ID; iOS, whose buttons have none, by TEXT.
+appId: de.loewenburg.catchme
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertVisible:
+          id: android:id/message
+      - tapOn:
+          point: "50%, 50%"
+          waitToSettleTimeoutMs: 500
+          id: "${typeof BUTTON !== 'undefined' && BUTTON === 'negative' ? 'android:id/button2' : 'android:id/button1'}"
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: ${TEXT}

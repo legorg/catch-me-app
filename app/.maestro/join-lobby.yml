@@ -2,8 +2,8 @@
 appId: de.loewenburg.catchme
 ---
 - setLocation:
-    latitude: 52.475
-    longitude: 13.405
+    latitude: 50.6924
+    longitude: 7.0272
 - runScript:
     file: scripts/players.js
     env:
@@ -23,12 +23,9 @@ appId: de.loewenburg.catchme
     id: lobby-me
     text: .*Tim.*
 - runFlow:
-    when:
-      platform: Android
-    commands:
-      - waitForAnimationToEnd:
-          timeout: 2000
-      - takeScreenshot: de/03-lobby
+    file: subflows/screenshot.yml
+    env:
+      NAME: 03-lobby
 # Like subflows/swipe-until-visible.yml, but the row has no id of its own, so it is matched by text.
 - evalScript: ${output.apiHunterVisible = false}
 - repeat:

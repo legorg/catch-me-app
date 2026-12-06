@@ -1,0 +1,33 @@
+# Closes the joker sheet until the game's bar (TARGET_ID) shows again: Android Back, or on iOS a
+# swipe down from the sheet's top. An expanded sheet may first only collapse.
+appId: de.loewenburg.catchme
+---
+- evalScript: ${output.sheetClosed = false}
+- repeat:
+    while:
+      true: ${!output.sheetClosed}
+    times: 3
+    commands:
+      - runFlow:
+          optional: true
+          commands:
+            - extendedWaitUntil:
+                visible:
+                  id: ${TARGET_ID}
+                timeout: 300
+            - evalScript: ${output.sheetClosed = true}
+      - runFlow:
+          when:
+            true: ${!output.sheetClosed && maestro.platform === 'android'}
+          commands:
+            - back
+      - runFlow:
+          when:
+            true: ${!output.sheetClosed && maestro.platform === 'ios'}
+          commands:
+            - swipe:
+                waitToSettleTimeoutMs: 500
+                start: 50%, 20%
+                end: 50%, 95%
+- assertVisible:
+    id: ${TARGET_ID}

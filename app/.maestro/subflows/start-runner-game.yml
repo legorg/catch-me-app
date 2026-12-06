@@ -25,8 +25,8 @@ appId: de.loewenburg.catchme
       NAME: API Hunter
 # The route's start from players.js.
 - setLocation:
-    latitude: 52.475
-    longitude: 13.405
+    latitude: 50.6924
+    longitude: 7.0272
 - runFlow:
     file: join-game.yml
     env:

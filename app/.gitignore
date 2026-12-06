@@ -30,6 +30,7 @@ yarn-error.*
 
 # Maestro reports and screenshots
 /maestro-results/
+/maestro-screenshots/
 /store-screenshots/
 
 # macOS

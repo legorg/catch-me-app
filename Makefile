@@ -38,6 +38,10 @@ ios-release::
 e2e::
 	nix develop --command bash scripts/e2e-ios.sh
 
+# The same flows on an Android emulator: make e2e-android (E2E_BUILD_APP=0 likewise).
+e2e-android::
+	nix develop --command bash scripts/e2e-android.sh
+
 clean::
 	nix develop --command npm --prefix app run clean
 

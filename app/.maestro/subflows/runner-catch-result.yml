@@ -2,28 +2,21 @@
 # Cancel once, then confirm through the app; do not declare the app player caught via the API.
 appId: de.loewenburg.catchme
 ---
-# Android Back dismisses the native joker sheet; an expanded sheet may first collapse.
-- repeat:
-    while:
-      notVisible:
-        id: game-catch
-    times: 3
-    commands:
-      - back
-- assertVisible:
-    id: game-catch
+- runFlow:
+    file: close-sheet.yml
+    env:
+      TARGET_ID: game-catch
 - assertNotVisible:
     id: joker-detail-fakePosition
 - tapOn:
     point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: game-catch
-- assertVisible:
-    id: android:id/message
-- tapOn:
-    point: "50%, 50%"
-    waitToSettleTimeoutMs: 500
-    id: android:id/button2
+- runFlow:
+    file: alert.yml
+    env:
+      BUTTON: negative
+      TEXT: Abbrechen
 - assertVisible:
     id: game-catch
 - assertVisible:
@@ -32,12 +25,10 @@ appId: de.loewenburg.catchme
     point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: game-catch
-- assertVisible:
-    id: android:id/message
-- tapOn:
-    point: "50%, 50%"
-    waitToSettleTimeoutMs: 500
-    id: android:id/button1
+- runFlow:
+    file: alert.yml
+    env:
+      TEXT: Ja, ich wurde gefangen
 - extendedWaitUntil:
     notVisible:
       id: game-catch
@@ -73,9 +64,10 @@ appId: de.loewenburg.catchme
 - assertVisible:
     id: result-hunter-value
     text: API Team
-- waitForAnimationToEnd:
-    timeout: 2000
-- takeScreenshot: de/13-game-result
+- runFlow:
+    file: screenshot.yml
+    env:
+      NAME: 13-game-result
 - runFlow:
     file: swipe-until-visible.yml
     env:
@@ -91,6 +83,21 @@ appId: de.loewenburg.catchme
       SWIPE: up
 - assertVisible:
     id: timeline-gameEnded
+- runFlow:
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: result-game-id
+      SWIPE: up
+- assertVisible:
+    id: result-game-id
+    text: ${output.game.sessionId}
+# Until the player goes home from it, the app reopens the ended game's result.
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible:
+      id: result-replay-clock
+    timeout: 30000
 - runFlow:
     file: swipe-until-visible.yml
     env:

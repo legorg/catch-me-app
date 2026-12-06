@@ -2,8 +2,4 @@
 appId: de.loewenburg.catchme
 ---
 - runFlow: subflows/start-runner-game.yml
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - runFlow: subflows/runner-fake-position.yml
+- runFlow: subflows/runner-fake-position.yml

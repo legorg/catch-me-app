@@ -7,8 +7,8 @@ appId: de.loewenburg.catchme
     env:
       ACTION: position
       NAME: API Hunter
-      LATITUDE: 52.52
-      LONGITUDE: 13.42
+      LATITUDE: 50.7374
+      LONGITUDE: 7.1124
 - tapOn:
     point: "50%, 50%"
     waitToSettleTimeoutMs: 500
@@ -21,11 +21,14 @@ appId: de.loewenburg.catchme
     point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: joker-card-showHunters
+- runFlow: expand-sheet.yml
 - assertVisible:
     id: joker-detail-showHunters
-- assertVisible:
-    id: joker-count-showHunters
-    text: 1/1
+- runFlow:
+    file: joker-count.yml
+    env:
+      KIND: showHunters
+      COUNT: 1/1
 - assertNotVisible:
     id: joker-position
     text: .*API Hunter.*
@@ -61,16 +64,19 @@ appId: de.loewenburg.catchme
     env:
       TARGET_ID: joker-back-to-list
       SWIPE: down
-- assertVisible:
-    id: joker-count-showHunters
-    text: 0/1
+- runFlow:
+    file: joker-count.yml
+    env:
+      KIND: showHunters
+      COUNT: 0/1
 - assertNotVisible:
     id: joker-use-showHunters
 - assertNotVisible:
     id: joker-confirm-showHunters
-- waitForAnimationToEnd:
-    timeout: 2000
-- takeScreenshot: de/10-joker-show-hunters
+- runFlow:
+    file: screenshot.yml
+    env:
+      NAME: 10-joker-show-hunters
 # Reopening must retain the hunter snapshot and the exhausted runner-team allowance.
 - tapOn:
     point: "50%, 50%"
@@ -80,9 +86,12 @@ appId: de.loewenburg.catchme
     point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: joker-card-showHunters
-- assertVisible:
-    id: joker-count-showHunters
-    text: 0/1
+- runFlow: expand-sheet.yml
+- runFlow:
+    file: joker-count.yml
+    env:
+      KIND: showHunters
+      COUNT: 0/1
 # The game's only position row; its text is asserted below.
 - runFlow:
     file: swipe-until-visible.yml

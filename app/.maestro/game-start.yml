@@ -5,12 +5,9 @@ appId: de.loewenburg.catchme
 ---
 - runFlow: subflows/start-runner-game.yml
 - runFlow:
-    when:
-      platform: Android
-    commands:
-      - waitForAnimationToEnd:
-          timeout: 2000
-      - takeScreenshot: de/04-game-runner
-      - runFlow: subflows/runner-show-hunters.yml
-      - runFlow: subflows/runner-zone-only.yml
-      - runFlow: subflows/runner-catch-result.yml
+    file: subflows/screenshot.yml
+    env:
+      NAME: 04-game-runner
+- runFlow: subflows/runner-show-hunters.yml
+- runFlow: subflows/runner-zone-only.yml
+- runFlow: subflows/runner-catch-result.yml

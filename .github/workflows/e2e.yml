@@ -246,22 +246,17 @@ jobs:
             if [ "$E2E_RUNNER" = maestro ]; then maestro test .maestro/ --format junit --output maestro-results/report.xml --debug-output maestro-results/debug --test-output-dir maestro-results/debug --flatten-debug-output; else maestro-runner --device emulator-5554 --driver "${E2E_RUNNER#maestro-runner-}" --no-ansi test --output maestro-results/runner --flatten .maestro/; fi
 
       # Explicit screenshots are in the regular test run's debug artifacts, not a second run.
-      # Flatten <flow>/takeScreenshot/de/<name>.png into de/<name>.png. maestro-runner instead
-      # writes them relative to the flow file, into .maestro/de/.
+      # Flatten <flow>/takeScreenshot/android/<name>.png into de/<name>.png (the app runs in
+      # German). maestro-runner instead writes them relative to the flow file, into .maestro/android/.
       - name: Collect store screenshots
         working-directory: app
         run: |
-          mkdir -p store-screenshots-out
+          mkdir -p store-screenshots-out/de
           if [ -d maestro-results/debug ]; then
-            find maestro-results/debug -path '*/takeScreenshot/de/*' -name '*.png' | while read -r file; do
-              language="$(basename "$(dirname "$file")")"
-              mkdir -p "store-screenshots-out/$language"
-              cp "$file" "store-screenshots-out/$language/"
-            done
+            find maestro-results/debug -path '*/takeScreenshot/android/*' -name '*.png' -exec cp {} store-screenshots-out/de/ \;
           fi
-          if [ -d .maestro/de ]; then
-            mkdir -p store-screenshots-out/de
-            cp .maestro/de/*.png store-screenshots-out/de/
+          if [ -d .maestro/android ]; then
+            cp .maestro/android/*.png store-screenshots-out/de/
           fi
           for name in 01-home 02-create 03-lobby 04-game-runner 05-game-hunter 06-joker-show-runners 07-joker-query-zone 08-joker-compass 09-joker-trap 10-joker-show-hunters 11-joker-zone-only 12-joker-fake-position 13-game-result; do
             test -s "store-screenshots-out/de/$name.png"

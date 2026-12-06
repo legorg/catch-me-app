@@ -1,9 +1,21 @@
 # Scroll only if needed. Map pickers use scroll-to-map-joker-confirm.yml instead.
+# iOS swipes inside the sheet: scrollUntilVisible swipes from the screen's center, there the map above it.
 appId: de.loewenburg.catchme
 ---
-- scrollUntilVisible:
-    element:
-      id: joker-confirm-${KIND}
-    direction: DOWN
-    visibilityPercentage: 100
-    timeout: 10000
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: joker-confirm-${KIND}
+          direction: DOWN
+          visibilityPercentage: 100
+          timeout: 10000
+- runFlow:
+    when:
+      platform: iOS
+    file: swipe-until-visible.yml
+    env:
+      TARGET_ID: joker-confirm-${KIND}
+      SWIPE: up

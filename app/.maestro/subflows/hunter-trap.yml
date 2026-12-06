@@ -20,6 +20,7 @@ appId: de.loewenburg.catchme
     point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: joker-card-trap
+- runFlow: expand-sheet.yml
 - runFlow:
     file: swipe-until-visible.yml
     env:
@@ -27,9 +28,11 @@ appId: de.loewenburg.catchme
       SWIPE: down
 - assertVisible:
     id: joker-detail-trap
-- assertVisible:
-    id: joker-count-trap
-    text: 1/1
+- runFlow:
+    file: joker-count.yml
+    env:
+      KIND: trap
+      COUNT: 1/1
 - assertNotVisible:
     id: joker-trap-waiting
 - runFlow:
@@ -89,18 +92,21 @@ appId: de.loewenburg.catchme
     env:
       TARGET_ID: joker-back-to-list
       SWIPE: down
-- assertVisible:
-    id: joker-count-trap
-    text: 0/1
+- runFlow:
+    file: joker-count.yml
+    env:
+      KIND: trap
+      COUNT: 0/1
 - assertNotVisible:
     id: joker-use-trap
 - assertNotVisible:
     id: joker-confirm-trap
 - assertNotVisible:
     id: joker-point-map
-- waitForAnimationToEnd:
-    timeout: 2000
-- takeScreenshot: de/09-joker-trap
+- runFlow:
+    file: screenshot.yml
+    env:
+      NAME: 09-joker-trap
 # Reopening keeps the placed, still-inactive trap and exhausted count.
 - tapOn:
     point: "50%, 50%"
@@ -115,14 +121,17 @@ appId: de.loewenburg.catchme
     point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: joker-card-trap
+- runFlow: expand-sheet.yml
 - runFlow:
     file: swipe-until-visible.yml
     env:
       TARGET_ID: joker-back-to-list
       SWIPE: down
-- assertVisible:
-    id: joker-count-trap
-    text: 0/1
+- runFlow:
+    file: joker-count.yml
+    env:
+      KIND: trap
+      COUNT: 0/1
 - runFlow:
     file: swipe-until-visible.yml
     env:

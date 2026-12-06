@@ -15,14 +15,17 @@ appId: de.loewenburg.catchme
     point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: joker-card-fakePosition
+- runFlow: expand-sheet.yml
 - runFlow:
     file: swipe-until-visible.yml
     env:
       TARGET_ID: joker-back-to-list
       SWIPE: down
-- assertVisible:
-    id: joker-count-fakePosition
-    text: 1/1
+- runFlow:
+    file: joker-count.yml
+    env:
+      KIND: fakePosition
+      COUNT: 1/1
 - assertNotVisible:
     id: joker-fake-position-used
 - assertNotVisible:
@@ -82,18 +85,21 @@ appId: de.loewenburg.catchme
     env:
       TARGET_ID: joker-back-to-list
       SWIPE: down
-- assertVisible:
-    id: joker-count-fakePosition
-    text: 0/1
+- runFlow:
+    file: joker-count.yml
+    env:
+      KIND: fakePosition
+      COUNT: 0/1
 - assertNotVisible:
     id: joker-use-fakePosition
 - assertNotVisible:
     id: joker-confirm-fakePosition
 - assertNotVisible:
     id: joker-point-map
-- waitForAnimationToEnd:
-    timeout: 2000
-- takeScreenshot: de/12-joker-fake-position
+- runFlow:
+    file: screenshot.yml
+    env:
+      NAME: 12-joker-fake-position
 # Reopening preserves the personally spent use and the chosen cell.
 - tapOn:
     point: "50%, 50%"
@@ -108,14 +114,17 @@ appId: de.loewenburg.catchme
     point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: joker-card-fakePosition
+- runFlow: expand-sheet.yml
 - runFlow:
     file: swipe-until-visible.yml
     env:
       TARGET_ID: joker-back-to-list
       SWIPE: down
-- assertVisible:
-    id: joker-count-fakePosition
-    text: 0/1
+- runFlow:
+    file: joker-count.yml
+    env:
+      KIND: fakePosition
+      COUNT: 0/1
 - runFlow:
     file: swipe-until-visible.yml
     env:

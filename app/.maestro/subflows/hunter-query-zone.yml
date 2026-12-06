@@ -7,8 +7,8 @@ appId: de.loewenburg.catchme
     env:
       ACTION: position
       NAME: API Runner
-      LATITUDE: 52.50
-      LONGITUDE: 13.42
+      LATITUDE: 50.71
+      LONGITUDE: 7.112
 - runFlow:
     file: swipe-until-visible.yml
     env:
@@ -22,11 +22,14 @@ appId: de.loewenburg.catchme
     point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: joker-card-queryZone
+- runFlow: expand-sheet.yml
 - assertVisible:
     id: joker-detail-queryZone
-- assertVisible:
-    id: joker-count-queryZone
-    text: 1/1
+- runFlow:
+    file: joker-count.yml
+    env:
+      KIND: queryZone
+      COUNT: 1/1
 - assertNotVisible:
     id: joker-query-zone-E4-found
 - runFlow:
@@ -78,24 +81,27 @@ appId: de.loewenburg.catchme
     env:
       TARGET_ID: joker-back-to-list
       SWIPE: down
-- assertVisible:
-    id: joker-count-queryZone
-    text: 0/1
+- runFlow:
+    file: joker-count.yml
+    env:
+      KIND: queryZone
+      COUNT: 0/1
 - assertNotVisible:
     id: joker-use-queryZone
 - assertNotVisible:
     id: joker-confirm-queryZone
-- waitForAnimationToEnd:
-    timeout: 2000
-- takeScreenshot: de/07-joker-query-zone
+- runFlow:
+    file: screenshot.yml
+    env:
+      NAME: 07-joker-query-zone
 # Move the runner out of E4. The historical answer must still describe the moment of use.
 - runScript:
     file: ../scripts/players.js
     env:
       ACTION: position
       NAME: API Runner
-      LATITUDE: 52.565
-      LONGITUDE: 13.42
+      LATITUDE: 50.782
+      LONGITUDE: 7.169
 - tapOn:
     point: "50%, 50%"
     waitToSettleTimeoutMs: 500
@@ -104,9 +110,12 @@ appId: de.loewenburg.catchme
     point: "50%, 50%"
     waitToSettleTimeoutMs: 500
     id: joker-card-queryZone
-- assertVisible:
-    id: joker-count-queryZone
-    text: 0/1
+- runFlow: expand-sheet.yml
+- runFlow:
+    file: joker-count.yml
+    env:
+      KIND: queryZone
+      COUNT: 0/1
 - runFlow:
     file: swipe-until-visible.yml
     env:

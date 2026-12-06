@@ -2,10 +2,13 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 
 import { getGameResult, type GameResultResponse } from '@/api/client';
+import { playerSession } from '@/player-session';
 
 type Snapshot = { key: string; result?: GameResultResponse; error?: unknown };
 
+/** Home on purpose: forgets the game, so the app stops reopening its result (see goToGameResult). */
 export function returnFromResult() {
+  playerSession.clear();
   // A directly opened result may be the only screen in the stack.
   if (router.canDismiss()) router.dismissAll();
   router.replace('/');
